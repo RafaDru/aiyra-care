@@ -20,10 +20,11 @@ const APPSTORE_FILLED =
 const COMPACT_NAV_VB = '64 64 896 896'
 
 /** Família 3× — triângulo preenche caixa 20×20 como ícone único (paridade Canvas v7.x). */
+/** 3 corações — escala +~52% para footprint 20px igual Início/Serviços (DOM 29/11). */
 const FAMILY_CLUSTER = {
-  top: { cx: 512, cy: 300, sA: 0.38, sI: 0.36 },
-  left: { cx: 368, cy: 492, sA: 0.335, sI: 0.315 },
-  right: { cx: 656, cy: 492, sA: 0.335, sI: 0.315 },
+  top: { cx: 512, cy: 288, sA: 0.58, sI: 0.55 },
+  left: { cx: 360, cy: 498, sA: 0.51, sI: 0.48 },
+  right: { cx: 664, cy: 498, sA: 0.51, sI: 0.48 },
 } as const
 
 function SvgIcon({ d, color }: { d: string; color: string }) {

@@ -39,6 +39,21 @@ test.describe('design-patient-chrome-preview', () => {
       return parseFloat(style.opacity) > 0.85 && style.maxHeight !== '0px'
     })
     expect(iconsStayOpaque).toBe(true)
+
+    const iconFootprints = await page.evaluate(() => {
+      const rect = (sel: string) => document.querySelector(sel)?.getBoundingClientRect().width ?? 0
+      return {
+        home: rect('.app-mobile-bottom-nav__col:nth-child(1) .app-mobile-bottom-nav__icon-wrap svg'),
+        family: rect('.app-mobile-bottom-nav__icon-wrap--family svg'),
+      }
+    })
+    expect(iconFootprints.family).toBeGreaterThanOrEqual(19)
+    expect(iconFootprints.family).toBeGreaterThanOrEqual(iconFootprints.home * 0.95)
+
+    const orgOpacityCompact = await page.locator('.app-layout').evaluate((el) =>
+      parseFloat(getComputedStyle(el).getPropertyValue('--compact-organizational-surface-opacity').trim()),
+    )
+    expect(orgOpacityCompact).toBeCloseTo(0.9, 2)
   })
 
   test('header compact-brand 35% wash no PAT expandido', async ({ page }) => {
