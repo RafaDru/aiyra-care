@@ -26,5 +26,16 @@ test.describe('design-patient-chrome-preview', () => {
       return Math.abs(rect.bottom - window.innerHeight) <= tolerance
     })
     expect(fixedBottom).toBe(true)
+
+    await expect(page.locator('.app-layout.design-preview-viewport')).not.toHaveClass(
+      /app-layout--bottom-nav-dense/,
+    )
+    const homeIcon = page.locator('.app-mobile-bottom-nav__icon-wrap').first()
+    await expect(homeIcon).toBeVisible()
+    const iconsStayOpaque = await page.locator('.app-mobile-bottom-nav__icon-wrap').first().evaluate((el) => {
+      const style = window.getComputedStyle(el)
+      return parseFloat(style.opacity) > 0.85 && style.maxHeight !== '0px'
+    })
+    expect(iconsStayOpaque).toBe(true)
   })
 })
