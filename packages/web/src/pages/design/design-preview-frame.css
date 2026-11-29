@@ -21,13 +21,21 @@
 }
 
 .design-preview-viewport > .app-mobile-bottom-nav {
-  display: flex;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
   overflow: visible;
   z-index: 500;
+  max-width: 390px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .design-preview-viewport .app-main-content {
-  margin: 12px !important;
+  margin: 12px 12px calc(12px + var(--compact-bottom-scroll-pad, 140px)) !important;
+  scroll-padding-bottom: var(--compact-bottom-scroll-pad, 140px);
 }
 
 .design-chrome-preset-bar {
