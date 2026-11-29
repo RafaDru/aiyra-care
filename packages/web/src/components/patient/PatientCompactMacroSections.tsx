@@ -33,7 +33,7 @@ export function PatientCompactMacroSections({
   const macroLeftIcon = compactLeftIcon ?? leftIconDense ?? false
   return (
     <div
-      className={`patient-section-nav patient-section-nav--compact-grid${
+      className={`patient-section-nav patient-section-nav--compact-grid patient-chrome-org-shell${
         macroLeftIcon ? ' patient-section-nav--macro-left-icon' : ''
       }${labelsOnly && !macroLeftIcon ? ' patient-section-nav--labels-only' : ''}`}
       role="tablist"
