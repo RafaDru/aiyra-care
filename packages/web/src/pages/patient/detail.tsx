@@ -736,10 +736,15 @@ export function PatientDetail() {
           <>
             <div className="patient-detail-sticky-nav">{macroSectionNav}</div>
             <div
-              className={compactShell ? 'patient-tab-body--compact patient-chrome-org-shell' : undefined}
-              style={{ padding: tabBodyPadding }}
+              className={compactShell ? 'patient-chrome-scroll-band' : undefined}
+              data-testid={compactShell ? 'patient-chrome-scroll-band' : undefined}
             >
-              {renderTabContent(activeTab)}
+              <div
+                className={compactShell ? 'patient-tab-body--compact patient-chrome-org-shell' : undefined}
+                style={{ padding: tabBodyPadding }}
+              >
+                {renderTabContent(activeTab)}
+              </div>
             </div>
           </>
         )}

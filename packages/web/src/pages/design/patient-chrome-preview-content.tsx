@@ -153,7 +153,8 @@ export function DesignPatientChromePreviewContent({
             sectionLabel={t(`sections.${activeSection}`)}
           />
         </div>
-        <div className="patient-tab-body--compact patient-chrome-org-shell" style={{ padding: 16 }}>
+        <div className="patient-chrome-scroll-band" data-testid="patient-chrome-scroll-band">
+          <div className="patient-tab-body--compact patient-chrome-org-shell" style={{ padding: 16 }}>
           <Title level={5} style={{ margin: 0, fontSize: 15 }}>
             Resumo do histórico
           </Title>
@@ -165,6 +166,7 @@ export function DesignPatientChromePreviewContent({
             </div>
           ))}
           {showScrollSpacer ? <div className="design-preview-scroll-spacer" aria-hidden /> : null}
+          </div>
         </div>
       </Card>
     </div>
