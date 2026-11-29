@@ -119,6 +119,9 @@
 }
 
 /* Fixture — shell do card transparente; wash 50% em tab-body / rail; linhas `.design-preview-vaccine-row` opacas */
-.app-layout--patient-chrome .design-patient-chrome-card.ant-card {
+.app-layout--patient-chrome .design-patient-chrome-card.ant-card,
+.app-layout--patient-chrome .patient-chrome-content-stack.ant-card {
   background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }

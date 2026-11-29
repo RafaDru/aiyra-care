@@ -53,6 +53,9 @@ html:has(.app-layout--compact.app-layout--neri-fab-refinement)::-webkit-scrollba
   --compact-nav-control-selected-bg: var(--nav-selected-bg, #faf5ff);
   /** Container da grade macro (50%) — não confundir com tile */
   --compact-macro-strip-bg: var(--compact-action-surface-strip-bg);
+  /** Alias semântico — shells macro / B+ / tab-body (50% sobre silk). */
+  --compact-organizational-surface: var(--compact-action-surface-bg);
+  --compact-organizational-strip-surface: var(--compact-action-surface-strip-bg);
   --compact-heart-orb-size: 70px;
   /** Aura Neri bottom nav — roxo/rosa (média do PNG); atrás do disco */
   --compact-neri-aura-pink: rgba(236, 72, 153, 0.28);
@@ -438,14 +441,15 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
   scroll-padding-bottom: var(--compact-bottom-scroll-pad);
 }
 
-/* Guta 12px: mesmo tom 50% do shell — não expor eco roxo do WM só na margem */
-.app-layout--compact.app-layout--neri-fab-refinement .app-main-content::before {
+/* Wash 50% só nos shells organizacionais — não duplicar no miolo PAT (macro/B+/tab-body). */
+.app-layout--compact.app-layout--neri-fab-refinement
+  .app-main-content:not(:has(.patient-chrome-content-stack))::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: var(--compact-action-surface-bg, var(--card-bg));
+  background: var(--compact-organizational-surface, var(--compact-action-surface-bg, var(--card-bg)));
 }
 
 .app-layout--compact.app-layout--neri-fab-refinement .app-main-content > * {
@@ -453,7 +457,17 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
   z-index: 1;
 }
 
-.app-layout--compact.app-layout--neri-fab-refinement .app-main-content .ant-card:has(.patient-detail-sticky-nav) .ant-card-body {
+.app-layout--compact.app-layout--neri-fab-refinement .app-main-content .ant-card.patient-chrome-content-stack,
+.app-layout--compact.app-layout--neri-fab-refinement
+  .app-main-content
+  .ant-card:has(.patient-detail-sticky-nav) {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.app-layout--compact.app-layout--neri-fab-refinement .app-main-content .ant-card:has(.patient-detail-sticky-nav) .ant-card-body,
+.app-layout--compact.app-layout--neri-fab-refinement .app-main-content .ant-card.patient-chrome-content-stack .ant-card-body {
   padding: 0;
   background: transparent !important;
 }

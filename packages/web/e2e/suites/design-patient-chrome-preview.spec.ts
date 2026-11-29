@@ -40,4 +40,53 @@ test.describe('design-patient-chrome-preview', () => {
     })
     expect(iconsStayOpaque).toBe(true)
   })
+
+  test('shells organizacionais — um nó, ::before org, card transparente', async ({ page }) => {
+    test.skip(!process.env.VITE_DESIGN_ROUTES && process.env.CI, 'design routes off em CI')
+
+    await page.goto('/design/patient-chrome?chrome=expanded')
+
+    const shells = [
+      '.patient-section-nav--compact-grid',
+      '.patient-sub-tabs-bplus',
+      '.patient-tab-body--compact',
+    ] as const
+
+    const probe = async () => {
+      const out: Record<string, { beforeBg: string; hasOrgClass: boolean }> = {}
+      for (const sel of shells) {
+        const locator = page.locator(sel)
+        await expect(locator).toHaveCount(1)
+        out[sel] = await locator.evaluate((el) => {
+          const before = getComputedStyle(el, '::before')
+          return {
+            beforeBg: before.backgroundColor,
+            hasOrgClass: el.classList.contains('patient-chrome-org-shell'),
+          }
+        })
+      }
+      const card = await page.locator('.patient-chrome-content-stack').evaluate((el) => {
+        const style = getComputedStyle(el)
+        return { bg: style.backgroundColor, bodyBg: getComputedStyle(el.querySelector('.ant-card-body')!).backgroundColor }
+      })
+      return { shells: out, card }
+    }
+
+    const top = await probe()
+    expect(top.card.bg).toMatch(/rgba\(0,\s*0,\s*0,\s*0\)|transparent/i)
+    expect(top.card.bodyBg).toMatch(/rgba\(0,\s*0,\s*0,\s*0\)|transparent/i)
+    for (const sel of shells) {
+      expect(top.shells[sel].hasOrgClass, sel).toBe(true)
+      expect(top.shells[sel].beforeBg, `${sel} ::before`).not.toBe('rgba(0, 0, 0, 0)')
+    }
+
+    await page.evaluate(() => window.scrollTo(0, 420))
+    await page.waitForTimeout(200)
+
+    const scrolled = await probe()
+    for (const sel of shells) {
+      expect(scrolled.shells[sel].hasOrgClass).toBe(top.shells[sel].hasOrgClass)
+      expect(scrolled.shells[sel].beforeBg).toBe(top.shells[sel].beforeBg)
+    }
+  })
 })

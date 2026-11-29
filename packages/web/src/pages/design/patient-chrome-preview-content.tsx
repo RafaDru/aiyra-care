@@ -136,7 +136,7 @@ export function DesignPatientChromePreviewContent({
       />
 
       <Card
-        className="design-patient-chrome-card"
+        className="design-patient-chrome-card patient-chrome-content-stack"
         style={{ borderRadius: 16, overflow: 'visible', marginTop: 8, border: 'none', boxShadow: 'none' }}
         styles={{ body: { padding: 0, overflow: 'visible' } }}
       >
@@ -155,7 +155,7 @@ export function DesignPatientChromePreviewContent({
             sectionLabel={t(`sections.${activeSection}`)}
           />
         </div>
-        <div className="patient-tab-body--compact" style={{ padding: 16 }}>
+        <div className="patient-tab-body--compact patient-chrome-org-shell" style={{ padding: 16 }}>
           <Title level={5} style={{ margin: 0, fontSize: 15 }}>
             Resumo do histórico
           </Title>
