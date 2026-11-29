@@ -17,18 +17,39 @@ const APPSTORE_OUTLINED =
 const APPSTORE_FILLED =
   'M864 144H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm0 400H560c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16zM464 144H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V160c0-8.8-7.2-16-16-16zm0 400H160c-8.8 0-16 7.2-16 16v304c0 8.8 7.2 16 16 16h304c8.8 0 16-7.2 16-16V560c0-8.8-7.2-16-16-16z'
 
+const COMPACT_NAV_VB = '64 64 896 896'
+
+/** Família 3× — triângulo preenche caixa 20×20 como ícone único (paridade Canvas v7.x). */
+const FAMILY_CLUSTER = {
+  top: { cx: 512, cy: 300, sA: 0.38, sI: 0.36 },
+  left: { cx: 368, cy: 492, sA: 0.335, sI: 0.315 },
+  right: { cx: 656, cy: 492, sA: 0.335, sI: 0.315 },
+} as const
+
 function SvgIcon({ d, color }: { d: string; color: string }) {
   return (
-    <svg width={20} height={20} viewBox="64 64 896 896" aria-hidden>
+    <svg width={20} height={20} viewBox={COMPACT_NAV_VB} aria-hidden>
       <path fill={color} d={d} />
     </svg>
   )
 }
 
-function FamilyHeart({ tx, ty, fill, scale }: { tx: number; ty: number; fill: string; scale: number }) {
+function FamilyHeartMark({
+  cx,
+  cy,
+  fill,
+  filled,
+  scale,
+}: {
+  cx: number
+  cy: number
+  fill: string
+  filled: boolean
+  scale: number
+}) {
   return (
-    <g transform={`translate(${tx} ${ty}) scale(${scale}) translate(-512 -512)`}>
-      <path fill={fill} d={HEART_FILLED} />
+    <g transform={`translate(${cx} ${cy}) scale(${scale}) translate(-512 -512)`}>
+      <path fill={fill} d={filled ? HEART_FILLED : HEART_OUTLINED} />
     </g>
   )
 }
@@ -37,12 +58,6 @@ export function MobileNavIconHome({ active, muted, primary }: { active: boolean;
   const c = active ? primary : muted
   return <SvgIcon d={active ? HEART_FILLED : HEART_OUTLINED} color={c} />
 }
-
-const FAMILY_PX_TO_VB = 896 / 20
-/** Espelho Canvas — ~5px entre corações laterais no tile 20px. */
-const FAMILY_SPREAD_VB = 3.2 * FAMILY_PX_TO_VB
-const FAMILY_VB_W = 896 + 10 * FAMILY_PX_TO_VB
-const FAMILY_VB_MIN_X = 512 - FAMILY_VB_W / 2
 
 export function MobileNavIconFamily({
   active,
@@ -59,28 +74,20 @@ export function MobileNavIconFamily({
     if (!active) return muted
     return role === 'top' ? primary : familyPink
   }
-  const topScale = active ? 0.36 : 0.33
-  const sideScale = active ? 0.32 : 0.29
+  const { top, left, right } = FAMILY_CLUSTER
+  const topS = active ? top.sA : top.sI
+  const sideS = (side: typeof left | typeof right) => (active ? side.sA : side.sI)
   return (
     <svg
       width={20}
       height={20}
-      viewBox={`${FAMILY_VB_MIN_X} 64 ${FAMILY_VB_W} 896`}
+      viewBox={COMPACT_NAV_VB}
       aria-hidden
+      className="app-mobile-bottom-nav__family-icon"
     >
-      <FamilyHeart tx={512} ty={318} fill={ink('top')} scale={topScale} />
-      <FamilyHeart
-        tx={408 - FAMILY_SPREAD_VB}
-        ty={478 + FAMILY_SPREAD_VB}
-        fill={ink('bottom')}
-        scale={sideScale}
-      />
-      <FamilyHeart
-        tx={616 + FAMILY_SPREAD_VB}
-        ty={478 + FAMILY_SPREAD_VB}
-        fill={ink('bottom')}
-        scale={sideScale}
-      />
+      <FamilyHeartMark cx={top.cx} cy={top.cy} fill={ink('top')} filled={active} scale={topS} />
+      <FamilyHeartMark cx={left.cx} cy={left.cy} fill={ink('bottom')} filled={active} scale={sideS(left)} />
+      <FamilyHeartMark cx={right.cx} cy={right.cy} fill={ink('bottom')} filled={active} scale={sideS(right)} />
     </svg>
   )
 }

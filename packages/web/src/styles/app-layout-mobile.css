@@ -19,6 +19,8 @@ html:has(.app-layout--compact.app-layout--neri-fab-refinement)::-webkit-scrollba
 .app-layout--compact {
   --patient-chrome-p: 0;
   --compact-header-h: 64px;
+  /** S0 expandido — lockup visível; faixa mais baixa que o chip S3 */
+  --compact-chrome-header-expanded-h: 52px;
   /** Sticky macro — abaixo da faixa do header (perfil); orb sobrepõe macro, não empurra top. */
   --compact-chrome-header-sticky-h: var(--compact-header-h, 64px);
   /** Wash rosa/lilás da faixa do header (não WM silk global) */
@@ -77,14 +79,25 @@ html:has(.app-layout--compact.app-layout--neri-fab-refinement)::-webkit-scrollba
   isolation: isolate;
 }
 
+/* Pano silk + corações HDR-2 — fixo no viewport; só UI/conteúdo rola */
 .app-layout--compact.app-layout--neri-fab-refinement::before {
   content: '';
-  position: absolute;
+  position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   z-index: 0;
   background: url('/brand/kit-oficial-ananeri/02-simbolo-e-wordmark/ananeri-silk-watermark.svg')
     center top / cover no-repeat;
+  background-attachment: fixed;
+}
+
+.design-preview-viewport.app-layout--compact.app-layout--neri-fab-refinement::before {
+  left: 50%;
+  right: auto;
+  width: min(100vw, 390px);
+  transform: translateX(-50%);
 }
 
 html[data-theme='dark'] .app-layout--compact.app-layout--neri-fab-refinement::before {
@@ -301,9 +314,39 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
   will-change: transform, opacity;
 }
 
+.app-layout--compact.app-layout--patient-chrome-expanded {
+  --compact-chrome-header-sticky-h: var(--compact-chrome-header-expanded-h, 52px);
+}
+
+.app-layout--compact.app-layout--patient-chrome-expanded .app-header.app-header--compact-brand {
+  min-height: var(--compact-chrome-header-expanded-h, 52px);
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+
+.app-layout--compact.app-layout--patient-chrome-expanded .app-header__brand--compact {
+  align-items: center !important;
+  min-height: 40px;
+}
+
 .app-layout--compact.app-layout--patient-chrome-expanded .app-header__lockup-wrap {
   opacity: 1;
   transform: none;
+  flex: 1 1 auto;
+  min-height: 40px;
+}
+
+.app-layout--compact.app-layout--patient-chrome-expanded .app-header__lockup-full {
+  height: 40px !important;
+  max-width: 200px !important;
+  width: auto;
+}
+
+.app-layout--compact.app-layout--patient-chrome-expanded .app-header__lockup-full img,
+.app-layout--compact.app-layout--patient-chrome-expanded .app-header__lockup-full svg {
+  height: 40px !important;
+  width: auto;
+  max-width: 200px;
 }
 
 .app-layout--compact .app-header__patient-ctx-slot {
@@ -520,6 +563,16 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
 .app-mobile-bottom-nav__icon-wrap svg {
   display: block;
   flex-shrink: 0;
+}
+
+.app-mobile-bottom-nav__icon-wrap--family svg,
+.app-mobile-bottom-nav__family-icon {
+  overflow: visible;
+}
+
+.app-mobile-bottom-nav__icon-wrap--family svg {
+  width: 22px;
+  height: 22px;
 }
 
 .app-mobile-bottom-nav__label {
