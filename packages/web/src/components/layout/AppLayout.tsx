@@ -140,7 +140,9 @@ function AppLayoutFrame() {
     compactShell && patientFocus && chromeProgress > 0.12 ? 'app-layout--patient-chrome' : ''
   const chromeExpanded =
     compactShell && patientFocus && chromeProgress <= 0.18 ? 'app-layout--patient-chrome-expanded' : ''
-  const navDense = compactShell && chromeProgress > 0.58 ? 'app-layout--bottom-nav-dense' : ''
+  /** Galeria design: não colapsar ícones da bottom nav ao rolar (chrome-p só macro/header). */
+  const navDense =
+    compactShell && !designPreview && chromeProgress > 0.58 ? 'app-layout--bottom-nav-dense' : ''
   const showMobileBottomNav = compactShell && (shellActive || designPreview)
 
   const layout = (
