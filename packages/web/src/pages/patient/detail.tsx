@@ -546,7 +546,10 @@ export function PatientDetail() {
     key,
     label: tabLabel(key),
     children: (
-      <div className={compactShell ? 'patient-tab-body--compact' : undefined} style={{ padding: tabBodyPadding }}>
+      <div
+        className={compactShell ? 'patient-tab-body--compact patient-chrome-org-shell' : undefined}
+        style={{ padding: tabBodyPadding }}
+      >
         {renderTabContent(key)}
       </div>
     ),
@@ -699,11 +702,15 @@ export function PatientDetail() {
 
       <FamilySupportPanel patientId={patient.id} />
 
-      <Card style={{ borderRadius: 16, overflow: 'visible' }} styles={{ body: { padding: 0, overflow: 'visible' } }}>
+      <Card
+        className={compactShell ? 'patient-chrome-content-stack' : undefined}
+        style={{ borderRadius: 16, overflow: 'visible' }}
+        styles={{ body: { padding: 0, overflow: 'visible' } }}
+      >
         {compactShell ? <PatientChromeMacroSentinel /> : null}
         {sectionTabKeys.length > 1 ? (
           <Tabs
-            className="patient-sub-tabs"
+            className={compactShell ? 'patient-sub-tabs patient-sub-tabs--compact' : 'patient-sub-tabs'}
             size="large"
             activeKey={activeTab}
             onChange={setActiveTab}
@@ -729,7 +736,7 @@ export function PatientDetail() {
           <>
             <div className="patient-detail-sticky-nav">{macroSectionNav}</div>
             <div
-              className={compactShell ? 'patient-tab-body--compact' : undefined}
+              className={compactShell ? 'patient-tab-body--compact patient-chrome-org-shell' : undefined}
               style={{ padding: tabBodyPadding }}
             >
               {renderTabContent(activeTab)}
