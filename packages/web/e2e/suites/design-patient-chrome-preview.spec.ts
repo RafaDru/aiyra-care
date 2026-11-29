@@ -12,7 +12,19 @@ test.describe('design-patient-chrome-preview', () => {
     test.skip(!process.env.VITE_DESIGN_ROUTES && process.env.CI, 'design routes off em CI')
 
     await page.goto('/design/patient-chrome?chrome=auto')
-    await expect(page.getByTestId('app-mobile-bottom-nav')).toBeVisible({ timeout: 15_000 })
+    const bottomNav = page.getByTestId('app-mobile-bottom-nav')
+    await expect(bottomNav).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('design-patient-chrome-rail')).toBeVisible()
+
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    const fixedBottom = await bottomNav.evaluate((el) => {
+      const nav = el as HTMLElement
+      const style = window.getComputedStyle(nav)
+      if (style.position !== 'fixed') return false
+      const rect = nav.getBoundingClientRect()
+      const tolerance = 4
+      return Math.abs(rect.bottom - window.innerHeight) <= tolerance
+    })
+    expect(fixedBottom).toBe(true)
   })
 })
