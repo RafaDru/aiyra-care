@@ -278,11 +278,24 @@
   border-color: var(--nav-selected-border, #e9d5ff);
   color: var(--nav-selected-text, #6b21a8);
   font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--primary, #7e22ce);
+  overflow: visible;
 }
 
 .patient-sub-tabs-bplus__chip--active::before {
   background: var(--compact-nav-control-selected-bg, var(--nav-selected-bg, #faf5ff));
+}
+
+.patient-sub-tabs-bplus__chip--active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--compact-nav-active-footer-h, 3px);
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 0 0 9px 9px;
+  background: var(--compact-nav-active-footer-bg, var(--primary, #7e22ce));
 }
 
 .patient-sub-tabs-bplus__sheet .ant-drawer-header {
@@ -300,7 +313,8 @@
   background: var(--nav-selected-bg, #faf5ff);
   color: var(--nav-selected-text, #6b21a8);
   font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--primary, #7e22ce);
+  box-shadow: inset 0 calc(-1 * var(--compact-nav-active-footer-h, 3px)) 0 0
+    var(--primary, #7e22ce);
 }
 
 /* ── PAT expand/collapse — hero S0 + parallax (--patient-chrome-p) ─────── */
@@ -504,11 +518,24 @@
   border-color: var(--nav-selected-border, #e9d5ff);
   color: var(--nav-selected-text, #6b21a8);
   font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--primary);
+  overflow: visible;
 }
 
 .patient-macro-tile--active::before {
   background: var(--compact-nav-control-selected-bg, var(--nav-selected-bg, #faf5ff));
+}
+
+.patient-macro-tile--active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--compact-nav-active-footer-h, 3px);
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 0 0 7px 7px;
+  background: var(--compact-nav-active-footer-bg, var(--primary, #7e22ce));
 }
 
 .patient-macro-tile--active .patient-macro-tile__icon {
@@ -516,13 +543,8 @@
 }
 
 /**
- * Rodapé ativo (PAT-2b / Canvas) — barra 2px inset na base do controle; não cantoneira L.
- * Macro + chips: box-shadow no próprio botão; fundo selecionado em ::before.
+ * Rodapé ativo (PAT-2b / Canvas): ::after 3px na base — inset box-shadow ficou sob ::before opaco (regressão 01f2a3b9).
  */
-.app-layout--compact .patient-macro-tile--active,
-.app-layout--compact .patient-sub-tabs-bplus__chip--active {
-  box-shadow: inset 0 -2px 0 var(--primary, #7e22ce);
-}
 
 .patient-section-nav--labels-only .patient-macro-tile {
   min-height: 34px;

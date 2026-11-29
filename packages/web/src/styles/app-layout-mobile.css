@@ -64,6 +64,14 @@ html:has(.app-layout--compact.app-layout--neri-fab-refinement)::-webkit-scrollba
   /** Tiles macro, chip B+, botão ☰ — superfície de controle 100% opaca */
   --compact-nav-control-bg: var(--card-bg, #ffffff);
   --compact-nav-control-selected-bg: var(--nav-selected-bg, #faf5ff);
+  /** Rodapé ativo — barra na base do tile/chip/slot (acima do ::before opaco). */
+  --compact-nav-active-footer-h: 3px;
+  --compact-nav-active-footer-bg: linear-gradient(
+    90deg,
+    var(--primary, #7e22ce) 0%,
+    color-mix(in srgb, var(--primary, #7e22ce) 62%, #ec4899) 100%
+  );
+  --compact-nav-active-footer-bg-emergency: var(--emergency-nav, #cf1322);
   --compact-organizational-surface: color-mix(
     in srgb,
     var(--card-bg, #ffffff) calc(var(--compact-organizational-surface-opacity, 0.4) * 100%),
@@ -626,6 +634,7 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
 }
 
 .app-mobile-bottom-nav__item {
+  position: relative;
   width: 100%;
   max-width: 88px;
   min-height: var(--compact-nav-h, 56px);
@@ -698,11 +707,23 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
   font-weight: inherit;
 }
 
-/** Bottom nav ativo — pill no ícone (filled) + rodapé 2px na base do slot (não sublinhado no label). */
+/** Bottom nav ativo — pill no ícone (filled) + rodapé ::after na base do slot. */
 .app-mobile-bottom-nav__item--active {
   color: var(--primary, #7e22ce);
   font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--primary, #7e22ce);
+}
+
+.app-mobile-bottom-nav__item--active::after {
+  content: '';
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: calc(var(--compact-bottom-nav-padding-bottom, 8px) - 1px);
+  height: var(--compact-nav-active-footer-h, 3px);
+  z-index: 4;
+  pointer-events: none;
+  border-radius: 2px;
+  background: var(--compact-nav-active-footer-bg, var(--primary, #7e22ce));
 }
 
 .app-mobile-bottom-nav__item--active .app-mobile-bottom-nav__icon-wrap,
@@ -721,7 +742,10 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
 
 .app-mobile-bottom-nav__item--emergency.app-mobile-bottom-nav__item--active {
   color: var(--emergency-nav, #cf1322);
-  box-shadow: inset 0 -2px 0 var(--emergency-nav, #cf1322);
+}
+
+.app-mobile-bottom-nav__item--emergency.app-mobile-bottom-nav__item--active::after {
+  background: var(--compact-nav-active-footer-bg-emergency, var(--emergency-nav, #cf1322));
 }
 
 .app-mobile-bottom-nav__item--emergency.app-mobile-bottom-nav__item--active .app-mobile-bottom-nav__icon-wrap {
