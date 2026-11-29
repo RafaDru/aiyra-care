@@ -3,9 +3,11 @@ import { MenuOutlined } from '@ant-design/icons'
 import { Drawer, List } from 'antd'
 import { useTranslation } from 'react-i18next'
 import type { PatientTabKey } from '../../lib/patient-navigation.js'
+import { patientCompactSubTabIcon } from './patient-compact-subtab-icons.js'
 
 export type PatientCompactSubTabItem = {
   key: PatientTabKey
+  /** Rótulo (texto ou nó); ícone B+ vem de `patientCompactSubTabIcon`. */
   label: ReactNode
 }
 
@@ -59,6 +61,7 @@ export function PatientCompactSubTabs({ activeKey, items, onChange, sectionLabel
         <div ref={railRef} className="patient-sub-tabs-bplus__rail" role="tablist">
           {items.map((item) => {
             const selected = activeKey === item.key
+            const chipIcon = patientCompactSubTabIcon(item.key, selected)
             return (
               <button
                 key={item.key}
@@ -72,6 +75,15 @@ export function PatientCompactSubTabs({ activeKey, items, onChange, sectionLabel
                 className={`patient-sub-tabs-bplus__chip${selected ? ' patient-sub-tabs-bplus__chip--active' : ''}`}
                 onClick={() => onChange(item.key)}
               >
+                {chipIcon ? (
+                  <span
+                    className="patient-sub-tabs-bplus__chip-icon"
+                    data-nav-icon-state={selected ? 'filled' : 'outline'}
+                    aria-hidden
+                  >
+                    {chipIcon}
+                  </span>
+                ) : null}
                 <span className="patient-sub-tabs-bplus__chip-label">{item.label}</span>
               </button>
             )
@@ -94,12 +106,18 @@ export function PatientCompactSubTabs({ activeKey, items, onChange, sectionLabel
         dataSource={items}
         renderItem={(item) => {
           const selected = activeKey === item.key
+          const sheetIcon = patientCompactSubTabIcon(item.key, selected)
           return (
             <List.Item
               className={`patient-sub-tabs-bplus__sheet-item${selected ? ' patient-sub-tabs-bplus__sheet-item--active' : ''}`}
               onClick={() => pick(item.key)}
-              style={{ cursor: 'pointer' }}
+              style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 10 }}
             >
+              {sheetIcon ? (
+                <span className="patient-sub-tabs-bplus__chip-icon" data-nav-icon-state={selected ? 'filled' : 'outline'} aria-hidden>
+                  {sheetIcon}
+                </span>
+              ) : null}
               {item.label}
             </List.Item>
           )

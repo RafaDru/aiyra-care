@@ -4,7 +4,6 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { useCompactPatientChrome } from '../../contexts/CompactPatientChromeContext.js'
 import { Card, Tag, Typography } from 'antd'
-import { PATIENT_COMPACT_MACRO_ICONS } from '../../components/patient/patient-compact-macro-icons.js'
 import { useTranslation } from 'react-i18next'
 import type { PatientSection, PatientTabKey } from '../../lib/patient-navigation.js'
 import { SECTION_TABS } from '../../lib/patient-navigation.js'
@@ -88,7 +87,6 @@ export function DesignPatientChromePreviewContent({
   const macroCompactItems = (['overview', 'clinical', 'plan', 'files'] as PatientSection[]).map((section) => ({
     section,
     label: t(`sections.${section}`),
-    icon: PATIENT_COMPACT_MACRO_ICONS[section],
   }))
 
   const tabTextLabel = (key: PatientTabKey) => {
