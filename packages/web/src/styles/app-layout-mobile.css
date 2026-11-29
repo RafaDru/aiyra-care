@@ -36,10 +36,11 @@ html:has(.app-layout--compact.app-layout--neri-fab-refinement)::-webkit-scrollba
     transparent
   );
   /**
-   * Shell PAT organizacional (macro / B+ / tab-body): 40% sobre silk.
-   * Botões/tiles (--compact-nav-control-*) e linhas de conteúdo: 100% opacos.
+   * Shell PAT organizacional — S0 expandido 40% translúcido; recolhido 10% (α≈0,9).
+   * Tiles/controles e linhas de conteúdo: 100% opacos.
    */
   --compact-organizational-surface-opacity: 0.4;
+  --compact-organizational-surface-opacity-compact: 0.9;
   /** Wash genérico miolo (sem stack PAT) — mantém 50%. */
   --compact-action-surface-opacity: 0.5;
   --compact-action-surface-bg: color-mix(
@@ -159,6 +160,11 @@ html[data-theme='dark'] .app-layout--compact.app-layout--neri-fab-refinement::be
 .app-layout--compact.app-layout--patient-chrome,
 .app-layout--compact.design-preview-viewport {
   --compact-header-surface-opacity: 0.35;
+}
+
+/** PAT recolhido — faixas macro/B+/tab-body quase opacas (10% transparência). */
+.app-layout--compact.app-layout--patient-chrome:not(.app-layout--patient-chrome-expanded) {
+  --compact-organizational-surface-opacity: var(--compact-organizational-surface-opacity-compact, 0.9);
 }
 
 .app-layout--compact .app-header--compact-brand {
@@ -650,9 +656,14 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
   overflow: visible;
 }
 
+.app-mobile-bottom-nav__icon-wrap--family {
+  width: 40px;
+  height: 28px;
+}
+
 .app-mobile-bottom-nav__icon-wrap--family svg {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 
 .app-mobile-bottom-nav__label {
