@@ -26,6 +26,7 @@ import { MobileOAuthReturnPage } from './pages/auth/mobile-oauth-return.js'
 import { CentralAtendimentoPage } from './pages/central-atendimento.js'
 import { CookieConsentBanner } from './components/legal/CookieConsentBanner.js'
 import { SUPPORT_CENTER_PATH } from './lib/support-center-path.js'
+import { NeriChatDesignPreviewPage } from './pages/design/neri-chat-preview.js'
 
 const internalRoadmap = isInternalRoadmapEnabled()
 
@@ -41,6 +42,7 @@ export function App() {
         <Route path="/cookies" element={<LegalDocumentPage kind="cookie_policy" />} />
         <Route path="/consentimento-menor" element={<LegalDocumentPage kind="minor_guardian_consent" />} />
         <Route path={SUPPORT_CENTER_PATH} element={<CentralAtendimentoPage />} />
+        <Route path="/design/neri-chat" element={<NeriChatDesignPreviewPage />} />
         <Route path="/clinical-export/:token" element={<ClinicalExportSharePage />} />
         <Route element={<RequireAuth />}>
           <Route path="/compliance/accept" element={<ComplianceAcceptPage />} />
