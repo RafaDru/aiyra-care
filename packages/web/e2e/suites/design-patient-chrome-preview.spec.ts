@@ -51,6 +51,11 @@ test.describe('design-patient-chrome-preview', () => {
       return parseFloat(getComputedStyle(el).getPropertyValue('--compact-header-surface-opacity').trim())
     })
     expect(headerOpacity).toBeCloseTo(0.35, 2)
+
+    const mainGap = await page.locator('.app-layout').evaluate((el) =>
+      parseFloat(getComputedStyle(el).getPropertyValue('--compact-patient-main-gap-top').trim()),
+    )
+    expect(mainGap).toBeCloseTo(4, 1)
   })
 
   test('shells organizacionais — um nó, ::before org, card transparente', async ({ page }) => {
