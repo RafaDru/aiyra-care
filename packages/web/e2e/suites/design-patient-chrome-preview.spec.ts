@@ -87,6 +87,11 @@ test.describe('design-patient-chrome-preview', () => {
     const top = await probe()
     expect(top.card.bg).toMatch(/rgba\(0,\s*0,\s*0,\s*0\)|transparent/i)
     expect(top.card.bodyBg).toMatch(/rgba\(0,\s*0,\s*0,\s*0\)|transparent/i)
+    const orgOpacity = await page.locator('.app-layout').evaluate((el) =>
+      parseFloat(getComputedStyle(el).getPropertyValue('--compact-organizational-surface-opacity').trim()),
+    )
+    expect(orgOpacity).toBeCloseTo(0.4, 2)
+
     for (const sel of shells) {
       expect(top.shells[sel].hasOrgClass, sel).toBe(true)
       expect(top.shells[sel].beforeBg, `${sel} ::before`).not.toBe('rgba(0, 0, 0, 0)')
