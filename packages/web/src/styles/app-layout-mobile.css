@@ -23,6 +23,8 @@ html:has(.app-layout--compact.app-layout--neri-fab-refinement)::-webkit-scrollba
   --compact-header-h: 64px;
   /** S0 expandido — lockup visível; faixa mais baixa que o chip S3 */
   --compact-chrome-header-expanded-h: 52px;
+  /** S0 — respiro header → hero (recolhido mantém 12px). */
+  --compact-patient-main-gap-top: 12px;
   /** Sticky macro — abaixo da faixa do header (perfil); orb sobrepõe macro, não empurra top. */
   --compact-chrome-header-sticky-h: var(--compact-header-h, 64px);
   /** Wash rosa/lilás da faixa do header — PAT / preview: 35% (silk visível). */
@@ -369,6 +371,7 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
 
 .app-layout--compact.app-layout--patient-chrome-expanded {
   --compact-chrome-header-sticky-h: var(--compact-chrome-header-expanded-h, 52px);
+  --compact-patient-main-gap-top: 4px;
 }
 
 .app-layout--compact.app-layout--patient-chrome-expanded .app-header.app-header--compact-brand {
@@ -472,7 +475,9 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
   flex: none;
   min-height: auto;
   overflow: visible;
-  margin: 12px !important;
+  margin-top: var(--compact-patient-main-gap-top, 12px) !important;
+  margin-right: 12px !important;
+  margin-left: 12px !important;
   margin-bottom: calc(12px + var(--compact-bottom-scroll-pad)) !important;
   padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
   scroll-padding-bottom: var(--compact-bottom-scroll-pad);
