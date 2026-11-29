@@ -41,6 +41,18 @@ test.describe('design-patient-chrome-preview', () => {
     expect(iconsStayOpaque).toBe(true)
   })
 
+  test('header compact-brand 35% wash no PAT expandido', async ({ page }) => {
+    test.skip(!process.env.VITE_DESIGN_ROUTES && process.env.CI, 'design routes off em CI')
+
+    await page.goto('/design/patient-chrome?chrome=expanded')
+    await expect(page.locator('.app-header.app-header--compact-brand')).toBeVisible()
+
+    const headerOpacity = await page.locator('.app-layout').evaluate((el) => {
+      return parseFloat(getComputedStyle(el).getPropertyValue('--compact-header-surface-opacity').trim())
+    })
+    expect(headerOpacity).toBeCloseTo(0.35, 2)
+  })
+
   test('shells organizacionais — um nó, ::before org, card transparente', async ({ page }) => {
     test.skip(!process.env.VITE_DESIGN_ROUTES && process.env.CI, 'design routes off em CI')
 
