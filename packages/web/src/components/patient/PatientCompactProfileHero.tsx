@@ -9,6 +9,7 @@ import {
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import type { Patient } from '../../lib/api.types.js'
+import { useCompactPatientChrome } from '../../contexts/CompactPatientChromeContext.js'
 
 const { Title } = Typography
 
@@ -33,6 +34,8 @@ export function PatientCompactProfileHero({
   showActions = true,
 }: Props) {
   const { t } = useTranslation()
+  const { progress } = useCompactPatientChrome()
+  const showSwap = Boolean(onProfileSwap) && progress <= 0.22
 
   return (
     <div className="patient-compact-profile-hero" data-testid="patient-compact-profile-hero">
@@ -45,7 +48,7 @@ export function PatientCompactProfileHero({
         >
           {t('common.back')}
         </Button>
-        {onProfileSwap ? (
+        {showSwap ? (
           <Button
             type="text"
             icon={<SwapOutlined />}
