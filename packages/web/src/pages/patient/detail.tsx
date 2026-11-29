@@ -520,7 +520,6 @@ export function PatientDetail() {
   const macroCompactItems = PATIENT_SECTIONS.map((section) => ({
     section,
     label: t(`sections.${section}`),
-    icon: SECTION_ICONS[section],
   }))
 
   const macroSectionNav = compactShell ? (

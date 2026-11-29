@@ -262,6 +262,28 @@
   transition: background 0.15s ease;
 }
 
+.patient-sub-tabs-bplus__chip-icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 14px;
+  line-height: 1;
+  color: inherit;
+}
+
+.patient-sub-tabs-bplus__chip-icon .anticon {
+  font-size: 14px;
+}
+
+.patient-sub-tabs-bplus__chip--active .patient-sub-tabs-bplus__chip-icon {
+  color: var(--nav-selected-text, #6b21a8);
+}
+
 .patient-sub-tabs-bplus__chip-label {
   position: relative;
   z-index: 1;

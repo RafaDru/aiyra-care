@@ -7,7 +7,7 @@ import {
   SnippetsFilled,
   SnippetsOutlined,
   ProfileFilled,
-  UserOutlined,
+  ProfileOutlined,
 } from '@ant-design/icons'
 import type { PatientSection } from '../../lib/patient-navigation.js'
 
@@ -16,7 +16,7 @@ const MACRO_ICON_PAIRS: Record<
   PatientSection,
   { idle: ReactNode; active: ReactNode }
 > = {
-  overview: { idle: <UserOutlined />, active: <ProfileFilled /> },
+  overview: { idle: <ProfileOutlined />, active: <ProfileFilled /> },
   clinical: { idle: <SnippetsOutlined />, active: <SnippetsFilled /> },
   plan: { idle: <IdcardOutlined />, active: <IdcardFilled /> },
   files: { idle: <FolderOutlined />, active: <FolderFilled /> },
