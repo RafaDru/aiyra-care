@@ -34,9 +34,11 @@ html:has(.app-layout--compact.app-layout--neri-fab-refinement)::-webkit-scrollba
     transparent
   );
   /**
-   * Chrome estrutural (faixa macro, trilho B+, shell sticky): fundo 50% sobre silk.
-   * Botões/tiles (--compact-nav-control-*) e cards de conteúdo: 100% opacos.
+   * Shell PAT organizacional (macro / B+ / tab-body): 40% sobre silk.
+   * Botões/tiles (--compact-nav-control-*) e linhas de conteúdo: 100% opacos.
    */
+  --compact-organizational-surface-opacity: 0.4;
+  /** Wash genérico miolo (sem stack PAT) — mantém 50%. */
   --compact-action-surface-opacity: 0.5;
   --compact-action-surface-bg: color-mix(
     in srgb,
@@ -57,11 +59,19 @@ html:has(.app-layout--compact.app-layout--neri-fab-refinement)::-webkit-scrollba
   /** Tiles macro, chip B+, botão ☰ — superfície de controle 100% opaca */
   --compact-nav-control-bg: var(--card-bg, #ffffff);
   --compact-nav-control-selected-bg: var(--nav-selected-bg, #faf5ff);
-  /** Container da grade macro (50%) — não confundir com tile */
-  --compact-macro-strip-bg: var(--compact-action-surface-strip-bg);
-  /** Alias semântico — shells macro / B+ / tab-body (50% sobre silk). */
-  --compact-organizational-surface: var(--compact-action-surface-bg);
-  --compact-organizational-strip-surface: var(--compact-action-surface-strip-bg);
+  --compact-organizational-surface: color-mix(
+    in srgb,
+    var(--card-bg, #ffffff) calc(var(--compact-organizational-surface-opacity, 0.4) * 100%),
+    transparent
+  );
+  --compact-organizational-strip-surface: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--primary) 4%, var(--card-bg, #ffffff))
+      calc(var(--compact-organizational-surface-opacity, 0.4) * 100%),
+    transparent
+  );
+  /** Container da grade macro (40%) — não confundir com tile 100%. */
+  --compact-macro-strip-bg: var(--compact-organizational-strip-surface);
   --compact-heart-orb-size: 70px;
   /** Aura Neri bottom nav — roxo/rosa (média do PNG); atrás do disco */
   --compact-neri-aura-pink: rgba(236, 72, 153, 0.28);
