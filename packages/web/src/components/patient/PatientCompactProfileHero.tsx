@@ -19,7 +19,7 @@ type Props = {
   onBack: () => void
   onEdit?: () => void
   onEmergency?: () => void
-  onSwapProfile?: () => void
+  onProfileSwap?: () => void
   showActions?: boolean
 }
 
@@ -30,12 +30,12 @@ export function PatientCompactProfileHero({
   onBack,
   onEdit,
   onEmergency,
-  onSwapProfile,
+  onProfileSwap,
   showActions = true,
 }: Props) {
   const { t } = useTranslation()
   const { progress } = useCompactPatientChrome()
-  const showSwap = Boolean(onSwapProfile) && progress <= 0.22
+  const showSwap = Boolean(onProfileSwap) && progress <= 0.22
 
   return (
     <div className="patient-compact-profile-hero" data-testid="patient-compact-profile-hero">
@@ -51,11 +51,11 @@ export function PatientCompactProfileHero({
         {showSwap ? (
           <Button
             type="text"
-            size="small"
             icon={<SwapOutlined />}
             className="patient-compact-profile-hero__swap"
+            onClick={onProfileSwap}
             aria-label={t('patient.compactContextSheetTitle')}
-            onClick={onSwapProfile}
+            data-testid="patient-compact-profile-hero-swap"
           />
         ) : null}
       </div>

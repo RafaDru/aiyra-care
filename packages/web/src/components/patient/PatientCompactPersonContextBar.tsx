@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import type { Patient } from '../../lib/api.types.js'
 import { useCompactPatientChrome } from '../../contexts/CompactPatientChromeContext.js'
+import { subscribePatientProfileSwapOpen } from '../../lib/patient-profile-swap-bus.js'
 
 /** Paridade `app-layout--patient-chrome-expanded` (AppLayout progress ≤ 0.18). */
 const PROFILE_CHIP_INTERACTIVE_MIN_P = 0.18
@@ -45,6 +46,10 @@ export function PatientCompactPersonContextBar({
   useEffect(() => {
     setChrome({ patientFocus: true })
   }, [patient.id, setChrome])
+
+  useEffect(() => {
+    return subscribePatientProfileSwapOpen(() => setSheetOpen(true))
+  }, [patient.id])
 
   useEffect(() => {
     const updateSlot = () => setSlotEl(document.getElementById(HEADER_SLOT_ID))
