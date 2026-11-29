@@ -5,7 +5,7 @@
       <stop offset="48%" stop-color="#F8F2FF" />
       <stop offset="100%" stop-color="#EDE9FE" />
     </linearGradient>
-    <radialGradient id="wm-glow-pink" cx="78%" cy="12%" r="55%">
+    <radialGradient id="wm-glow-pink" cx="78%" cy="4%" r="58%">
       <stop offset="0%" stop-color="#FBCFE8" stop-opacity="0.55" />
       <stop offset="70%" stop-color="#F472B6" stop-opacity="0.12" />
       <stop offset="100%" stop-color="#FFF7FB" stop-opacity="0" />
@@ -74,8 +74,12 @@
   <rect width="390" height="820" fill="url(#wm-silk)" />
   <rect width="390" height="820" fill="url(#wm-glow-pink)" />
   <rect width="390" height="820" fill="url(#wm-glow-purple)" />
-  <!-- HDR-2 hero — cortado no canto sup. dir. -->
-  <g opacity="0.17" transform="translate(248 -72) rotate(20) scale(2.85)">
+  <!-- HDR-2 hero — traços entram na faixa do header -->
+  <g opacity="0.17" transform="translate(232 -108) rotate(20) scale(2.85)">
+    <use href="#wm-heart" />
+  </g>
+  <!-- eco header-adjunto (arco brand próximo ao chip) -->
+  <g opacity="0.065" transform="translate(312 18) rotate(16) scale(0.44)">
     <use href="#wm-heart" />
   </g>
   <!-- eco esquerda -->

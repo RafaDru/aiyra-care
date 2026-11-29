@@ -18,6 +18,8 @@ html:has(.app-layout--compact.app-layout--neri-fab-refinement)::-webkit-scrollba
 
 .app-layout--compact {
   --patient-chrome-p: 0;
+  /** Sobe o pano silk fixo para traços HDR-2 cruzarem a faixa do header (não rola). */
+  --compact-silk-watermark-y: -56px;
   --compact-header-h: 64px;
   /** S0 expandido — lockup visível; faixa mais baixa que o chip S3 */
   --compact-chrome-header-expanded-h: 52px;
@@ -90,7 +92,7 @@ html:has(.app-layout--compact.app-layout--neri-fab-refinement)::-webkit-scrollba
   pointer-events: none;
   z-index: 0;
   background: url('/brand/kit-oficial-ananeri/02-simbolo-e-wordmark/ananeri-silk-watermark.svg')
-    center top / cover no-repeat;
+    center calc(0px + var(--compact-silk-watermark-y, -56px)) / cover no-repeat;
   background-attachment: fixed;
 }
 
@@ -201,6 +203,17 @@ html[data-theme='dark'] .app-layout--compact.app-layout--neri-fab-refinement::be
   pointer-events: none;
   z-index: 0;
   background:
+    radial-gradient(
+      ellipse 88% 125% at 90% -6%,
+      color-mix(in srgb, #f472b6 28%, transparent) 0%,
+      color-mix(in srgb, #ec4899 10%, transparent) 40%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 70% 100% at 18% -4%,
+      color-mix(in srgb, #a855f7 12%, transparent) 0%,
+      transparent 62%
+    ),
     linear-gradient(
       90deg,
       color-mix(in srgb, var(--card-bg, #ffffff) calc(var(--compact-header-wash-opacity, 0.5) * 100%), transparent) 0%,
