@@ -81,6 +81,7 @@ export function MobileNavIconFamily({
       height={COMPACT_NAV_ICON_PX}
       viewBox={COMPACT_NAV_ICON_VIEWBOX}
       aria-hidden
+      className="app-mobile-bottom-nav__family-icon"
     >
       <FamilyHeart cx={top.cx} cy={top.cy} fill={ink('top')} scale={topScale} outlined={!active} />
       <FamilyHeart
