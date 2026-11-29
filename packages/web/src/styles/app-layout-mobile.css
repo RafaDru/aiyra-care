@@ -156,7 +156,7 @@ html[data-theme='dark'] .app-layout--compact.app-layout--neri-fab-refinement::be
 }
 
 .app-layout--compact.app-layout--patient-chrome .app-header__brand--compact {
-  align-items: flex-start;
+  align-items: flex-start !important;
   align-self: stretch;
   min-height: 44px;
 }
@@ -325,7 +325,7 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
   pointer-events: auto;
 }
 
-/* Coração no header — 10px esq/topo; sobrepõe o silk como Neri na bottom nav */
+/* Coração no header — default 10px; PAT: topo do orb = topo da faixa perfil (sem offset duplo) */
 .app-layout--compact .app-header__heart-orb {
   position: absolute;
   left: 4px;
@@ -355,6 +355,14 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
   inset: 4px;
   background: url('/brand/kit-oficial-ananeri/02-simbolo-e-wordmark/ananeri-symbol-heart.svg') center / contain
     no-repeat;
+}
+
+.app-layout--compact.app-layout--patient-chrome .app-header__heart-orb {
+  top: 0;
+}
+
+.app-layout--compact.app-layout--patient-chrome .app-header__patient-ctx-slot {
+  align-items: flex-start;
 }
 
 .app-layout--compact.app-layout--neri-fab-refinement .app-header--compact-brand {

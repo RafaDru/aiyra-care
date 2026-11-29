@@ -12,6 +12,8 @@ test.describe('design-patient-chrome-preview', () => {
     test.skip(!process.env.VITE_DESIGN_ROUTES && process.env.CI, 'design routes off em CI')
 
     await page.goto('/design/patient-chrome?chrome=auto')
+    await expect(page.locator('.design-chrome-preset-bar')).toHaveCount(0)
+    await expect(page.getByTestId('patient-compact-profile-hero-swap')).toBeVisible()
     const bottomNav = page.getByTestId('app-mobile-bottom-nav')
     await expect(bottomNav).toBeVisible({ timeout: 15_000 })
     await expect(page.getByTestId('design-patient-chrome-rail')).toBeVisible()

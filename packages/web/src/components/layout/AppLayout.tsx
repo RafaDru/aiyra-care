@@ -144,6 +144,7 @@ function AppLayoutFrame() {
   const navDense =
     compactShell && !designPreview && chromeProgress > 0.58 ? 'app-layout--bottom-nav-dense' : ''
   const showMobileBottomNav = compactShell && (shellActive || designPreview)
+  const compactPatientHeader = compactShell && patientFocus
 
   const layout = (
     <Layout
@@ -246,9 +247,9 @@ function AppLayoutFrame() {
             padding: compactShell ? undefined : '0 24px',
             borderBottom: compactShell ? undefined : '1px solid var(--border)',
             display: 'flex',
-            alignItems: 'center',
+            alignItems: compactPatientHeader ? 'flex-start' : 'center',
             justifyContent: 'flex-end',
-            height: 64,
+            height: compactPatientHeader ? undefined : 64,
             gap: 16,
             flexShrink: 0,
             position: 'sticky',
@@ -260,7 +261,7 @@ function AppLayoutFrame() {
             className={compactShell ? 'app-header__brand app-header__brand--compact' : undefined}
             style={{
               display: 'flex',
-              alignItems: 'center',
+              alignItems: compactPatientHeader ? 'flex-start' : 'center',
               gap: 12,
               marginRight: 'auto',
               flexWrap: compactShell ? 'nowrap' : 'wrap',
@@ -317,7 +318,11 @@ function AppLayoutFrame() {
         </Header>
         <Content
           ref={contentRef}
-          className="app-main-content"
+          className={
+            designPreview
+              ? 'app-main-content app-main-content--design-preview'
+              : 'app-main-content'
+          }
           style={
             compactShell
               ? { flex: 'none', minHeight: 'auto', overflow: 'visible' }

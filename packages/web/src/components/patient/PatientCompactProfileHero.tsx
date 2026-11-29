@@ -1,5 +1,12 @@
 import { Avatar, Button, Card, Tag, Typography } from 'antd'
-import { ArrowLeftOutlined, EditOutlined, ManOutlined, PhoneOutlined, WomanOutlined } from '@ant-design/icons'
+import {
+  ArrowLeftOutlined,
+  EditOutlined,
+  ManOutlined,
+  PhoneOutlined,
+  SwapOutlined,
+  WomanOutlined,
+} from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import type { Patient } from '../../lib/api.types.js'
 
@@ -11,6 +18,7 @@ type Props = {
   onBack: () => void
   onEdit?: () => void
   onEmergency?: () => void
+  onProfileSwap?: () => void
   showActions?: boolean
 }
 
@@ -21,20 +29,33 @@ export function PatientCompactProfileHero({
   onBack,
   onEdit,
   onEmergency,
+  onProfileSwap,
   showActions = true,
 }: Props) {
   const { t } = useTranslation()
 
   return (
     <div className="patient-compact-profile-hero" data-testid="patient-compact-profile-hero">
-      <Button
-        type="text"
-        icon={<ArrowLeftOutlined />}
-        className="patient-compact-profile-hero__back"
-        onClick={onBack}
-      >
-        {t('common.back')}
-      </Button>
+      <div className="patient-compact-profile-hero__toolbar">
+        <Button
+          type="text"
+          icon={<ArrowLeftOutlined />}
+          className="patient-compact-profile-hero__back"
+          onClick={onBack}
+        >
+          {t('common.back')}
+        </Button>
+        {onProfileSwap ? (
+          <Button
+            type="text"
+            icon={<SwapOutlined />}
+            className="patient-compact-profile-hero__swap"
+            onClick={onProfileSwap}
+            aria-label={t('patient.compactContextSheetTitle')}
+            data-testid="patient-compact-profile-hero-swap"
+          />
+        ) : null}
+      </div>
       <Card style={{ borderRadius: 16, overflow: 'clip' }} styles={{ body: { padding: 16 } }}>
         <div className="patient-compact-profile-hero__row">
           <Avatar

@@ -23,6 +23,7 @@ import {
   DESIGN_PATIENT_BRUNO,
   DESIGN_PATIENT_FAMILY,
 } from '../../fixtures/design-patient-chrome.js'
+import { requestPatientProfileSwap } from '../../lib/patient-profile-swap-bus.js'
 
 const { Title, Text } = Typography
 
@@ -57,7 +58,7 @@ function BadgeSpacer({ small }: { small?: boolean }) {
 }
 
 export type DesignPatientChromePreviewContentProps = {
-  chromeP: number
+  chromeP?: number
   /** Rolagem extra no preset Auto (só rota interativa). */
   showScrollSpacer?: boolean
   className?: string
@@ -123,6 +124,7 @@ export function DesignPatientChromePreviewContent({
           patient={DESIGN_PATIENT_BRUNO}
           age="8 anos"
           onBack={() => undefined}
+          onProfileSwap={requestPatientProfileSwap}
           showActions={false}
         />
       </div>
@@ -135,7 +137,7 @@ export function DesignPatientChromePreviewContent({
 
       <Card
         className="design-patient-chrome-card"
-        style={{ borderRadius: 16, overflow: 'visible', marginTop: 8 }}
+        style={{ borderRadius: 16, overflow: 'visible', marginTop: 8, border: 'none', boxShadow: 'none' }}
         styles={{ body: { padding: 0, overflow: 'visible' } }}
       >
         <PatientChromeMacroSentinel />
@@ -164,16 +166,7 @@ export function DesignPatientChromePreviewContent({
               <VaccineFixtureRow name={row.name} meta={row.meta} pill={row.pill} ok={row.ok} />
             </div>
           ))}
-          <div className="design-preview-bottom-nav-scroll-pad" aria-hidden />
-          {showScrollSpacer ? (
-            <>
-              <BadgeSpacer />
-              <Text type="secondary" style={{ fontSize: 13 }}>
-                Role para ver transição expandido → recolhido (fases p-macro / p-header).
-              </Text>
-              <div className="design-preview-scroll-spacer" aria-hidden />
-            </>
-          ) : null}
+          {showScrollSpacer ? <div className="design-preview-scroll-spacer" aria-hidden /> : null}
         </div>
       </Card>
     </div>

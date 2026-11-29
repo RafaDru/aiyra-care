@@ -336,10 +336,31 @@
   transform: none;
 }
 
+.patient-compact-profile-hero__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 4px;
+}
+
 .app-layout--compact .patient-compact-profile-hero__back {
-  margin: 0 0 8px;
+  margin: 0;
   padding-inline: 4px;
   align-self: flex-start;
+}
+
+.patient-compact-profile-hero__swap {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--text-secondary, #64748b);
 }
 
 .patient-compact-profile-hero__row {
@@ -569,9 +590,30 @@
   background: transparent !important;
 }
 
-/*
- * Corpo da aba — sem wash 50% (só silk global). Linhas/cards de dado 100% opacos.
- */
+/* Shell estrutural 50% — linhas/cards internos 100% opacos (regras abaixo) */
+.app-layout--compact.app-layout--neri-fab-refinement .patient-tab-body--compact::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--compact-action-surface-bg, var(--card-bg));
+}
+
+.app-layout--compact.app-layout--neri-fab-refinement .patient-tab-body--compact > * {
+  position: relative;
+  z-index: 1;
+}
+
+.app-layout--compact .patient-section-nav {
+  position: relative;
+  background: transparent !important;
+}
+
+.app-layout--compact .patient-section-nav--compact-grid::before {
+  background: var(--compact-macro-strip-bg, var(--compact-action-surface-strip-bg, var(--card-bg)));
+}
+
 .app-layout--compact.app-layout--neri-fab-refinement .patient-tab-body--compact {
   color: var(--text-primary, #0f172a);
 }
