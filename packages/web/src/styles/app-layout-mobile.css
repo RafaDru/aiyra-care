@@ -94,10 +94,18 @@ html[data-theme='dark'] .app-layout--compact.app-layout--neri-fab-refinement::be
 }
 
 .app-layout--compact.app-layout--neri-fab-refinement > .ant-layout,
-.app-layout--compact.app-layout--neri-fab-refinement > .app-mobile-bottom-nav,
 .app-layout--compact.app-layout--neri-fab-refinement > .app-mobile-capture-fab-stack {
   position: relative;
   z-index: 1;
+}
+
+/* Não usar position:relative no nav — quebra fixed e cola o rail no fim do scroll */
+.app-layout--compact.app-layout--neri-fab-refinement > .app-mobile-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 500;
 }
 
 .app-layout--compact .app-sider {
