@@ -88,23 +88,14 @@ test.describe('design-patient-chrome-preview', () => {
     expect(lockupBand.logoH).toBeGreaterThanOrEqual(38)
     expect(Math.abs(lockupBand.topGap - lockupBand.bottomGap)).toBeLessThan(2.5)
 
-    const activeMacroAccent = await page
-      .locator('.patient-macro-tile--active')
-      .first()
-      .evaluate((el) => {
-        const after = getComputedStyle(el, '::after')
-        return parseFloat(after.borderTopWidth) >= 1.5 && after.content !== 'none'
+    const activeFooterRodape = async (sel: string) =>
+      page.locator(sel).first().evaluate((el) => {
+        const shadow = getComputedStyle(el).boxShadow
+        return shadow.includes('inset') && /-2px/.test(shadow)
       })
-    expect(activeMacroAccent).toBe(true)
 
-    const activeBplusAccent = await page
-      .locator('.patient-sub-tabs-bplus__chip--active')
-      .first()
-      .evaluate((el) => {
-        const after = getComputedStyle(el, '::after')
-        return parseFloat(after.borderTopWidth) >= 1.5
-      })
-    expect(activeBplusAccent).toBe(true)
+    expect(await activeFooterRodape('.patient-macro-tile--active')).toBe(true)
+    expect(await activeFooterRodape('.patient-sub-tabs-bplus__chip--active')).toBe(true)
   })
 
   test('shells organizacionais — um nó, ::before org, card transparente', async ({ page }) => {

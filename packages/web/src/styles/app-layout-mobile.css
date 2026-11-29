@@ -698,31 +698,16 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
   font-weight: inherit;
 }
 
+/** Bottom nav ativo — pill no ícone (filled) + rodapé 2px na base do slot (não sublinhado no label). */
 .app-mobile-bottom-nav__item--active {
   color: var(--primary, #7e22ce);
   font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--primary, #7e22ce);
 }
 
 .app-mobile-bottom-nav__item--active .app-mobile-bottom-nav__icon-wrap,
 .app-mobile-bottom-nav__icon-wrap--active {
   background: color-mix(in srgb, var(--primary, #7e22ce) 10%, transparent);
-}
-
-.app-mobile-bottom-nav__item--active:not(.app-mobile-bottom-nav__item--emergency)
-  .app-mobile-bottom-nav__icon-wrap::after,
-.app-mobile-bottom-nav__icon-wrap--active:not(.app-mobile-bottom-nav__icon-wrap--emergency)::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 7px;
-  z-index: 1;
-  width: 7px;
-  height: 7px;
-  pointer-events: none;
-  border-top: 2px solid var(--primary, #7e22ce);
-  border-left: 2px solid var(--primary, #7e22ce);
-  border-radius: 2px 0 0 0;
-  opacity: 0.85;
 }
 
 html[data-theme='dark'] .app-mobile-bottom-nav__item--active .app-mobile-bottom-nav__icon-wrap,
@@ -734,30 +719,13 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   font-weight: 600;
 }
 
-.app-mobile-bottom-nav__item--active .app-mobile-bottom-nav__label {
-  position: relative;
-}
-
-.app-mobile-bottom-nav__item--active .app-mobile-bottom-nav__label::after {
-  content: '';
-  display: block;
-  width: 16px;
-  height: 2px;
-  margin: 2px auto 0;
-  border-radius: 2px;
-  background: var(--primary, #7e22ce);
-}
-
 .app-mobile-bottom-nav__item--emergency.app-mobile-bottom-nav__item--active {
   color: var(--emergency-nav, #cf1322);
+  box-shadow: inset 0 -2px 0 var(--emergency-nav, #cf1322);
 }
 
 .app-mobile-bottom-nav__item--emergency.app-mobile-bottom-nav__item--active .app-mobile-bottom-nav__icon-wrap {
   background: color-mix(in srgb, var(--emergency-nav, #cf1322) 12%, transparent);
-}
-
-.app-mobile-bottom-nav__item--emergency.app-mobile-bottom-nav__item--active .app-mobile-bottom-nav__label::after {
-  background: var(--emergency-nav, #cf1322);
 }
 
 /* ── Services sheet (Outros / Serviços) ────────────────────────────────── */
