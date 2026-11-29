@@ -397,93 +397,9 @@
  */
 .app-layout--compact.app-layout--patient-chrome .patient-detail-sticky-nav {
   top: var(--compact-chrome-header-sticky-h, 64px);
-  z-index: 34;
+  z-index: 32;
   transform: none;
   transition: top 0.18s ease-out;
-}
-
-/**
- * PAT recolhido — Resumo/histórico rola só na faixa abaixo do rail macro+B+;
- * não passa por baixo do stack sticky (scroll interno, não window atrás do carrossel).
- */
-.app-layout--compact.app-layout--patient-chrome:not(.app-layout--patient-chrome-expanded) {
-  --compact-macro-grid-block-h: calc(
-    20px + 2 * (34px + (1 - var(--patient-chrome-p-macro, 1)) * 38px) + 8px
-  );
-  --compact-bplus-block-h: 60px;
-  --compact-patient-sticky-rail-h: calc(var(--compact-macro-grid-block-h) + var(--compact-bplus-block-h));
-}
-
-.app-layout--compact.app-layout--patient-chrome:not(.app-layout--patient-chrome-expanded)
-  .patient-detail-sticky-nav {
-  position: relative;
-  top: auto;
-  background: var(--card-bg, #ffffff);
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
-  z-index: 34;
-}
-
-.app-layout--compact.app-layout--patient-chrome:not(.app-layout--patient-chrome-expanded)
-  .patient-chrome-content-stack.ant-card,
-.app-layout--compact.app-layout--patient-chrome:not(.app-layout--patient-chrome-expanded)
-  .patient-chrome-content-stack > .ant-card-body {
-  overflow: clip !important;
-}
-
-.app-layout--compact.app-layout--patient-chrome:not(.app-layout--patient-chrome-expanded)
-  .patient-chrome-content-stack > .ant-card-body:has(.patient-chrome-scroll-band) {
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  min-height: 0;
-  overflow: clip;
-  max-height: calc(
-    100dvh - var(--compact-chrome-header-sticky-h, 64px) - var(--compact-bottom-scroll-pad, 140px)
-  );
-}
-
-.app-layout--compact.app-layout--patient-chrome:not(.app-layout--patient-chrome-expanded)
-  .patient-chrome-content-stack > .ant-card-body:has(.patient-sub-tabs--compact) {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  min-height: 0;
-  overflow: clip;
-  max-height: calc(
-    100dvh - var(--compact-chrome-header-sticky-h, 64px) - var(--compact-bottom-scroll-pad, 140px)
-  );
-}
-
-.app-layout--compact.app-layout--patient-chrome:not(.app-layout--patient-chrome-expanded)
-  .patient-sub-tabs.patient-sub-tabs--compact {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  grid-template-columns: minmax(0, 1fr);
-  min-height: 0;
-  overflow: clip;
-}
-
-.app-layout--compact.app-layout--patient-chrome:not(.app-layout--patient-chrome-expanded)
-  .patient-chrome-scroll-band,
-.app-layout--compact.app-layout--patient-chrome:not(.app-layout--patient-chrome-expanded)
-  .patient-sub-tabs.patient-sub-tabs--compact > .ant-tabs-content-holder {
-  position: relative;
-  z-index: 1;
-  display: block;
-  min-height: 0;
-  max-height: none;
-  height: auto;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  scroll-padding-top: 8px;
-}
-
-.app-layout--compact.app-layout--patient-chrome-expanded .patient-chrome-scroll-band,
-.app-layout--compact.app-layout--patient-chrome-expanded
-  .patient-sub-tabs.patient-sub-tabs--compact
-  > .ant-tabs-content-holder {
-  max-height: none;
-  overflow-y: visible;
 }
 
 .app-layout--compact.app-layout--patient-chrome .patient-compact-sub-tabs {

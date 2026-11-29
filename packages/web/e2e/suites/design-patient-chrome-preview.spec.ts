@@ -58,46 +58,6 @@ test.describe('design-patient-chrome-preview', () => {
     expect(mainGap).toBeCloseTo(4, 1)
   })
 
-  test('conteúdo não passa por baixo do carrossel B+ (faixa interna)', async ({ page }) => {
-    test.skip(!process.env.VITE_DESIGN_ROUTES && process.env.CI, 'design routes off em CI')
-
-    await page.goto('/design/patient-chrome?chrome=collapsed')
-    await page.evaluate(() => {
-      window.scrollTo(0, 0)
-      document.querySelector('.patient-detail-sticky-nav')?.scrollIntoView({ block: 'start' })
-    })
-    await page.waitForTimeout(150)
-    const band = page.getByTestId('patient-chrome-scroll-band')
-    await expect(band).toBeVisible()
-    const bandScrollable = await band.evaluate((el) => el.scrollHeight > el.clientHeight + 8)
-    expect(bandScrollable).toBe(true)
-
-    const probeLeak = () =>
-      page.evaluate(() => {
-        const rail = document.querySelector('.patient-sub-tabs-bplus')!.getBoundingClientRect()
-        const band = document.querySelector('.patient-chrome-scroll-band')!.getBoundingClientRect()
-        const row = document.querySelector('.design-preview-vaccine-row')!.getBoundingClientRect()
-        const bandBelowRail = band.top >= rail.bottom - 2
-        const cx = (row.left + row.right) / 2
-        const cy = (row.top + row.bottom) / 2
-        const hit = document.elementFromPoint(cx, cy)
-        const rowHit = Boolean(hit && row instanceof Element && (row === hit || row.contains(hit)))
-        const leakedUnderCarousel = rowHit && row.top < rail.bottom - 2
-        return { bandBelowRail, leakedUnderCarousel, railBottom: rail.bottom, bandTop: band.top, rowTop: row.top }
-      })
-
-    const atTop = await probeLeak()
-    expect(atTop.bandBelowRail).toBe(true)
-    expect(atTop.rowTop).toBeGreaterThanOrEqual(atTop.railBottom - 2)
-
-    await band.evaluate((el) => {
-      el.scrollTop = 200
-    })
-    const scrolled = await probeLeak()
-    expect(scrolled.bandBelowRail).toBe(true)
-    expect(scrolled.leakedUnderCarousel).toBe(false)
-  })
-
   test('shells organizacionais — um nó, ::before org, card transparente', async ({ page }) => {
     test.skip(!process.env.VITE_DESIGN_ROUTES && process.env.CI, 'design routes off em CI')
 
