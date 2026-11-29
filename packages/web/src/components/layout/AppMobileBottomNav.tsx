@@ -70,8 +70,8 @@ export function AppMobileBottomNav({
         >
           <span
             className={`app-mobile-bottom-nav__icon-wrap${
-              key === '/family' ? ' app-mobile-bottom-nav__icon-wrap--family' : ''
-            }`}
+              active ? ' app-mobile-bottom-nav__icon-wrap--active' : ''
+            }${key === '/family' ? ' app-mobile-bottom-nav__icon-wrap--family' : ''}`}
           >
             {icon}
           </span>
@@ -116,7 +116,11 @@ export function AppMobileBottomNav({
           aria-haspopup="dialog"
           onClick={onOpenServices}
         >
-          <span className="app-mobile-bottom-nav__icon-wrap">
+          <span
+            className={`app-mobile-bottom-nav__icon-wrap${
+              servicesActive ? ' app-mobile-bottom-nav__icon-wrap--active' : ''
+            }`}
+          >
             <MobileNavIconServices active={servicesActive} muted={MUTED} primary={PRIMARY} />
           </span>
           <span className="app-mobile-bottom-nav__label">{labels.services}</span>

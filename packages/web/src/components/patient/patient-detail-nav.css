@@ -296,10 +296,11 @@
   color: var(--text-secondary);
 }
 
-.patient-sub-tabs-bplus__sheet-item--active {
+.app-layout--compact .patient-sub-tabs-bplus__sheet-item--active {
   background: var(--nav-selected-bg, #faf5ff);
   color: var(--nav-selected-text, #6b21a8);
   font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--primary, #7e22ce);
 }
 
 /* ── PAT expand/collapse — hero S0 + parallax (--patient-chrome-p) ─────── */
@@ -511,6 +512,23 @@
 
 .patient-macro-tile--active .patient-macro-tile__icon {
   color: var(--nav-selected-text, #6b21a8);
+}
+
+/** Cavanhaque — cantoneira L no canto sup.-esq. (estado ativo; paridade Canvas / spec 27–29/11). */
+.app-layout--compact .patient-macro-tile--active::after,
+.app-layout--compact .patient-sub-tabs-bplus__chip--active::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  z-index: 2;
+  width: 9px;
+  height: 9px;
+  pointer-events: none;
+  border-top: 2px solid var(--primary, #7e22ce);
+  border-left: 2px solid var(--primary, #7e22ce);
+  border-radius: 2px 0 0 0;
+  opacity: 0.9;
 }
 
 .patient-section-nav--labels-only .patient-macro-tile {

@@ -71,6 +71,40 @@ test.describe('design-patient-chrome-preview', () => {
       parseFloat(getComputedStyle(el).getPropertyValue('--compact-patient-main-gap-top').trim()),
     )
     expect(mainGap).toBeCloseTo(4, 1)
+
+    await expect(page.locator('.app-layout')).toHaveClass(/app-layout--patient-chrome-expanded/)
+
+    const lockup = page.locator('img.app-header__lockup-full')
+    await expect(lockup).toBeVisible({ timeout: 10_000 })
+
+    const lockupBand = await lockup.evaluate((img) => {
+      const header = img.closest('.app-header--compact-brand') as HTMLElement
+      const hr = header.getBoundingClientRect()
+      const ir = img.getBoundingClientRect()
+      const topGap = ir.top - hr.top
+      const bottomGap = hr.bottom - ir.bottom
+      return { topGap, bottomGap, logoH: ir.height }
+    })
+    expect(lockupBand.logoH).toBeGreaterThanOrEqual(38)
+    expect(Math.abs(lockupBand.topGap - lockupBand.bottomGap)).toBeLessThan(2.5)
+
+    const activeMacroAccent = await page
+      .locator('.patient-macro-tile--active')
+      .first()
+      .evaluate((el) => {
+        const after = getComputedStyle(el, '::after')
+        return parseFloat(after.borderTopWidth) >= 1.5 && after.content !== 'none'
+      })
+    expect(activeMacroAccent).toBe(true)
+
+    const activeBplusAccent = await page
+      .locator('.patient-sub-tabs-bplus__chip--active')
+      .first()
+      .evaluate((el) => {
+        const after = getComputedStyle(el, '::after')
+        return parseFloat(after.borderTopWidth) >= 1.5
+      })
+    expect(activeBplusAccent).toBe(true)
   })
 
   test('shells organizacionais — um nó, ::before org, card transparente', async ({ page }) => {
