@@ -272,12 +272,7 @@ function AppLayoutFrame() {
               <>
                 <span className="app-header__heart-orb" aria-hidden />
                 <span className="app-header__lockup-wrap">
-                  <AppLogo
-                    variant="horizontal"
-                    height={36}
-                    className="app-header__lockup-full"
-                    style={{ maxWidth: 168 }}
-                  />
+                  <AppLogo variant="horizontal" className="app-header__lockup-full" />
                 </span>
                 <div
                   id="app-header-patient-ctx-slot"

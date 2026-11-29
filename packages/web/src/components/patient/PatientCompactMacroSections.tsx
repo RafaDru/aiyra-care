@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { PatientSection } from '../../lib/patient-navigation.js'
+import { patientCompactMacroIcon } from './patient-compact-macro-icons.js'
 
 export type PatientCompactMacroItem = {
   section: PatientSection
@@ -50,8 +51,10 @@ export function PatientCompactMacroSections({
             className={`patient-macro-tile${selected ? ' patient-macro-tile--active' : ''}`}
             onClick={() => onChange(item.section)}
           >
-            {item.icon && (macroLeftIcon || !labelsOnly) ? (
-              <span className="patient-macro-tile__icon">{item.icon}</span>
+            {(macroLeftIcon || !labelsOnly) ? (
+              <span className="patient-macro-tile__icon">
+                {item.icon ?? patientCompactMacroIcon(item.section, selected)}
+              </span>
             ) : null}
             <span className="patient-macro-tile__label">{item.label}</span>
           </button>

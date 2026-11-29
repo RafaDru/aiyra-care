@@ -21,8 +21,10 @@ html:has(.app-layout--compact.app-layout--neri-fab-refinement)::-webkit-scrollba
   /** Sobe o pano silk fixo para traços HDR-2 cruzarem a faixa do header (não rola). */
   --compact-silk-watermark-y: -56px;
   --compact-header-h: 64px;
-  /** S0 expandido — lockup visível; faixa mais baixa que o chip S3 */
-  --compact-chrome-header-expanded-h: 52px;
+  /** S0 expandido — lockup 40px + pad simétrico (orb absoluto; não empurra faixa) */
+  --compact-chrome-header-expanded-h: 48px;
+  --compact-chrome-header-expanded-pad-y: 4px;
+  --compact-lockup-expanded-h: 40px;
   /** S0 — respiro header → hero (recolhido mantém 12px). */
   --compact-patient-main-gap-top: 12px;
   /** Sticky macro — abaixo da faixa do header (perfil); orb sobrepõe macro, não empurra top. */
@@ -375,34 +377,50 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
 }
 
 .app-layout--compact.app-layout--patient-chrome-expanded .app-header.app-header--compact-brand {
-  min-height: var(--compact-chrome-header-expanded-h, 52px);
-  padding-top: 6px !important;
-  padding-bottom: 6px !important;
+  align-items: center !important;
+  min-height: var(--compact-chrome-header-expanded-h, 48px);
+  height: var(--compact-chrome-header-expanded-h, 48px);
+  padding-top: var(--compact-chrome-header-expanded-pad-y, 4px) !important;
+  padding-bottom: var(--compact-chrome-header-expanded-pad-y, 4px) !important;
 }
 
 .app-layout--compact.app-layout--patient-chrome-expanded .app-header__brand--compact {
   align-items: center !important;
-  min-height: 40px;
+  align-self: center;
+  min-height: var(--compact-lockup-expanded-h, 40px);
+  height: var(--compact-lockup-expanded-h, 40px);
 }
 
 .app-layout--compact.app-layout--patient-chrome-expanded .app-header__lockup-wrap {
+  display: flex;
+  align-items: center;
   opacity: 1;
   transform: none;
   flex: 1 1 auto;
-  min-height: 40px;
+  min-height: var(--compact-lockup-expanded-h, 40px);
+  visibility: visible;
+  pointer-events: auto;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
 }
 
 .app-layout--compact.app-layout--patient-chrome-expanded .app-header__lockup-full {
-  height: 40px !important;
-  max-width: 200px !important;
+  height: var(--compact-lockup-expanded-h, 40px) !important;
+  max-width: 184px !important;
   width: auto;
+  margin: 0;
 }
 
 .app-layout--compact.app-layout--patient-chrome-expanded .app-header__lockup-full img,
 .app-layout--compact.app-layout--patient-chrome-expanded .app-header__lockup-full svg {
-  height: 40px !important;
+  height: var(--compact-lockup-expanded-h, 40px) !important;
   width: auto;
-  max-width: 200px;
+  max-width: 184px;
+  object-position: center;
 }
 
 @supports (pointer-events: none) {
@@ -631,6 +649,7 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
 }
 
 .app-mobile-bottom-nav__icon-wrap {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -684,12 +703,31 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
   font-weight: 600;
 }
 
-.app-mobile-bottom-nav__item--active .app-mobile-bottom-nav__icon-wrap {
+.app-mobile-bottom-nav__item--active .app-mobile-bottom-nav__icon-wrap,
+.app-mobile-bottom-nav__icon-wrap--active {
   background: color-mix(in srgb, var(--primary, #7e22ce) 10%, transparent);
 }
 
-html[data-theme='dark'] .app-mobile-bottom-nav__item--active .app-mobile-bottom-nav__icon-wrap {
-  background: transparent;
+.app-mobile-bottom-nav__item--active:not(.app-mobile-bottom-nav__item--emergency)
+  .app-mobile-bottom-nav__icon-wrap::after,
+.app-mobile-bottom-nav__icon-wrap--active:not(.app-mobile-bottom-nav__icon-wrap--emergency)::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 7px;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  border-top: 2px solid var(--primary, #7e22ce);
+  border-left: 2px solid var(--primary, #7e22ce);
+  border-radius: 2px 0 0 0;
+  opacity: 0.85;
+}
+
+html[data-theme='dark'] .app-mobile-bottom-nav__item--active .app-mobile-bottom-nav__icon-wrap,
+html[data-theme='dark'] .app-mobile-bottom-nav__icon-wrap--active {
+  background: color-mix(in srgb, var(--primary, #7e22ce) 16%, transparent);
 }
 
 html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
