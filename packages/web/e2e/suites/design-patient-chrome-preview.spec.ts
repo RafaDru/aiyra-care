@@ -90,8 +90,13 @@ test.describe('design-patient-chrome-preview', () => {
 
     const activeFooterRodape = async (sel: string) =>
       page.locator(sel).first().evaluate((el) => {
-        const shadow = getComputedStyle(el).boxShadow
-        return shadow.includes('inset') && /-2px/.test(shadow)
+        const after = getComputedStyle(el, '::after')
+        const h = parseFloat(after.height)
+        return (
+          after.content !== 'none' &&
+          h >= 2.5 &&
+          (after.backgroundImage !== 'none' || parseFloat(after.opacity) > 0.01)
+        )
       })
 
     expect(await activeFooterRodape('.patient-macro-tile--active')).toBe(true)
