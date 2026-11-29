@@ -73,6 +73,7 @@ export function AppMobileBottomNav({
             className={`app-mobile-bottom-nav__icon-wrap${
               active ? ' app-mobile-bottom-nav__icon-wrap--active' : ''
             }${family ? ' app-mobile-bottom-nav__icon-wrap--family' : ''}`}
+            data-nav-icon-state={active ? 'filled' : 'outline'}
           >
             {icon}
           </span>
@@ -121,6 +122,7 @@ export function AppMobileBottomNav({
             className={`app-mobile-bottom-nav__icon-wrap${
               servicesActive ? ' app-mobile-bottom-nav__icon-wrap--active' : ''
             }`}
+            data-nav-icon-state={servicesActive ? 'filled' : 'outline'}
           >
             <MobileNavIconServices active={servicesActive} muted={MUTED} primary={PRIMARY} />
           </span>

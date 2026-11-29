@@ -52,8 +52,11 @@ export function PatientCompactMacroSections({
             onClick={() => onChange(item.section)}
           >
             {(macroLeftIcon || !labelsOnly) ? (
-              <span className="patient-macro-tile__icon">
-                {item.icon ?? patientCompactMacroIcon(item.section, selected)}
+              <span
+                className="patient-macro-tile__icon"
+                data-nav-icon-state={selected ? 'filled' : 'outline'}
+              >
+                {patientCompactMacroIcon(item.section, selected)}
               </span>
             ) : null}
             <span className="patient-macro-tile__label">{item.label}</span>

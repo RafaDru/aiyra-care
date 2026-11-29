@@ -101,6 +101,14 @@ test.describe('design-patient-chrome-preview', () => {
 
     expect(await activeFooterRodape('.patient-macro-tile--active')).toBe(true)
     expect(await activeFooterRodape('.patient-sub-tabs-bplus__chip--active')).toBe(true)
+
+    await expect(page.locator('.patient-macro-tile--active .patient-macro-tile__icon')).toHaveAttribute(
+      'data-nav-icon-state',
+      'filled',
+    )
+    await expect(
+      page.locator('.patient-sub-tabs-bplus__chip--active .patient-sub-tabs-bplus__chip-icon'),
+    ).toHaveAttribute('data-nav-icon-state', 'filled')
   })
 
   test('shells organizacionais — um nó, ::before org, card transparente', async ({ page }) => {
