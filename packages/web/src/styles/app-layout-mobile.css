@@ -1,8 +1,8 @@
 /* ── Compact PWA shell (≤768px / standalone) ───────────────────────────── */
 
 /**
- * Rolagem: S0 expandido = viewport (`window`); PAT recolhido = faixa interna `.patient-chrome-scroll-band`
- * abaixo do rail sticky macro+B+ (conteúdo não passa por baixo do carrossel).
+ * Rolagem: viewport (`window`) — stack sticky: header (z110) → macro+B+ (top=header-h, z32) → Resumo.
+ * `.app-main-content` só reserva `margin-bottom` + `scroll-padding-bottom`; sem `overflow-y` interno.
  */
 html:has(.app-layout--compact.app-layout--neri-fab-refinement),
 html:has(.app-layout--compact.app-layout--neri-fab-refinement) body {
