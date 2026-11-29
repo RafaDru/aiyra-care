@@ -12,8 +12,24 @@
   background: transparent !important;
 }
 
-.design-preview-viewport .app-main-content {
+/* Uma coluna de scroll (window) — sem wash 50% duplicado do miolo prod */
+.design-preview-viewport .app-main-content,
+.design-preview-viewport .app-main-content--design-preview {
   background: transparent !important;
+}
+
+.design-preview-viewport .app-main-content--design-preview::before {
+  content: none !important;
+}
+
+.design-preview-viewport .app-main-content--design-preview {
+  display: block;
+  flex: none !important;
+  min-height: auto !important;
+  overflow: visible !important;
+  margin: 0 12px calc(12px + var(--compact-bottom-scroll-pad, 140px)) !important;
+  padding: 12px 0 calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  scroll-padding-bottom: var(--compact-bottom-scroll-pad, 140px);
 }
 
 .design-preview-viewport:has(.design-patient-chrome-compare) {
@@ -33,41 +49,11 @@
   margin-right: auto;
 }
 
-.design-preview-viewport .app-main-content {
-  margin: 12px 12px calc(12px + var(--compact-bottom-scroll-pad, 140px)) !important;
-  scroll-padding-bottom: var(--compact-bottom-scroll-pad, 140px);
-}
-
-.design-chrome-preset-bar {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: -4px 0 10px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  border: 1px solid var(--border, #e2e8f0);
-  background: color-mix(in srgb, var(--card-bg, #fff) 92%, transparent);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-}
-
-.design-chrome-preset-bar__hint {
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
+/** Rolagem extra só em ?chrome=auto — sem copy dev (evita faixa azul secundária). */
 .design-preview-scroll-spacer {
   height: 55vh;
-  margin-top: 16px;
-}
-
-/** Espaço final para rolar conteúdo sob a bottom nav (só fixtures design). */
-.design-preview-bottom-nav-scroll-pad {
-  height: calc(var(--compact-nav-arch-rise, 69px) + var(--compact-nav-h, 56px) + 96px);
   flex-shrink: 0;
+  pointer-events: none;
 }
 
 .design-patient-chrome-preview__hero-sentinel {
@@ -133,11 +119,7 @@
   top: var(--compact-chrome-header-sticky-h, 64px);
 }
 
-/* Conteúdo fixture — card e linhas opacas; chrome nav continua 50% nos ::before do rail */
+/* Fixture — shell do card transparente; wash 50% em tab-body / rail; linhas `.design-preview-vaccine-row` opacas */
 .app-layout--patient-chrome .design-patient-chrome-card.ant-card {
-  background: var(--card-bg, #fff) !important;
-}
-
-.app-layout--patient-chrome .design-patient-chrome-card .patient-tab-body--compact::before {
-  content: none;
+  background: transparent !important;
 }

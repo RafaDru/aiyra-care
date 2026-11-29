@@ -52,6 +52,7 @@ import { PatientCompactSubTabs } from '../../components/patient/PatientCompactSu
 import { PatientCompactMacroSections } from '../../components/patient/PatientCompactMacroSections.js'
 import { PatientCompactPersonContextBar } from '../../components/patient/PatientCompactPersonContextBar.js'
 import { PatientCompactProfileHero } from '../../components/patient/PatientCompactProfileHero.js'
+import { requestPatientProfileSwap } from '../../lib/patient-profile-swap-bus.js'
 import { PatientChromeMacroSentinel } from '../../components/patient/PatientChromeMacroSentinel.js'
 import { useCompactAppShell } from '../../hooks/useCompactAppShell.js'
 import { CenteredPageLoading } from '../../components/ui/CenteredLoading.js'
@@ -567,7 +568,7 @@ export function PatientDetail() {
             onBack={() => navigate('/')}
             onEdit={handleEditOpen}
             onEmergency={() => navigate(`/emergency?patientId=${patient.id}`)}
-            onSwapProfile={() => setProfileSheetOpen(true)}
+            onProfileSwap={requestPatientProfileSwap}
           />
         ) : (
           <Card style={{ borderRadius: 16, overflow: 'clip', marginBottom: 20 }}>
