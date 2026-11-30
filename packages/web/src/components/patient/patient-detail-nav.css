@@ -218,11 +218,12 @@
   right: 0;
   width: 28px;
   height: 44px;
+  z-index: 2;
   pointer-events: none;
   background: linear-gradient(
     to right,
     transparent,
-    var(--compact-nav-control-bg, var(--card-bg)) 72%
+    var(--compact-organizational-strip-surface, var(--compact-macro-strip-bg, var(--compact-action-surface-strip-bg))) 78%
   );
 }
 
@@ -635,7 +636,8 @@
   background: transparent !important;
 }
 
-.app-layout--compact .patient-section-nav--compact-grid.patient-chrome-org-shell::before {
+.app-layout--compact .patient-section-nav--compact-grid.patient-chrome-org-shell::before,
+.app-layout--compact .patient-sub-tabs-bplus.patient-chrome-org-shell::before {
   background: var(--compact-organizational-strip-surface, var(--compact-macro-strip-bg, var(--compact-action-surface-strip-bg)));
 }
 
