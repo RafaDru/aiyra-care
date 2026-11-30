@@ -124,6 +124,7 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
   const [contextPins, setContextPins] = useState<AvaSessionPin[]>([])
   const [attachment, setAttachment] = useState<PendingAttachment | null>(null)
   const [imageWarningOpen, setImageWarningOpen] = useState(false)
+  const [liteDisclaimerOpen, setLiteDisclaimerOpen] = useState(false)
   const [imageWarningDismiss, setImageWarningDismiss] = useState(false)
   const [uploadingAttachment, setUploadingAttachment] = useState(false)
   const [showInactivityHint, setShowInactivityHint] = useState(false)
@@ -611,7 +612,7 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
       )}
 
       {quotaAlert}
-      {avaLiteBanner}
+      {avaLiteBanner && !mobileHeroHeader ? avaLiteBanner : null}
 
       {showInactivityHint && conversationId && (
         <DismissibleHint
@@ -741,20 +742,39 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
       </div>
 
       <div className="ava-chat-panel__composer">
-        <Checkbox
-          className="ava-chat-panel__sharing-opt"
-          checked={allowLlmDataSharing}
-          onChange={(e) => {
-            const next = e.target.checked
-            setAllowLlmDataSharing(next)
-            writeAvaAllowLlmDataSharing(next)
-          }}
-        >
-          <span className="ava-chat-panel__sharing-label">{t('ava.allowDataSharing')}</span>
-        </Checkbox>
-        <Typography.Paragraph type="secondary" className="ava-chat-panel__sharing-hint">
-          {t('ava.allowDataSharingHint')}
-        </Typography.Paragraph>
+        {mobileHeroHeader ? (
+          <div className="ava-chat-panel__composer-lite-row">
+            <button
+              type="button"
+              className="ava-chat-panel__lite-model-btn"
+              onClick={() => setLiteDisclaimerOpen(true)}
+            >
+              {t('ava.liteModelLabel')}
+            </button>
+            {freshness?.runtime?.avaLite ? (
+              <span className="ava-chat-panel__lite-model-hint" aria-hidden>
+                ·
+              </span>
+            ) : null}
+          </div>
+        ) : (
+          <>
+            <Checkbox
+              className="ava-chat-panel__sharing-opt"
+              checked={allowLlmDataSharing}
+              onChange={(e) => {
+                const next = e.target.checked
+                setAllowLlmDataSharing(next)
+                writeAvaAllowLlmDataSharing(next)
+              }}
+            >
+              <span className="ava-chat-panel__sharing-label">{t('ava.allowDataSharing')}</span>
+            </Checkbox>
+            <Typography.Paragraph type="secondary" className="ava-chat-panel__sharing-hint">
+              {t('ava.allowDataSharingHint')}
+            </Typography.Paragraph>
+          </>
+        )}
         {attachment && (
           <div className="ava-chat-panel__attachment">
             <PictureOutlined />
@@ -821,6 +841,28 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
           onChange={(e) => setImageWarningDismiss(e.target.checked)}
         >
           {t('ava.imageAttachWarningDontShow')}
+        </Checkbox>
+      </Modal>
+
+      <Modal
+        open={liteDisclaimerOpen}
+        title={t('ava.liteModelDisclaimerTitle')}
+        onCancel={() => setLiteDisclaimerOpen(false)}
+        onOk={() => setLiteDisclaimerOpen(false)}
+        cancelButtonProps={{ style: { display: 'none' } }}
+        okText={t('common.close')}
+        width={360}
+      >
+        <Typography.Paragraph style={{ marginBottom: 12 }}>{t('ava.liteModelDisclaimerBody')}</Typography.Paragraph>
+        <Checkbox
+          checked={allowLlmDataSharing}
+          onChange={(e) => {
+            const next = e.target.checked
+            setAllowLlmDataSharing(next)
+            writeAvaAllowLlmDataSharing(next)
+          }}
+        >
+          <span style={{ fontSize: 12 }}>{t('ava.allowDataSharing')}</span>
         </Checkbox>
       </Modal>
 

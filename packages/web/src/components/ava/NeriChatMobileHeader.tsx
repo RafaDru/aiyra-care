@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MenuOutlined } from '@ant-design/icons'
 import type { AvaExpression } from './ava-expressions.js'
 import { AvaAvatar } from './AvaAvatar.js'
+import '../patient/patient-detail-nav.css'
 import './neri-chat-mobile-header.css'
 
 export type NeriChatMobileChipId =
@@ -91,22 +93,21 @@ export function NeriChatMobileHeader({
         </button>
       </div>
 
-      <div className="neri-chat-mh__actions-row">
+      <div
+        className="patient-sub-tabs-bplus neri-chat-mh__chip-rail"
+        data-testid="neri-chat-mobile-carousel"
+      >
         <button
           type="button"
-          className="neri-chat-mh__menu"
+          className="patient-sub-tabs-bplus__menu"
           aria-label={t('ava.mobileMenu')}
           aria-haspopup="dialog"
           onClick={onMenuPress}
         >
-          ≡
+          <MenuOutlined />
         </button>
-        <div className="neri-chat-mh__carousel" data-testid="neri-chat-mobile-carousel">
-          <div
-            className="neri-chat-mh__carousel-rail"
-            role="tablist"
-            aria-label={t('ava.mobileCarousel')}
-          >
+        <div className="patient-sub-tabs-bplus__rail-wrap">
+          <div className="patient-sub-tabs-bplus__rail" role="tablist" aria-label={t('ava.mobileCarousel')}>
             {resolvedChips.map((chip) => {
               const selected = activeChip === chip.id
               return (
@@ -119,20 +120,23 @@ export function NeriChatMobileHeader({
                     if (node) chipRefs.current.set(chip.id, node)
                     else chipRefs.current.delete(chip.id)
                   }}
-                  className={`neri-chat-mh__chip${selected ? ' neri-chat-mh__chip--active' : ''}`}
+                  className={`patient-sub-tabs-bplus__chip${selected ? ' patient-sub-tabs-bplus__chip--active' : ''}`}
                   onClick={() => onChipPress(chip.id)}
                 >
-                  {chip.label}
-                  {chip.peek ? (
-                    <span className="neri-chat-mh__chip-peek" aria-hidden>
-                      ▸
-                    </span>
-                  ) : null}
+                  <span className="patient-sub-tabs-bplus__chip-label">
+                    {chip.label}
+                    {chip.peek ? (
+                      <span className="neri-chat-mh__chip-peek" aria-hidden>
+                        {' '}
+                        ▸
+                      </span>
+                    ) : null}
+                  </span>
                 </button>
               )
             })}
           </div>
-          <div className="neri-chat-mh__carousel-peek" aria-hidden />
+          <div className="patient-sub-tabs-bplus__peek-fade" aria-hidden />
         </div>
       </div>
     </header>

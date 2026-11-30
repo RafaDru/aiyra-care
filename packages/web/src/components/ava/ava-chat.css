@@ -580,6 +580,42 @@
   line-height: 1.35;
 }
 
+.ava-chat-panel--mobile-hero .ava-chat-panel__composer {
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+.ava-chat-panel__composer-lite-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.ava-chat-panel__lite-model-btn {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary, #64748b);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ava-chat-panel__lite-model-btn:hover {
+  color: var(--primary, #7e22ce);
+}
+
+.ava-chat-panel__lite-model-hint {
+  font-size: 11px;
+  color: var(--text-secondary, #64748b);
+  opacity: 0.6;
+}
+
 /* Drawer sem header nativo (AntD 6): header oculto via styles.header no componente */
 .ava-chat-drawer .ant-drawer-content-wrapper {
   max-width: min(720px, 92vw);

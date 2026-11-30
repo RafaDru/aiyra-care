@@ -3,8 +3,10 @@
   width: 100%;
   max-width: 390px;
   margin: 0 auto;
-  min-height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   overflow: visible;
+  position: relative;
 }
 
 /* HDR-2 silk — mesma shell paciente real (fundo transparente no miolo) */
@@ -127,10 +129,14 @@
   box-shadow: none !important;
 }
 
-/* iOS Safari — silk com `background-attachment: fixed` pode deixar galeria PAT em branco no telefone. */
+/* iOS Safari — `background-attachment: fixed` no silk quebra paint; manter fixed + scroll. */
 @supports (-webkit-touch-callout: none) {
   .design-preview-viewport.app-layout--compact.app-layout--neri-fab-refinement::before {
-    position: absolute;
     background-attachment: scroll;
   }
+}
+
+/* Galeria 390px — pano silk alinhado ao frame (paridade playground PAT). */
+.design-preview-viewport.app-layout--compact.app-layout--neri-fab-refinement::before {
+  opacity: 1;
 }
