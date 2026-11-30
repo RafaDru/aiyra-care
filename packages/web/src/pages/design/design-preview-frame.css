@@ -9,6 +9,16 @@
   position: relative;
 }
 
+/**
+ * Galeria PAT — silk no viewport (não no box do layout).
+ * `isolation: isolate` no shell prod prende `::before` fixed dentro do miolo:
+ * em ?chrome=auto o layout é mais alto que a tela e o pano some ao rolar.
+ */
+.design-preview-viewport.app-layout--compact.app-layout--neri-fab-refinement {
+  isolation: auto;
+  background-color: var(--background, #f8fafc);
+}
+
 /* HDR-2 silk — mesma shell paciente real (fundo transparente no miolo) */
 .design-preview-viewport.app-layout--neri-fab-refinement > .ant-layout {
   background: transparent !important;
@@ -129,14 +139,21 @@
   box-shadow: none !important;
 }
 
-/* iOS Safari — `background-attachment: fixed` no silk quebra paint; manter fixed + scroll. */
-@supports (-webkit-touch-callout: none) {
-  .design-preview-viewport.app-layout--compact.app-layout--neri-fab-refinement::before {
-    background-attachment: scroll;
-  }
-}
-
-/* Galeria 390px — pano silk alinhado ao frame (paridade playground PAT). */
+/* Galeria — pano silk fixo no viewport (auto + collapsed); sem `background-attachment: fixed`. */
 .design-preview-viewport.app-layout--compact.app-layout--neri-fab-refinement::before {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  right: auto;
+  width: min(100vw, 390px);
+  height: 100vh;
+  height: 100dvh;
+  transform: translateX(-50%);
   opacity: 1;
+  z-index: 0;
+  background: url('/brand/kit-oficial-ananeri/02-simbolo-e-wordmark/ananeri-silk-watermark.svg')
+    center calc(0px + var(--compact-silk-watermark-y, -56px)) / cover no-repeat;
+  background-attachment: scroll;
+  pointer-events: none;
 }
