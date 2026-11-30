@@ -36,6 +36,10 @@ import { AvaReportModal } from './AvaReportModal.js'
 import { AvaContextChips } from './AvaContextChips.js'
 import { AvaContextAccelerators } from './AvaContextAccelerators.js'
 import { AvaProposedActions } from './AvaProposedActions.js'
+import {
+  DESIGN_FIXTURE_CONVERSATIONS,
+  DESIGN_FIXTURE_CONVERSATION_MESSAGES,
+} from '../../fixtures/design-neri-chat.js'
 import './ava-chat.css'
 import './ava-report.css'
 
@@ -52,6 +56,7 @@ export interface AvaChatPanelHandle {
   requestAttachImage: () => void
   scrollToAccelerators: () => void
   selectConversation: (id: string) => void
+  addFixtureContextPin: (label: string, entityType?: AvaSessionPin['entityType']) => void
 }
 
 interface Props {
@@ -174,19 +179,9 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
 
   const loadConversationList = useCallback(() => {
     if (designFixture) {
-      const items: AvaConversation[] = [
-        {
-          id: 'design-conversation-febre',
-          accountId: 'design-account',
-          patientId,
-          healthThreadId: null,
-          title: 'Febre ontem',
-          status: 'active',
-          lastActivityAt: '2026-11-29T12:00:00.000Z',
-          createdAt: '2026-11-29T12:00:00.000Z',
-          updatedAt: '2026-11-29T12:00:00.000Z',
-        },
-      ]
+      const items = DESIGN_FIXTURE_CONVERSATIONS.map((c) =>
+        c.patientId === patientId ? c : { ...c, patientId },
+      )
       setConversationOptions(items)
       onConversationCatalogChange?.(items)
       return
@@ -265,6 +260,10 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
     if (designFixture) {
       if (!conversationId && !userClearedConversationRef.current) {
         onConversationIdChange?.('design-conversation-febre')
+      }
+      if (conversationId && !userClearedConversationRef.current) {
+        const mock = DESIGN_FIXTURE_CONVERSATION_MESSAGES[conversationId]
+        if (mock && messages.length === 0 && !loading) setMessages(mock)
       }
       return
     }
@@ -427,7 +426,11 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
 
   const handleFileSelected = async (file: File) => {
     if (designFixture) {
-      message.info(t('ava.mobileChipStubVacinas'))
+      setAttachment({
+        documentId: `design-doc-${Date.now()}`,
+        filename: file.name || 'documento-preview.jpg',
+      })
+      message.success(t('ava.attachmentReady', { name: file.name || 'documento' }))
       return
     }
     if (!file.type.startsWith('image/')) {
@@ -495,8 +498,31 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
 
   const handleConversationSelect = (id: string) => {
     suppressMessageHydrationRef.current = false
+    userClearedConversationRef.current = false
     onConversationIdChange?.(id)
+    if (designFixture) {
+      setMessages(DESIGN_FIXTURE_CONVERSATION_MESSAGES[id] ?? [])
+      return
+    }
     loadConversationMessages(id, { force: true })
+  }
+
+  const addFixtureContextPin = (label: string, entityType: AvaSessionPin['entityType'] = 'exam') => {
+    const cid = conversationId ?? 'design-conversation-febre'
+    if (!conversationId) onConversationIdChange?.(cid)
+    const pin: AvaSessionPin = {
+      id: `design-pin-${Date.now()}`,
+      conversationId: cid,
+      entityType,
+      entityId: `design-entity-${Date.now()}`,
+      patientId,
+      label,
+      source: 'user',
+      active: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }
+    setContextPins((prev) => [...prev, pin])
   }
 
   useImperativeHandle(
@@ -506,6 +532,7 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
       requestAttachImage,
       scrollToAccelerators,
       selectConversation: handleConversationSelect,
+      addFixtureContextPin,
     }),
     // requestAttachImage / scroll tied to stable closures in render
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -664,11 +691,13 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
         </div>
       )}
 
-      {conversationId && contextPins.length > 0 && (
+      {(conversationId || designFixture) && contextPins.length > 0 && (
         <AvaContextChips
-          conversationId={conversationId}
+          conversationId={conversationId ?? 'design-conversation-febre'}
           pins={contextPins}
           onPinsChange={loadContextPins}
+          designFixture={designFixture}
+          onDesignUnpin={(pin) => setContextPins((prev) => prev.filter((p) => p.id !== pin.id))}
         />
       )}
 
@@ -711,6 +740,7 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
                 <AvaContextAccelerators
                   patientId={patientId}
                   disabled={loading || quotaBlocked}
+                  designFixture={designFixture}
                   onSelect={(msg) => void send(msg)}
                 />
               </>

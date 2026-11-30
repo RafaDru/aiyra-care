@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { App, Badge, Button, Drawer, List, Typography } from 'antd'
+import { App, Badge, Button, Checkbox, Drawer, List, Tag, Typography } from 'antd'
 import { MessageFilled } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { AvaAvatar } from './AvaAvatar.js'
@@ -25,6 +25,11 @@ import { useLlmActivity } from '../../contexts/LlmActivityContext.js'
 import type { AvaOpenRequest } from '../../lib/ava-dock-bus.js'
 import { useCompactAppShell } from '../../hooks/useCompactAppShell.js'
 import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
+import { NERI_MOBILE_HEADER_CHIP_IDS } from '../../lib/neri-mobile-chips.js'
+import {
+  DESIGN_FALAR_ENTITY_STUBS,
+  type DesignFalarEntityKind,
+} from '../../fixtures/design-neri-chat.js'
 
 /** Ava no header: círculo grande, balão à esquerda, CTA após intro. */
 const AVA_SIZE_RATIO = 1
@@ -68,6 +73,8 @@ export function AvaDockWidget({
   const [menuSheetOpen, setMenuSheetOpen] = useState(false)
   const [pessoaSheetOpen, setPessoaSheetOpen] = useState(false)
   const [conversasSheetOpen, setConversasSheetOpen] = useState(false)
+  const [falarSheetOpen, setFalarSheetOpen] = useState(false)
+  const [designLensPatientIds, setDesignLensPatientIds] = useState<string[]>(() => [patientId])
   const { active: llmAnalyzing } = useLlmActivity()
   const { account } = useAuth()
   const caregiverName = caregiverFirstName(account?.displayName, account?.email)
@@ -136,6 +143,13 @@ export function AvaDockWidget({
     if (!open) setPanelThinking(false)
   }, [open])
 
+  useEffect(() => {
+    setDesignLensPatientIds((prev) => {
+      if (prev.includes(patientId)) return prev
+      return [...prev, patientId]
+    })
+  }, [patientId])
+
   const handleCloseDrawer = () => setOpen(false)
 
   const handleMobileChip = (chipId: NeriChatMobileChipId) => {
@@ -145,17 +159,10 @@ export function AvaDockWidget({
         setPessoaSheetOpen(true)
         break
       case 'falar':
-        panelRef.current?.scrollToAccelerators()
-        antMessage.info(t('ava.mobileChipStubFalarScroll'))
+        setFalarSheetOpen(true)
         break
       case 'conversas':
         setConversasSheetOpen(true)
-        break
-      case 'anexar':
-        panelRef.current?.requestAttachImage()
-        break
-      case 'vacinas':
-        antMessage.info(t('ava.mobileChipStubVacinas'))
         break
       default:
         break
@@ -311,13 +318,7 @@ export function AvaDockWidget({
             styles={{ body: { padding: '8px 0 16px', maxHeight: 'min(70vh, 420px)' } }}
           >
             <List
-              dataSource={[
-                'pessoa',
-                'falar',
-                'conversas',
-                'anexar',
-                'vacinas',
-              ] as NeriChatMobileChipId[]}
+              dataSource={[...NERI_MOBILE_HEADER_CHIP_IDS] as NeriChatMobileChipId[]}
               renderItem={(id) => (
                 <List.Item
                   className="neri-chat-mh__menu-item"
@@ -340,14 +341,42 @@ export function AvaDockWidget({
             height="auto"
             styles={{ body: { padding: '12px 16px 20px' } }}
           >
-            <AvaPatientLensChips
-              patients={patients}
-              value={patientId}
-              onChange={(id) => {
-                void requestPatientChange(id)
-                setPessoaSheetOpen(false)
-              }}
-            />
+            {designFixtureChat ? (
+              <>
+                <Checkbox.Group
+                  style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+                  value={designLensPatientIds}
+                  onChange={(ids) => setDesignLensPatientIds(ids as string[])}
+                >
+                  {patients.map((p) => (
+                    <Checkbox key={p.id} value={p.id}>
+                      {p.name}
+                    </Checkbox>
+                  ))}
+                </Checkbox.Group>
+                <div className="ava-patient-lens-chips" style={{ marginTop: 12 }}>
+                  {patients
+                    .filter((p) => designLensPatientIds.includes(p.id))
+                    .map((p) => (
+                      <Tag key={p.id} color="purple" style={{ marginBottom: 6 }}>
+                        {p.name}
+                      </Tag>
+                    ))}
+                </div>
+                <Typography.Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0, fontSize: 12 }}>
+                  {t('ava.designLensMultiHint')}
+                </Typography.Paragraph>
+              </>
+            ) : (
+              <AvaPatientLensChips
+                patients={patients}
+                value={patientId}
+                onChange={(id) => {
+                  void requestPatientChange(id)
+                  setPessoaSheetOpen(false)
+                }}
+              />
+            )}
             {lensOverridesRoute && (
               <Typography.Text type="warning" className="ava-chat-shell__head-hint">
                 {t('ava.patientLensOverrideHint')}
@@ -391,6 +420,54 @@ export function AvaDockWidget({
             >
               {t('ava.newConversation')}
             </Button>
+          </Drawer>
+
+          <Drawer
+            title={t('ava.mobileFalarSheetTitle')}
+            placement="bottom"
+            open={falarSheetOpen}
+            onClose={() => setFalarSheetOpen(false)}
+            height="auto"
+            styles={{ body: { padding: '8px 0 16px', maxHeight: 'min(70vh, 420px)' } }}
+          >
+            <List<DesignFalarEntityKind>
+              dataSource={['exam', 'vaccine', 'document', 'suggestions']}
+              renderItem={(kind) => {
+                const label =
+                  kind === 'suggestions'
+                    ? t('ava.mobileFalarSuggestions')
+                    : DESIGN_FALAR_ENTITY_STUBS[kind].label
+                return (
+                  <List.Item
+                    className="neri-chat-mh__menu-item"
+                    onClick={() => {
+                      setFalarSheetOpen(false)
+                      if (kind === 'suggestions') {
+                        panelRef.current?.scrollToAccelerators()
+                        if (!designFixtureChat) {
+                          antMessage.info(t('ava.mobileChipStubFalarScroll'))
+                        }
+                        return
+                      }
+                      const stub = DESIGN_FALAR_ENTITY_STUBS[kind]
+                      if (designFixtureChat) {
+                        panelRef.current?.addFixtureContextPin(stub.pinLabel, stub.entityType)
+                        antMessage.success(t('ava.designFixturePinAdded', { label: stub.pinLabel }))
+                        return
+                      }
+                      if (kind === 'document') {
+                        panelRef.current?.requestAttachImage()
+                      } else {
+                        panelRef.current?.scrollToAccelerators()
+                        antMessage.info(t('ava.mobileChipStubFalarScroll'))
+                      }
+                    }}
+                  >
+                    {label}
+                  </List.Item>
+                )
+              }}
+            />
           </Drawer>
         </>
       )}

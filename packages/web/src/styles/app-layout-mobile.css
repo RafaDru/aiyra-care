@@ -172,9 +172,14 @@ html[data-theme='dark'] .app-layout--compact.app-layout--neri-fab-refinement::be
   --compact-header-surface-opacity: 0.35;
 }
 
-/** PAT recolhido — faixas macro/B+/tab-body quase opacas (10% transparência). */
-.app-layout--compact.app-layout--patient-chrome:not(.app-layout--patient-chrome-expanded) {
-  --compact-organizational-surface-opacity: var(--compact-organizational-surface-opacity-compact, 0.9);
+/**
+ * PAT — wash organizacional acompanha macro no scroll (40% → 90%).
+ * Substitui salto binário expanded/recolhido; macro=0 no S0, macro→1 no sticky colapsado.
+ */
+.app-layout--compact.app-layout--patient-chrome {
+  --compact-organizational-surface-opacity: calc(
+    0.4 + var(--patient-chrome-p-macro, 0) * 0.5
+  );
 }
 
 .app-layout--compact .app-header--compact-brand {

@@ -3,15 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { MenuOutlined } from '@ant-design/icons'
 import type { AvaExpression } from './ava-expressions.js'
 import { AvaAvatar } from './AvaAvatar.js'
+import {
+  NERI_MOBILE_HEADER_CHIP_IDS,
+  type NeriMobileHeaderChipId,
+} from '../../lib/neri-mobile-chips.js'
 import '../patient/patient-detail-nav.css'
 import './neri-chat-mobile-header.css'
 
-export type NeriChatMobileChipId =
-  | 'pessoa'
-  | 'falar'
-  | 'conversas'
-  | 'anexar'
-  | 'vacinas'
+export type NeriChatMobileChipId = NeriMobileHeaderChipId
 
 export type NeriChatMobileChip = {
   id: NeriChatMobileChipId
@@ -19,13 +18,7 @@ export type NeriChatMobileChip = {
   peek?: boolean
 }
 
-const DEFAULT_CHIP_IDS: NeriChatMobileChipId[] = [
-  'pessoa',
-  'falar',
-  'conversas',
-  'anexar',
-  'vacinas',
-]
+const DEFAULT_CHIP_IDS: NeriChatMobileChipId[] = [...NERI_MOBILE_HEADER_CHIP_IDS]
 
 interface Props {
   expression: AvaExpression
@@ -59,7 +52,6 @@ export function NeriChatMobileHeader({
     DEFAULT_CHIP_IDS.map((id) => ({
       id,
       label: t(`ava.mobileChip.${id}`),
-      peek: id === 'vacinas',
     }))
 
   useEffect(() => {
@@ -105,7 +97,7 @@ export function NeriChatMobileHeader({
       </div>
 
       <div
-        className="patient-sub-tabs-bplus neri-chat-mh__chip-rail"
+        className="patient-sub-tabs-bplus patient-chrome-org-shell neri-chat-mh__chip-rail"
         data-testid="neri-chat-mobile-carousel"
       >
         <button

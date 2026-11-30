@@ -83,6 +83,32 @@
   pointer-events: none;
 }
 
+.design-pat-lite-model-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 8px 4px 4px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: color-mix(in srgb, var(--card-bg, #fff) 92%, transparent);
+}
+
+.design-pat-lite-model-row__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary, #0f172a);
+  margin: 0;
+}
+
+.design-pat-lite-model-row__hint {
+  flex: 1 1 100%;
+  font-size: 11px;
+  line-height: 1.35;
+  margin: 0 !important;
+}
+
 .design-preview-vaccine-row {
   position: relative;
   z-index: 1;

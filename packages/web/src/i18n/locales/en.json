@@ -802,6 +802,11 @@
     "mobileMenuSheetTitle": "Neri chat",
     "mobileChipStubVacinas": "Vaccines shortcut in chat — coming soon.",
     "mobileChipStubFalarScroll": "Scroll to see «Speak about» suggestions.",
+    "mobileFalarSheetTitle": "Speak about or attach",
+    "mobileFalarSuggestions": "See suggestions in chat",
+    "designFixturePinAdded": "{{label}} — pinned to context (preview)",
+    "designLensMultiHint": "Preview: multi-select people (local state, no API).",
+    "designPatLiteModelHint": "Same control as the Neri composer — PAT preview only.",
     "mobileChip": {
       "pessoa": "Person",
       "falar": "Speak about",

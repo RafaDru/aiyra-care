@@ -8,6 +8,8 @@ interface Props {
   conversationId: string
   pins: AvaSessionPin[]
   onPinsChange: () => void
+  designFixture?: boolean
+  onDesignUnpin?: (pin: AvaSessionPin) => void
 }
 
 function pinToEntity(pin: AvaSessionPin): AvaEntityPin {
@@ -17,12 +19,22 @@ function pinToEntity(pin: AvaSessionPin): AvaEntityPin {
   return { entityType: pin.entityType, entityId: pin.entityId }
 }
 
-export function AvaContextChips({ conversationId, pins, onPinsChange }: Props) {
+export function AvaContextChips({
+  conversationId,
+  pins,
+  onPinsChange,
+  designFixture,
+  onDesignUnpin,
+}: Props) {
   const { t } = useTranslation()
 
   if (!pins.length) return null
 
   const handleClose = async (pin: AvaSessionPin) => {
+    if (designFixture) {
+      onDesignUnpin?.(pin)
+      return
+    }
     try {
       await api.ava.patchContext(conversationId, { unpin: pinToEntity(pin) })
       onPinsChange()
