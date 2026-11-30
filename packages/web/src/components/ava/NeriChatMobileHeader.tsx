@@ -67,7 +67,7 @@ export function NeriChatMobileHeader({
             'neri-chat-mh__neri-badge',
             'ananeri-avatar-chrome',
             'ananeri-avatar-chrome--glow',
-            'ananeri-avatar-chrome--glow-subtle',
+            'ananeri-avatar-chrome--glow-chat',
             thinking && 'ananeri-avatar-chrome--glow-thinking',
           ]
             .filter(Boolean)

@@ -862,6 +862,7 @@
     "liteModeBanner": "A Neri está em modo simplificado — respostas sem revisão automática. Confirme informações importantes com o pediatra.",
     "liteModelLabel": "modelo leve",
     "liteModelDetails": "detalhes",
+    "contextHelpAria": "Tirar dúvidas",
     "liteModelDisclaimerTitle": "Modelo leve",
     "liteModelDisclaimerBody": "Respostas mais rápidas e com menor uso de créditos. Não substituem orientação médica — revise informações importantes com o pediatra. Termos e privacidade: Configurações → Legal.",
     "chatHelpAria": "Ajuda do chat: modelo leve, privacidade e termos",

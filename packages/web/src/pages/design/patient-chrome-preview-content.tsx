@@ -3,7 +3,7 @@
  */
 import { useRef, useState, type CSSProperties } from 'react'
 import { useCompactPatientChrome } from '../../contexts/CompactPatientChromeContext.js'
-import { Card, Switch, Tag, Typography } from 'antd'
+import { Card, Checkbox, Modal, Switch, Tag, Typography } from 'antd'
 import { useTranslation } from 'react-i18next'
 import {
   readAvaAllowLlmDataSharing,
@@ -27,6 +27,7 @@ import {
   DESIGN_PATIENT_FAMILY,
 } from '../../fixtures/design-patient-chrome.js'
 import { requestPatientProfileSwap } from '../../lib/patient-profile-swap-bus.js'
+import { ContextHelpButton } from '../../components/ui/ContextHelpButton.js'
 
 const { Title, Text } = Typography
 
@@ -88,6 +89,7 @@ export function DesignPatientChromePreviewContent({
     : liveMacroProgress
   const macroCompactLeftIcon = chromeMacroCompactLeftIcon(macroProgress)
   const [patLiteModel, setPatLiteModel] = useState(() => readAvaAllowLlmDataSharing())
+  const [patLiteDisclaimerOpen, setPatLiteDisclaimerOpen] = useState(false)
 
   const macroCompactItems = (['overview', 'clinical', 'plan', 'files'] as PatientSection[]).map((section) => ({
     section,
@@ -157,6 +159,10 @@ export function DesignPatientChromePreviewContent({
         <label id="design-pat-lite-model-label" className="design-pat-lite-model-row__label" htmlFor="design-pat-lite-model-switch">
           {t('ava.liteModelLabel')}
         </label>
+        <ContextHelpButton
+          aria-label={t('ava.contextHelpAria')}
+          onClick={() => setPatLiteDisclaimerOpen(true)}
+        />
         <Typography.Text type="secondary" className="design-pat-lite-model-row__hint">
           {t('ava.designPatLiteModelHint')}
         </Typography.Text>
@@ -196,6 +202,28 @@ export function DesignPatientChromePreviewContent({
           {showScrollSpacer ? <div className="design-preview-scroll-spacer" aria-hidden /> : null}
         </div>
       </Card>
+
+      <Modal
+        open={patLiteDisclaimerOpen}
+        title={t('ava.liteModelDisclaimerTitle')}
+        onCancel={() => setPatLiteDisclaimerOpen(false)}
+        onOk={() => setPatLiteDisclaimerOpen(false)}
+        cancelButtonProps={{ style: { display: 'none' } }}
+        okText={t('common.close')}
+        width={360}
+      >
+        <Typography.Paragraph style={{ marginBottom: 12 }}>{t('ava.liteModelDisclaimerBody')}</Typography.Paragraph>
+        <Checkbox
+          checked={patLiteModel}
+          onChange={(e) => {
+            const next = e.target.checked
+            setPatLiteModel(next)
+            writeAvaAllowLlmDataSharing(next)
+          }}
+        >
+          <span style={{ fontSize: 12 }}>{t('ava.allowDataSharing')}</span>
+        </Checkbox>
+      </Modal>
     </div>
   )
 }

@@ -8,6 +8,7 @@ import type { AvaActivityEvent, AvaChatResponse, AvaConversation, AvaProposedAct
 import { useLlmActivity } from '../../contexts/LlmActivityContext.js'
 import { useAuth } from '../../contexts/AuthContext.js'
 import { DismissibleHint } from '../ui/DismissibleHint.js'
+import { ContextHelpButton } from '../ui/ContextHelpButton.js'
 import { AvaAvatar } from './AvaAvatar.js'
 import { AvaQuotaBar } from './AvaQuotaBar.js'
 import { AvaChatHeading } from './AvaChatHeading.js'
@@ -801,13 +802,10 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
             <label id="ava-lite-model-label" className="ava-chat-panel__lite-model-switch-label" htmlFor="ava-lite-model-switch">
               {t('ava.liteModelLabel')}
             </label>
-            <button
-              type="button"
-              className="ava-chat-panel__lite-model-details"
+            <ContextHelpButton
+              aria-label={t('ava.contextHelpAria')}
               onClick={() => setLiteDisclaimerOpen(true)}
-            >
-              {t('ava.liteModelDetails')}
-            </button>
+            />
           </div>
         ) : (
           <>
@@ -862,14 +860,6 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
                 }
               }}
             />
-            <button
-              type="button"
-              className="ava-chat-panel__composer-help"
-              aria-label={t('ava.chatHelpAria')}
-              onClick={() => setLiteDisclaimerOpen(true)}
-            >
-              ?
-            </button>
           </div>
         ) : (
           <Input.TextArea

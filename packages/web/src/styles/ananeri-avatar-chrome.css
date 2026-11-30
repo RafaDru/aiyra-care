@@ -36,10 +36,16 @@
   --ananeri-avatar-glow-opacity-nav: 0.82;
   --ananeri-avatar-glow-opacity-subtle: 0.2;
   --ananeri-avatar-glow-opacity-subtle-dark: 0.15;
+  /** Chat header Neri — visível como nav, ainda abaixo de 0.82. */
+  --ananeri-avatar-glow-opacity-chat: 0.5;
+  --ananeri-avatar-glow-opacity-chat-dark: 0.42;
   --ananeri-avatar-glow-blur-nav: 7px;
   --ananeri-avatar-glow-blur-subtle: 3px;
+  --ananeri-avatar-glow-blur-chat: 6px;
   --ananeri-avatar-glow-pulse-min: 0.17;
   --ananeri-avatar-glow-pulse-max: 0.23;
+  --ananeri-avatar-glow-pulse-min-chat: 0.44;
+  --ananeri-avatar-glow-pulse-max-chat: 0.56;
 }
 
 @keyframes ananeri-avatar-glow-pulse {
@@ -79,6 +85,19 @@
   --ananeri-avatar-glow-radial: var(--ananeri-avatar-glow-radial-subtle);
   --ananeri-avatar-glow-opacity: var(--ananeri-avatar-glow-opacity-subtle);
   --ananeri-avatar-glow-blur: var(--ananeri-avatar-glow-blur-subtle);
+}
+
+/** Modo chat — header `neri-chat-mh__neri-badge` (não bottom nav). */
+.ananeri-avatar-chrome--glow-chat {
+  --ananeri-avatar-glow-radial: var(--ananeri-avatar-glow-radial-nav);
+  --ananeri-avatar-glow-opacity: var(--ananeri-avatar-glow-opacity-chat);
+  --ananeri-avatar-glow-blur: var(--ananeri-avatar-glow-blur-chat);
+  --ananeri-avatar-glow-pulse-min: var(--ananeri-avatar-glow-pulse-min-chat);
+  --ananeri-avatar-glow-pulse-max: var(--ananeri-avatar-glow-pulse-max-chat);
+}
+
+html[data-theme='dark'] .ananeri-avatar-chrome--glow-chat.ananeri-avatar-chrome--glow::before {
+  opacity: var(--ananeri-avatar-glow-opacity-chat-dark);
 }
 
 .ananeri-avatar-chrome--glow-thinking.ananeri-avatar-chrome--glow::before {

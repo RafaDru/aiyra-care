@@ -862,6 +862,7 @@
     "liteModeBanner": "Neri is in simplified mode — responses without automatic review. Confirm important information with your pediatrician.",
     "liteModelLabel": "light model",
     "liteModelDetails": "details",
+    "contextHelpAria": "Get help",
     "liteModelDisclaimerTitle": "Light model",
     "liteModelDisclaimerBody": "Faster replies with lower credit use. Not a substitute for medical advice — confirm important information with your pediatrician. Terms and privacy: Settings → Legal.",
     "chatHelpAria": "Chat help: light model, privacy, and terms",
