@@ -27,8 +27,12 @@ import { CentralAtendimentoPage } from './pages/central-atendimento.js'
 import { CookieConsentBanner } from './components/legal/CookieConsentBanner.js'
 import { SUPPORT_CENTER_PATH } from './lib/support-center-path.js'
 import { NeriChatDesignPreviewPage } from './pages/design/neri-chat-preview.js'
+import { isDesignPreviewRoutesEnabled } from './lib/design-preview-env.js'
+import { DesignPreviewModeProvider } from './contexts/DesignPreviewModeContext.js'
+import { DesignPatientChromePreview } from './pages/design/patient-chrome-preview.js'
 
 const internalRoadmap = isInternalRoadmapEnabled()
+const designPreviewRoutes = isDesignPreviewRoutesEnabled()
 
 export function App() {
   return (
@@ -43,6 +47,18 @@ export function App() {
         <Route path="/consentimento-menor" element={<LegalDocumentPage kind="minor_guardian_consent" />} />
         <Route path={SUPPORT_CENTER_PATH} element={<CentralAtendimentoPage />} />
         <Route path="/design/neri-chat" element={<NeriChatDesignPreviewPage />} />
+        {designPreviewRoutes ? (
+          <Route
+            path="/design"
+            element={
+              <DesignPreviewModeProvider>
+                <AppLayout />
+              </DesignPreviewModeProvider>
+            }
+          >
+            <Route path="patient-chrome" element={<DesignPatientChromePreview />} />
+          </Route>
+        ) : null}
         <Route path="/clinical-export/:token" element={<ClinicalExportSharePage />} />
         <Route element={<RequireAuth />}>
           <Route path="/compliance/accept" element={<ComplianceAcceptPage />} />

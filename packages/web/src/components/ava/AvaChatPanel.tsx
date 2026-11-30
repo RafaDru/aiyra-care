@@ -68,6 +68,8 @@ interface Props {
   /** Drawer compacto: header Neri no shell — esconde avatar lateral e barra de conversa. */
   mobileHeroHeader?: boolean
   onConversationCatalogChange?: (items: AvaConversation[]) => void
+  /** Galeria `/design/patient-chrome` sem API — thread mock local. */
+  designFixtureChat?: boolean
 }
 
 interface PendingAttachment {
@@ -101,9 +103,11 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
     onAcceleratorConsumed,
     mobileHeroHeader = false,
     onConversationCatalogChange,
+    designFixtureChat = false,
   },
   ref,
 ) {
+  const designFixture = designFixtureChat
   const { t } = useTranslation()
   const { message } = App.useApp()
   const { account } = useAuth()
@@ -152,12 +156,34 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
   }, [initialMessage])
 
   const loadQuota = useCallback(() => {
+    if (designFixture) {
+      setQuota(null)
+      return
+    }
     api.llm.quota().then(setQuota).catch(() => setQuota(null))
-  }, [])
+  }, [designFixture])
 
   useEffect(() => { loadQuota() }, [loadQuota])
 
   const loadConversationList = useCallback(() => {
+    if (designFixture) {
+      const items: AvaConversation[] = [
+        {
+          id: 'design-conversation-febre',
+          accountId: 'design-account',
+          patientId,
+          healthThreadId: null,
+          title: 'Febre ontem',
+          status: 'active',
+          lastActivityAt: '2026-11-29T12:00:00.000Z',
+          createdAt: '2026-11-29T12:00:00.000Z',
+          updatedAt: '2026-11-29T12:00:00.000Z',
+        },
+      ]
+      setConversationOptions(items)
+      onConversationCatalogChange?.(items)
+      return
+    }
     api.ava.listConversations(patientId)
       .then((r) => {
         setConversationOptions(r.items)
@@ -167,7 +193,7 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
         setConversationOptions([])
         onConversationCatalogChange?.([])
       })
-  }, [patientId, onConversationCatalogChange])
+  }, [patientId, onConversationCatalogChange, designFixture])
 
   const loadConversationMessages = useCallback((id: string, opts?: { force?: boolean }) => {
     api.ava.getMessages(id)
@@ -188,6 +214,11 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
   }, [])
 
   const loadContextPins = useCallback(() => {
+    if (designFixture) {
+      setContextPins([])
+      setShowInactivityHint(false)
+      return
+    }
     if (!conversationId) {
       setContextPins([])
       setShowInactivityHint(false)
@@ -207,7 +238,7 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
         setContextPins([])
         setShowInactivityHint(false)
       })
-  }, [conversationId])
+  }, [conversationId, designFixture])
 
   useEffect(() => {
     loadContextPins()
@@ -224,6 +255,12 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
   }, [patientId, loadConversationList])
 
   useEffect(() => {
+    if (designFixture) {
+      if (!conversationId && !userClearedConversationRef.current) {
+        onConversationIdChange?.('design-conversation-febre')
+      }
+      return
+    }
     if (conversationId) {
       if (!loading && messages.length === 0) loadConversationMessages(conversationId)
       return
@@ -246,6 +283,19 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
   const send = async (overrideText?: string, pinForTurn?: AvaEntityPin) => {
     const text = (overrideText ?? input).trim()
     if (!text || loading) return
+    if (designFixture) {
+      if (!overrideText) setInput('')
+      setMessages((prev) => [...prev, { role: 'user', text }])
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          text: 'No preview PAT, a Neri usa o header integrado — com login, a resposta viria da API ao vivo.',
+        },
+      ])
+      if (!conversationId) onConversationIdChange?.('design-conversation-febre')
+      return
+    }
     if (isLlmQuotaExhausted(quota)) {
       message.warning(t('ava.quotaExhausted'))
       return
@@ -369,6 +419,10 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
   }
 
   const handleFileSelected = async (file: File) => {
+    if (designFixture) {
+      message.info(t('ava.mobileChipStubVacinas'))
+      return
+    }
     if (!file.type.startsWith('image/')) {
       message.warning(t('ava.imageAttachFailed'))
       return

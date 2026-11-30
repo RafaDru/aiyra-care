@@ -24,6 +24,7 @@ import { useAuth } from '../../contexts/AuthContext.js'
 import { useLlmActivity } from '../../contexts/LlmActivityContext.js'
 import type { AvaOpenRequest } from '../../lib/ava-dock-bus.js'
 import { useCompactAppShell } from '../../hooks/useCompactAppShell.js'
+import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
 
 /** Ava no header: círculo grande, balão à esquerda, CTA após intro. */
 const AVA_SIZE_RATIO = 1
@@ -56,6 +57,9 @@ export function AvaDockWidget({
 }: Props) {
   const { t } = useTranslation()
   const { message: antMessage } = App.useApp()
+  const designPreview = useDesignPreviewMode()
+  const { user } = useAuth()
+  const designFixtureChat = designPreview && !user
   const compactShell = useCompactAppShell()
   const [open, setOpen] = useState(false)
   const panelRef = useRef<AvaChatPanelHandle>(null)
@@ -281,6 +285,7 @@ export function AvaDockWidget({
               onConversationIdChange={setConversationId}
               onConversationCatalogChange={setConversationCatalog}
               onAcceleratorConsumed={onOpenRequestConsumed}
+              designFixtureChat={designFixtureChat}
             />
           </div>
         </div>
