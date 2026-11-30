@@ -393,3 +393,11 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   min-width: 0 !important;
   max-width: 100vw !important;
 }
+
+/* Modo chat: drawer Neri aberto — oculta trilho e FAB (wireframe 29/11) */
+.app-layout--compact.app-layout--neri-chat-mode .app-mobile-bottom-nav,
+.app-layout--compact.app-layout--neri-chat-mode .app-mobile-fab-stack,
+html[data-neri-chat-mode='true'] .app-mobile-bottom-nav,
+html[data-neri-chat-mode='true'] .app-mobile-fab-stack {
+  display: none !important;
+}

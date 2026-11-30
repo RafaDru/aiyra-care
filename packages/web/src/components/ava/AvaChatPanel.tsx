@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { Avatar, Button, Checkbox, Input, Modal, Select, Typography, App } from 'antd'
 import { FileTextOutlined, PictureOutlined, SendOutlined } from '@ant-design/icons'
 import { Link } from 'react-router-dom'
@@ -47,6 +47,13 @@ interface ChatMessage {
   streaming?: boolean
 }
 
+export interface AvaChatPanelHandle {
+  startNewConversation: () => void
+  requestAttachImage: () => void
+  scrollToAccelerators: () => void
+  selectConversation: (id: string) => void
+}
+
 interface Props {
   patientId: string
   healthThreadId?: string
@@ -58,6 +65,9 @@ interface Props {
   conversationId?: string | null
   onConversationIdChange?: (id: string | null) => void
   onAcceleratorConsumed?: () => void
+  /** Drawer compacto: header Neri no shell — esconde avatar lateral e barra de conversa. */
+  mobileHeroHeader?: boolean
+  onConversationCatalogChange?: (items: AvaConversation[]) => void
 }
 
 interface PendingAttachment {
@@ -77,18 +87,23 @@ function initialsOf(name: string | null | undefined): string {
     .join('')
 }
 
-export function AvaChatPanel({
-  patientId,
-  healthThreadId,
-  variant = 'card',
-  showTitle = true,
-  initialMessage,
-  entityPin,
-  autoSend = false,
-  conversationId = null,
-  onConversationIdChange,
-  onAcceleratorConsumed,
-}: Props) {
+export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaChatPanel(
+  {
+    patientId,
+    healthThreadId,
+    variant = 'card',
+    showTitle = true,
+    initialMessage,
+    entityPin,
+    autoSend = false,
+    conversationId = null,
+    onConversationIdChange,
+    onAcceleratorConsumed,
+    mobileHeroHeader = false,
+    onConversationCatalogChange,
+  },
+  ref,
+) {
   const { t } = useTranslation()
   const { message } = App.useApp()
   const { account } = useAuth()
@@ -144,9 +159,15 @@ export function AvaChatPanel({
 
   const loadConversationList = useCallback(() => {
     api.ava.listConversations(patientId)
-      .then((r) => setConversationOptions(r.items))
-      .catch(() => setConversationOptions([]))
-  }, [patientId])
+      .then((r) => {
+        setConversationOptions(r.items)
+        onConversationCatalogChange?.(r.items)
+      })
+      .catch(() => {
+        setConversationOptions([])
+        onConversationCatalogChange?.([])
+      })
+  }, [patientId, onConversationCatalogChange])
 
   const loadConversationMessages = useCallback((id: string, opts?: { force?: boolean }) => {
     api.ava.getMessages(id)
@@ -374,6 +395,12 @@ export function AvaChatPanel({
     resumeAttemptedRef.current = true
   }
 
+  const scrollToAccelerators = () => {
+    messagesEndRef.current?.parentElement
+      ?.querySelector('.ava-context-accelerators')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
   const archiveCurrentConversation = async () => {
     if (!conversationId) return
     try {
@@ -410,6 +437,19 @@ export function AvaChatPanel({
     onConversationIdChange?.(id)
     loadConversationMessages(id, { force: true })
   }
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      startNewConversation,
+      requestAttachImage,
+      scrollToAccelerators,
+      selectConversation: handleConversationSelect,
+    }),
+    // requestAttachImage / scroll tied to stable closures in render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [patientId, conversationId],
+  )
 
   useEffect(() => {
     if (!autoSend || autoSendDoneRef.current) return
@@ -455,6 +495,7 @@ export function AvaChatPanel({
   const panelClass = [
     'ava-chat-panel',
     variant === 'embedded' && 'ava-chat-panel--embedded',
+    mobileHeroHeader && 'ava-chat-panel--mobile-hero',
   ].filter(Boolean).join(' ')
 
   const userAvatarUrl = account?.avatarUrl ?? null
@@ -528,7 +569,7 @@ export function AvaChatPanel({
         />
       )}
 
-      {variant === 'embedded' && (
+      {variant === 'embedded' && !mobileHeroHeader && (
         <div className="ava-chat-panel__conversation-bar">
           <Typography.Text type="secondary" className="ava-chat-panel__conversation-label">
             {t('ava.conversationLabel')}
@@ -737,4 +778,4 @@ export function AvaChatPanel({
       />
     </div>
   )
-}
+})

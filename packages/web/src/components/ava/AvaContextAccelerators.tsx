@@ -23,7 +23,7 @@ export function AvaContextAccelerators({ patientId, onSelect, disabled }: Props)
   if (items.length === 0) return null
 
   return (
-    <div className="ava-context-accelerators">
+    <div className="ava-context-accelerators" data-testid="ava-context-accelerators">
       <Typography.Text type="secondary" className="ava-context-accelerators__label">
         {t('ava.contextAcceleratorsLabel')}
       </Typography.Text>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { Layout, Menu, Button, Dropdown } from 'antd'
 import type { MenuProps } from 'antd'
@@ -38,6 +38,7 @@ import { AppMobileServicesSheet } from './AppMobileServicesSheet.js'
 import { AppMobileCaptureFabStack } from './AppMobileCaptureFabStack.js'
 import { useAvaPatientLens } from '../ava/useAvaPatientLens.js'
 import { requestAvaOpen } from '../../lib/ava-dock-bus.js'
+import { subscribeAvaDrawerOpen } from '../../lib/ava-drawer-bus.js'
 
 const { Sider, Content, Header } = Layout
 
@@ -45,7 +46,10 @@ export function AppLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const [servicesSheetOpen, setServicesSheetOpen] = useState(false)
   const [supportOpen, setSupportOpen] = useState(false)
+  const [neriChatMode, setNeriChatMode] = useState(false)
   const compactShell = useCompactAppShell()
+
+  useEffect(() => subscribeAvaDrawerOpen(setNeriChatMode), [])
   const { patientId: avaPatientId } = useAvaPatientLens()
   const navigate = useNavigate()
   const location = useLocation()
@@ -98,9 +102,17 @@ export function AppLayout() {
     <Layout
       className={
         compactShell
-          ? 'app-layout app-layout--compact app-layout--neri-fab-refinement'
+          ? [
+              'app-layout',
+              'app-layout--compact',
+              'app-layout--neri-fab-refinement',
+              neriChatMode && 'app-layout--neri-chat-mode',
+            ]
+              .filter(Boolean)
+              .join(' ')
           : 'app-layout'
       }
+      data-chat-mode={neriChatMode ? 'true' : undefined}
       style={{ minHeight: '100vh', height: '100vh', overflow: 'hidden' }}
     >
       {!compactShell && (
@@ -247,7 +259,7 @@ export function AppLayout() {
           }}
         />
       )}
-      {compactShell && configured && user && <AppMobileCaptureFabStack />}
+      {compactShell && configured && user && !neriChatMode && <AppMobileCaptureFabStack />}
       {configured && user && <QuickCaptureGlobal showTrigger={!compactShell} />}
       {compactShell && configured && user && (
         <AppMobileServicesSheet
