@@ -92,6 +92,7 @@ export function AppMobileBottomNav({
         <button
           type="button"
           className="app-mobile-bottom-nav__neri"
+          data-testid="app-mobile-bottom-nav-neri"
           aria-label={t('ava.openChat')}
           onClick={onOpenNeriChat}
         >

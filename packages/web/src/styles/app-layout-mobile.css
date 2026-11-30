@@ -188,13 +188,24 @@ html[data-theme='dark'] .app-layout--compact.app-layout--neri-fab-refinement::be
 .app-layout--compact .app-header--compact-brand {
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: 110;
   padding: 0 14px !important;
   gap: 8px !important;
   border-bottom: 1px solid var(--border);
   background: transparent !important;
   box-shadow: 0 1px 0 rgba(126, 34, 206, 0.06);
   overflow: visible;
+  isolation: isolate;
+}
+
+/* Pano opaco sob o wash — evita bleed do miolo rolando por baixo do header (wash mantém tokens). */
+.app-layout--compact .app-header--compact-brand::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--background, #f8fafc);
 }
 
 /* PAT-CTX — topo do orb = topo do chip (mesma linha de 10px no header patient-chrome) */
@@ -251,7 +262,7 @@ html[data-theme='dark'] .app-layout--compact.app-layout--neri-fab-refinement::be
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 0;
+  z-index: 1;
   background:
     radial-gradient(
       ellipse 88% 125% at 90% -6%,
@@ -296,7 +307,7 @@ html[data-theme='dark'] .app-layout--compact.app-layout--neri-fab-refinement::be
 
 .app-layout--compact .app-header--compact-brand > * {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .app-layout--compact .app-header__heart-orb {
@@ -513,6 +524,10 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
 
 .app-layout--compact.app-layout--neri-fab-refinement .app-header--compact-brand {
   overflow: visible;
+}
+
+html:has(.app-layout--compact.app-layout--patient-focus) {
+  scroll-padding-top: var(--compact-chrome-header-sticky-h, var(--compact-header-h, 64px));
 }
 
 /* NAV-CONTENT — reserva de scroll para barra + overhang Neri + FAB */
@@ -802,7 +817,11 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   gap: 2px;
   width: 100%;
   max-width: 88px;
-  min-height: var(--compact-nav-h, 56px);
+  /* Caixa de toque cobre o hull acima do rail (metade do diâmetro + glow). */
+  min-height: calc(
+    var(--compact-nav-h, 56px) + var(--compact-neri-hull-size, 54px) / 2 + 4px
+  );
+  margin-top: calc((var(--compact-neri-hull-size, 54px) / 2 + 4px) * -1);
   padding: 6px 2px var(--compact-bottom-nav-padding-bottom, 8px);
   border: none;
   background: transparent;
@@ -828,7 +847,7 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   box-shadow: none;
   z-index: 4;
   overflow: visible;
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 /* Glow atrás do círculo Neri — tokens `ananeri-avatar-chrome` (--glow-radial-nav) */

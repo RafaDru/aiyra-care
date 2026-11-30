@@ -433,8 +433,9 @@
 
 /*
  * PAT chrome — macro + submenu (B+) sticky abaixo do header; z-index 32 < header 110.
+ * `patient-focus` cobre S0 expandido (sem `patient-chrome` até progress > 0.12).
  */
-.app-layout--compact.app-layout--patient-chrome .patient-detail-sticky-nav {
+.app-layout--compact.app-layout--patient-focus .patient-detail-sticky-nav {
   top: var(--compact-chrome-header-sticky-h, 64px);
   z-index: 32;
   transform: none;
