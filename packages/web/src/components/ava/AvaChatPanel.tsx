@@ -736,9 +736,11 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
           </div>
         </div>
 
-        <div className="ava-chat-stage__user">
-          {userAvatar}
-        </div>
+        {!mobileHeroHeader ? (
+          <div className="ava-chat-stage__user">
+            {userAvatar}
+          </div>
+        ) : null}
       </div>
 
       <div className="ava-chat-panel__composer">
@@ -794,19 +796,46 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
             if (file) void handleFileSelected(file)
           }}
         />
-        <Input.TextArea
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder={t('ava.placeholder')}
-          autoSize={{ minRows: 2, maxRows: 4 }}
-          disabled={loading || quotaBlocked}
-          onPressEnter={(e) => {
-            if (!e.shiftKey) {
-              e.preventDefault()
-              send()
-            }
-          }}
-        />
+        {mobileHeroHeader ? (
+          <div className="ava-chat-panel__composer-input-row">
+            <Input.TextArea
+              className="ava-chat-panel__composer-input"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={t('ava.placeholder')}
+              autoSize={{ minRows: 2, maxRows: 4 }}
+              disabled={loading || quotaBlocked}
+              onPressEnter={(e) => {
+                if (!e.shiftKey) {
+                  e.preventDefault()
+                  send()
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="ava-chat-panel__composer-help"
+              aria-label={t('ava.chatHelpAria')}
+              onClick={() => setLiteDisclaimerOpen(true)}
+            >
+              ?
+            </button>
+          </div>
+        ) : (
+          <Input.TextArea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={t('ava.placeholder')}
+            autoSize={{ minRows: 2, maxRows: 4 }}
+            disabled={loading || quotaBlocked}
+            onPressEnter={(e) => {
+              if (!e.shiftKey) {
+                e.preventDefault()
+                send()
+              }
+            }}
+          />
+        )}
         <div className="ava-chat-panel__composer-actions">
           <Button
             icon={<PictureOutlined />}

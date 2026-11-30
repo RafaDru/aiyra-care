@@ -144,3 +144,7 @@ html[data-theme='dark'] .neri-chat-mh__neri-badge::before {
 .ava-chat-shell--neri-mobile .ava-chat-shell__body .ava-chat-panel--mobile-hero .ava-chat-stage__ava {
   display: none;
 }
+
+.ava-chat-shell--neri-mobile .ava-chat-panel--mobile-hero .ava-chat-stage__user {
+  display: none;
+}
