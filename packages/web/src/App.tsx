@@ -47,20 +47,18 @@ export function App() {
         <Route path="/consentimento-menor" element={<LegalDocumentPage kind="minor_guardian_consent" />} />
         <Route path={SUPPORT_CENTER_PATH} element={<CentralAtendimentoPage />} />
         <Route path="/design/neri-chat" element={<NeriChatDesignPreviewPage />} />
-        <Route
-          path="/design"
-          element={
-            designPreviewRoutes ? (
+        {designPreviewRoutes ? (
+          <Route
+            path="/design"
+            element={
               <DesignPreviewModeProvider>
                 <AppLayout />
               </DesignPreviewModeProvider>
-            ) : (
-              <Navigate to="/home" replace />
-            )
-          }
-        >
-          <Route path="patient-chrome" element={<DesignPatientChromePreview />} />
-        </Route>
+            }
+          >
+            <Route path="patient-chrome" element={<DesignPatientChromePreview />} />
+          </Route>
+        ) : null}
         <Route path="/clinical-export/:token" element={<ClinicalExportSharePage />} />
         <Route element={<RequireAuth />}>
           <Route path="/compliance/accept" element={<ComplianceAcceptPage />} />

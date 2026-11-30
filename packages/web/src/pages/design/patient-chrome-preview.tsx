@@ -2,7 +2,7 @@
  * Galeria dev — paridade PAT compact × Canvas (S0 expandido ↔ S3 recolhido).
  * Viewport alvo: 390×844 (iPhone). Preset: somente `?chrome=expanded|collapsed|auto`.
  */
-import { useEffect, useMemo } from 'react'
+import { useEffect, useLayoutEffect, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useCompactPatientChrome } from '../../contexts/CompactPatientChromeContext.js'
 import { usePatientChromeScrollSync } from '../../hooks/usePatientChromeScrollSync.js'
@@ -26,16 +26,11 @@ export function DesignPatientChromePreview() {
   const preset = useMemo(() => parseChromePreset(searchParams.get('chrome')), [searchParams])
   const { setChrome } = useCompactPatientChrome()
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setChrome({ patientFocus: true })
-  }, [setChrome])
-
-  usePatientChromeScrollSync(preset === 'auto')
-
-  useEffect(() => {
     if (preset === 'expanded') {
       setChrome({ progress: CHROME_EXPANDED, macroProgress: 0, patientFocus: true })
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+      window.scrollTo({ top: 0, behavior: 'auto' })
       return
     }
     if (preset === 'collapsed') {
@@ -46,6 +41,8 @@ export function DesignPatientChromePreview() {
       })
     }
   }, [preset, setChrome])
+
+  usePatientChromeScrollSync(preset === 'auto')
 
   return (
     <div className="design-patient-chrome-route" data-design-path={DESIGN_PATIENT_CHROME_PATH}>

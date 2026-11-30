@@ -126,3 +126,11 @@
   border: none !important;
   box-shadow: none !important;
 }
+
+/* iOS Safari — silk com `background-attachment: fixed` pode deixar galeria PAT em branco no telefone. */
+@supports (-webkit-touch-callout: none) {
+  .design-preview-viewport.app-layout--compact.app-layout--neri-fab-refinement::before {
+    position: absolute;
+    background-attachment: scroll;
+  }
+}

@@ -134,10 +134,11 @@ function AppLayoutFrame() {
         location.pathname.startsWith(DESIGN_PATIENT_CHROME_COMPARE_PATH)))
 
   useEffect(() => {
+    if (designPreview) return
     if (!compactShell || !patientFocusRoute) {
       resetChrome()
     }
-  }, [compactShell, patientFocusRoute, location.pathname, resetChrome])
+  }, [designPreview, compactShell, patientFocusRoute, location.pathname, resetChrome])
 
   usePatientChromeScrollSync(compactShell && patientFocusRoute && !designPreview)
 
