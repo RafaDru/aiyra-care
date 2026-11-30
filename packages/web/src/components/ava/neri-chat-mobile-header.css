@@ -1,5 +1,7 @@
 /* Header Neri — modo chat mobile (drawer + design preview) */
 
+@import '../../styles/ananeri-avatar-chrome.css';
+
 .neri-chat-mh {
   flex-shrink: 0;
   border-bottom: 1px solid var(--border, #e2e8f0);
@@ -38,62 +40,10 @@
 }
 
 .neri-chat-mh__neri-badge {
-  position: relative;
   flex: 0 0 64px;
   width: 64px;
   height: 64px;
-  overflow: visible;
-}
-
-/* Header — glow mais suave que bottom nav (mesma paleta, menos spread/blur). */
-.neri-chat-mh__neri-badge::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 66px;
-  height: 66px;
-  border-radius: 50%;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.46;
-  background: radial-gradient(
-    circle at 50% 44%,
-    color-mix(in srgb, var(--compact-neri-aura-pink) 72%, transparent) 0%,
-    color-mix(in srgb, var(--compact-neri-aura-purple) 58%, transparent) 36%,
-    color-mix(in srgb, var(--compact-neri-aura-deep) 42%, transparent) 56%,
-    transparent 70%
-  );
-  filter: blur(5px);
-}
-
-@keyframes neri-chat-mh-aura-pulse {
-  0%,
-  100% {
-    opacity: 0.42;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  50% {
-    opacity: 0.54;
-    transform: translate(-50%, -50%) scale(1.02);
-  }
-}
-
-.neri-chat-mh__neri-badge--thinking::before {
-  animation: neri-chat-mh-aura-pulse 2.1s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .neri-chat-mh__neri-badge--thinking::before {
-    animation: none;
-    opacity: 0.48;
-  }
-}
-
-html[data-theme='dark'] .neri-chat-mh__neri-badge::before {
-  opacity: 0.36;
-  filter: blur(4px);
+  --ananeri-avatar-glow-size: 66px;
 }
 
 .neri-chat-mh__neri-badge .neri-chat-mh__neri-avatar {
@@ -101,9 +51,12 @@ html[data-theme='dark'] .neri-chat-mh__neri-badge::before {
   z-index: 2;
   display: block;
   margin: 0 auto;
-  filter: drop-shadow(0 1px 5px rgba(126, 34, 206, 0.12));
-  box-shadow: 0 1px 4px rgba(147, 51, 234, 0.1);
+  filter: drop-shadow(0 1px 3px rgba(126, 34, 206, 0.07));
   border-radius: 50%;
+}
+
+.neri-chat-mh__neri-badge .neri-chat-mh__neri-avatar .ava-avatar {
+  box-shadow: none;
 }
 
 .neri-chat-mh__neri-pill {

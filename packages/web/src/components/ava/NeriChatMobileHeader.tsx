@@ -65,14 +65,17 @@ export function NeriChatMobileHeader({
         <div
           className={[
             'neri-chat-mh__neri-badge',
-            thinking && 'neri-chat-mh__neri-badge--thinking',
+            'ananeri-avatar-chrome',
+            'ananeri-avatar-chrome--glow',
+            'ananeri-avatar-chrome--glow-subtle',
+            thinking && 'ananeri-avatar-chrome--glow-thinking',
           ]
             .filter(Boolean)
             .join(' ')}
         >
           <AvaAvatar
             size={56}
-            className="neri-chat-mh__neri-avatar"
+            className="neri-chat-mh__neri-avatar ananeri-avatar-chrome-ring"
             expression={expression}
             analyzing={thinking}
             softCrossfade

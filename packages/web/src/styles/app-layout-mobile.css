@@ -1,5 +1,7 @@
 /* ── Compact PWA shell (≤768px / standalone) ───────────────────────────── */
 
+@import './ananeri-avatar-chrome.css';
+
 /**
  * Rolagem: viewport (`window`) — stack sticky: header (z110) → macro+B+ (top=header-h, z32) → Resumo.
  * `.app-main-content` só reserva `margin-bottom` + `scroll-padding-bottom`; sem `overflow-y` interno.
@@ -828,7 +830,7 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   pointer-events: none;
 }
 
-/* Glow suave atrás do círculo Neri (paridade canvas NERI_AURA) */
+/* Glow atrás do círculo Neri — tokens `ananeri-avatar-chrome` (--glow-radial-nav) */
 .app-mobile-bottom-nav__neri-inner::before {
   content: '';
   position: absolute;
@@ -840,15 +842,9 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   border-radius: 50%;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.82;
-  background: radial-gradient(
-    circle at 50% 42%,
-    var(--compact-neri-aura-pink) 0%,
-    var(--compact-neri-aura-purple) 40%,
-    var(--compact-neri-aura-deep) 62%,
-    transparent 76%
-  );
-  filter: blur(7px);
+  opacity: var(--ananeri-avatar-glow-opacity-nav);
+  background: var(--ananeri-avatar-glow-radial-nav);
+  filter: blur(var(--ananeri-avatar-glow-blur-nav));
 }
 
 .app-mobile-bottom-nav__neri-inner .ava-avatar-shell {
