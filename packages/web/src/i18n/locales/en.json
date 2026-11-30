@@ -791,8 +791,8 @@
       "conferindo": "Cross-checking data…"
     },
     "send": "Send",
-    "allowDataSharing": "Use free model (Zen) with data sharing",
-    "allowDataSharingHint": "When unchecked, we use OpenCode Go or other providers with zero retention for health data. When checked, free DeepSeek on Zen may use your messages to improve the model (OpenCode).",
+    "allowDataSharing": "Light model with data sharing",
+    "allowDataSharingHint": "Off: we use providers with minimal retention for health data. On: light model uses fewer credits; see terms and privacy under Settings → Legal.",
     "report": "Report",
     "conversationLabel": "Conversation",
     "sessionActive": "active session",
@@ -856,6 +856,7 @@
     "platformExportMessage": "Before printing or sharing, want me to highlight what matters most in the record?",
     "liteModeBanner": "Neri is in simplified mode — responses without automatic review. Confirm important information with your pediatrician.",
     "liteModelLabel": "light model",
+    "liteModelDetails": "details",
     "liteModelDisclaimerTitle": "Light model",
     "liteModelDisclaimerBody": "Faster replies with lower credit use. Not a substitute for medical advice — confirm important information with your pediatrician. Terms and privacy: Settings → Legal.",
     "chatHelpAria": "Chat help: light model, privacy, and terms",

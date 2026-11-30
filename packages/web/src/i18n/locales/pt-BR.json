@@ -791,8 +791,8 @@
       "conferindo": "Conferindo os dados…"
     },
     "send": "Enviar",
-    "allowDataSharing": "Usar modelo gratuito (Zen) com compartilhamento de dados",
-    "allowDataSharingHint": "Sem marcar, usamos OpenCode Go ou outros provedores com retenção zero para dados de saúde. Com marcar, o DeepSeek gratuito no Zen pode usar suas mensagens para melhorar o modelo (OpenCode).",
+    "allowDataSharing": "Modelo leve com compartilhamento de dados",
+    "allowDataSharingHint": "Desativado: usamos provedores com retenção mínima para dados de saúde. Ativado: modelo leve com menor uso de créditos; consulte termos e privacidade em Configurações → Legal.",
     "report": "Relatório",
     "conversationLabel": "Conversa",
     "sessionActive": "sessão ativa",
@@ -856,6 +856,7 @@
     "platformExportMessage": "Antes de imprimir ou compartilhar, quer que eu destaque o que mais importa no histórico?",
     "liteModeBanner": "A Neri está em modo simplificado — respostas sem revisão automática. Confirme informações importantes com o pediatra.",
     "liteModelLabel": "modelo leve",
+    "liteModelDetails": "detalhes",
     "liteModelDisclaimerTitle": "Modelo leve",
     "liteModelDisclaimerBody": "Respostas mais rápidas e com menor uso de créditos. Não substituem orientação médica — revise informações importantes com o pediatra. Termos e privacidade: Configurações → Legal.",
     "chatHelpAria": "Ajuda do chat: modelo leve, privacidade e termos",

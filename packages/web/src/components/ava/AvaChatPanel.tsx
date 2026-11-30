@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
-import { Avatar, Button, Checkbox, Input, Modal, Select, Typography, App } from 'antd'
+import { Avatar, Button, Checkbox, Input, Modal, Select, Switch, Typography, App } from 'antd'
 import { FileTextOutlined, PictureOutlined, SendOutlined } from '@ant-design/icons'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -70,6 +70,7 @@ interface Props {
   onConversationCatalogChange?: (items: AvaConversation[]) => void
   /** Galeria `/design/patient-chrome` sem API — thread mock local. */
   designFixtureChat?: boolean
+  onThinkingChange?: (thinking: boolean) => void
 }
 
 interface PendingAttachment {
@@ -104,6 +105,7 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
     mobileHeroHeader = false,
     onConversationCatalogChange,
     designFixtureChat = false,
+    onThinkingChange,
   },
   ref,
 ) {
@@ -146,6 +148,10 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
     return thinkingPhrase
   }, [activityTrace, thinkingPhrase])
   const avaExpression = useAvaExpression(loading, statusLabel, { context: 'chat' })
+
+  useEffect(() => {
+    onThinkingChange?.(loading)
+  }, [loading, onThinkingChange])
   const freshness = useAccountFreshnessSnapshot()
   const caregiverName = caregiverFirstName(account?.displayName, account?.email)
   const quotaBlocked = isLlmQuotaExhausted(quota)
@@ -746,18 +752,23 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
       <div className="ava-chat-panel__composer">
         {mobileHeroHeader ? (
           <div className="ava-chat-panel__composer-lite-row">
+            <Switch
+              size="small"
+              className="ava-chat-panel__lite-model-switch"
+              checked={allowLlmDataSharing}
+              onChange={(next) => {
+                setAllowLlmDataSharing(next)
+                writeAvaAllowLlmDataSharing(next)
+              }}
+            />
+            <span className="ava-chat-panel__lite-model-switch-label">{t('ava.liteModelLabel')}</span>
             <button
               type="button"
-              className="ava-chat-panel__lite-model-btn"
+              className="ava-chat-panel__lite-model-details"
               onClick={() => setLiteDisclaimerOpen(true)}
             >
-              {t('ava.liteModelLabel')}
+              {t('ava.liteModelDetails')}
             </button>
-            {freshness?.runtime?.avaLite ? (
-              <span className="ava-chat-panel__lite-model-hint" aria-hidden>
-                ·
-              </span>
-            ) : null}
           </div>
         ) : (
           <>

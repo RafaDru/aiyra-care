@@ -631,33 +631,39 @@
 .ava-chat-panel__composer-lite-row {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-bottom: 6px;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
 }
 
-.ava-chat-panel__lite-model-btn {
+.ava-chat-panel__lite-model-switch {
+  flex-shrink: 0;
+}
+
+.ava-chat-panel__lite-model-switch-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary, #1e293b);
+}
+
+.ava-chat-panel__lite-model-details {
   margin: 0;
+  margin-left: auto;
   padding: 0;
   border: none;
   background: none;
   font: inherit;
   font-size: 11px;
   font-weight: 600;
-  color: var(--text-secondary, #64748b);
+  color: var(--primary, #7e22ce);
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-.ava-chat-panel__lite-model-btn:hover {
-  color: var(--primary, #7e22ce);
-}
-
-.ava-chat-panel__lite-model-hint {
-  font-size: 11px;
-  color: var(--text-secondary, #64748b);
-  opacity: 0.6;
+.ava-chat-panel__lite-model-details:hover {
+  color: color-mix(in srgb, var(--primary) 82%, #000);
 }
 
 /* Drawer sem header nativo (AntD 6): header oculto via styles.header no componente */

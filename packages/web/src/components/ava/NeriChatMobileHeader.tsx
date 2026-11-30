@@ -36,6 +36,8 @@ interface Props {
   onMenuPress: () => void
   onClose: () => void
   chips?: NeriChatMobileChip[]
+  /** Resposta/stream ativo — pulsa o glow do badge (paridade bottom nav). */
+  thinking?: boolean
 }
 
 export function NeriChatMobileHeader({
@@ -47,6 +49,7 @@ export function NeriChatMobileHeader({
   onMenuPress,
   onClose,
   chips,
+  thinking = false,
 }: Props) {
   const { t } = useTranslation()
   const chipRefs = useRef<Map<string, HTMLButtonElement>>(new Map())
@@ -67,11 +70,19 @@ export function NeriChatMobileHeader({
   return (
     <header className="neri-chat-mh" data-testid="neri-chat-mobile-header">
       <div className="neri-chat-mh__title-row">
-        <div className="neri-chat-mh__neri-badge">
+        <div
+          className={[
+            'neri-chat-mh__neri-badge',
+            thinking && 'neri-chat-mh__neri-badge--thinking',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
           <AvaAvatar
             size={56}
             className="neri-chat-mh__neri-avatar"
             expression={expression}
+            analyzing={thinking}
             softCrossfade
             crossfadeVariant="lite"
           />

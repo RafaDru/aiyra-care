@@ -78,8 +78,10 @@ export function AvaDockWidget({
     context: 'dock',
     introPhase: phase,
   })
-  const headerExpression = useAvaExpression(llmAnalyzing, '', { context: 'chat' })
   const [chatEpoch, setChatEpoch] = useState(0)
+  const [panelThinking, setPanelThinking] = useState(false)
+  const neriThinking = panelThinking || llmAnalyzing
+  const headerExpression = useAvaExpression(neriThinking, '', { context: 'chat' })
 
   const activePatient = useMemo(
     () => patients.find((p) => p.id === patientId),
@@ -129,6 +131,10 @@ export function AvaDockWidget({
     setAvaDrawerOpen(compactShell && open)
     return () => setAvaDrawerOpen(false)
   }, [compactShell, open])
+
+  useEffect(() => {
+    if (!open) setPanelThinking(false)
+  }, [open])
 
   const handleCloseDrawer = () => setOpen(false)
 
@@ -246,6 +252,7 @@ export function AvaDockWidget({
               onChipPress={handleMobileChip}
               onMenuPress={() => setMenuSheetOpen(true)}
               onClose={handleCloseDrawer}
+              thinking={neriThinking}
             />
           ) : (
             <div className="ava-chat-shell__head">
@@ -286,6 +293,7 @@ export function AvaDockWidget({
               onConversationCatalogChange={setConversationCatalog}
               onAcceleratorConsumed={onOpenRequestConsumed}
               designFixtureChat={designFixtureChat}
+              onThinkingChange={setPanelThinking}
             />
           </div>
         </div>
