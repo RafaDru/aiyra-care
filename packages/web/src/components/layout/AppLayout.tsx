@@ -348,7 +348,7 @@ function AppLayoutFrame() {
           }}
         />
       )}
-      {compactShell && shellActive && !designPreview && !neriChatMode && <AppMobileCaptureFabStack />}
+      {compactShell && shellActive && !neriChatMode && <AppMobileCaptureFabStack />}
       {configured && user && <QuickCaptureGlobal showTrigger={!compactShell} />}
       {compactShell && shellActive && !designPreview && (
         <AppMobileServicesSheet

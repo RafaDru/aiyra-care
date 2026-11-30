@@ -141,7 +141,7 @@ html[data-theme='dark'] .app-layout--compact.app-layout--neri-fab-refinement::be
 }
 
 .app-layout--compact.app-layout--neri-fab-refinement > .ant-layout,
-.app-layout--compact.app-layout--neri-fab-refinement > .app-mobile-capture-fab-stack {
+.app-layout--compact.app-layout--neri-fab-refinement > .app-mobile-fab-stack {
   position: relative;
   z-index: 1;
 }

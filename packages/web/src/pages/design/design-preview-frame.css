@@ -62,6 +62,12 @@
   margin-right: auto;
 }
 
+/* FAB+ — alinhado à coluna 390px (mesmo stack neri-fab-refinement que prod). */
+.design-preview-viewport > .app-mobile-fab-stack {
+  right: max(16px, calc(50% - min(100vw, 390px) / 2 + 16px));
+  z-index: 520;
+}
+
 /** Rolagem extra só em ?chrome=auto — sem copy dev (evita faixa azul secundária). */
 .design-preview-scroll-spacer {
   height: 55vh;

@@ -193,6 +193,7 @@
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
+  z-index: 1;
 }
 
 .patient-sub-tabs-bplus__rail {
@@ -438,6 +439,24 @@
   z-index: 32;
   transform: none;
   transition: top 0.18s ease-out;
+  isolation: isolate;
+}
+
+/** PAT recolhido — wash contínuo atrás de macro + B+ (carrossel sem bleed ao rolar). */
+.app-layout--compact.app-layout--patient-chrome .patient-detail-sticky-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(
+    --compact-organizational-strip-surface,
+    var(--compact-macro-strip-bg, var(--compact-action-surface-strip-bg))
+  );
+}
+
+.app-layout--compact.app-layout--patient-chrome .patient-detail-sticky-nav > .patient-chrome-org-shell::before {
+  content: none;
 }
 
 .app-layout--compact.app-layout--patient-chrome .patient-compact-sub-tabs {

@@ -637,7 +637,13 @@
 }
 
 .ava-chat-panel__lite-model-switch {
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  min-width: 28px;
+}
+
+.ava-chat-panel__composer-lite-row .ava-chat-panel__lite-model-switch.ant-switch {
+  display: inline-flex;
+  vertical-align: middle;
 }
 
 .ava-chat-panel__lite-model-switch-label {

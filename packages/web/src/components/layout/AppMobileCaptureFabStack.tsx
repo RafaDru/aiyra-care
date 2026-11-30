@@ -2,7 +2,9 @@ import { PlusOutlined, FileTextOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useAuth } from '../../contexts/AuthContext.js'
+import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
 import { useAvaPatientLens } from '../ava/useAvaPatientLens.js'
+import { DESIGN_FIXTURE_PATIENT_ID } from '../../lib/design-preview-env.js'
 import { requestQuickCaptureOpen } from '../../lib/quick-capture-bus.js'
 import { requestConsultVisitOpen } from '../../lib/clinical-export-bus.js'
 
@@ -10,10 +12,13 @@ import { requestConsultVisitOpen } from '../../lib/clinical-export-bus.js'
 export function AppMobileCaptureFabStack() {
   const { t } = useTranslation()
   const { configured, user } = useAuth()
+  const designPreview = useDesignPreviewMode()
   const { patientId, loading } = useAvaPatientLens()
   const [open, setOpen] = useState(false)
+  const capturePatientId = patientId ?? (designPreview ? DESIGN_FIXTURE_PATIENT_ID : null)
 
-  if (!configured || !user || loading) return null
+  if (loading) return null
+  if (!designPreview && (!configured || !user)) return null
 
   return (
     <div
@@ -27,10 +32,10 @@ export function AppMobileCaptureFabStack() {
           <button
             type="button"
             className="app-mobile-fab-stack__action app-mobile-fab-stack__action--pedido"
-            disabled={!patientId}
+            disabled={!capturePatientId}
             onClick={() => {
-              if (!patientId) return
-              requestConsultVisitOpen({ patientId })
+              if (!capturePatientId) return
+              requestConsultVisitOpen({ patientId: capturePatientId })
               setOpen(false)
             }}
           >

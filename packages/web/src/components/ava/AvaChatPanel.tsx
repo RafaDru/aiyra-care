@@ -751,17 +751,26 @@ export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaCh
 
       <div className="ava-chat-panel__composer">
         {mobileHeroHeader ? (
-          <div className="ava-chat-panel__composer-lite-row">
+          <div
+            className="ava-chat-panel__composer-lite-row"
+            role="group"
+            aria-labelledby="ava-lite-model-label"
+            data-testid="ava-composer-lite-row"
+          >
             <Switch
+              id="ava-lite-model-switch"
               size="small"
               className="ava-chat-panel__lite-model-switch"
               checked={allowLlmDataSharing}
+              aria-labelledby="ava-lite-model-label"
               onChange={(next) => {
                 setAllowLlmDataSharing(next)
                 writeAvaAllowLlmDataSharing(next)
               }}
             />
-            <span className="ava-chat-panel__lite-model-switch-label">{t('ava.liteModelLabel')}</span>
+            <label id="ava-lite-model-label" className="ava-chat-panel__lite-model-switch-label" htmlFor="ava-lite-model-switch">
+              {t('ava.liteModelLabel')}
+            </label>
             <button
               type="button"
               className="ava-chat-panel__lite-model-details"
