@@ -6,7 +6,7 @@
   visibility: hidden;
 }
 
-/* Stack sticky único — wash 50% só em macro / B+ / tab-body (.patient-chrome-org-shell), não no wrapper. */
+/* Stack sticky único — wash org (`--compact-organizational-*`) em macro / B+ / tab-body (.patient-chrome-org-shell). */
 .patient-detail-sticky-nav {
   position: sticky;
   top: 0;
@@ -27,7 +27,7 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: var(--compact-organizational-surface, var(--compact-action-surface-bg, var(--card-bg)));
+  background: var(--compact-organizational-strip-surface, var(--compact-organizational-surface));
 }
 
 .app-layout--compact .patient-chrome-org-shell > * {
@@ -224,7 +224,7 @@
   background: linear-gradient(
     to right,
     transparent,
-    var(--compact-organizational-strip-surface, var(--compact-macro-strip-bg, var(--compact-action-surface-strip-bg))) 78%
+    var(--compact-organizational-strip-surface, var(--compact-organizational-surface)) 78%
   );
 }
 
@@ -449,10 +449,7 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: var(
-    --compact-organizational-strip-surface,
-    var(--compact-macro-strip-bg, var(--compact-action-surface-strip-bg))
-  );
+  background: var(--compact-organizational-strip-surface, var(--compact-organizational-surface));
 }
 
 .app-layout--compact.app-layout--patient-chrome .patient-detail-sticky-nav > .patient-chrome-org-shell::before {
@@ -653,11 +650,6 @@
 .app-layout--compact .patient-section-nav {
   position: relative;
   background: transparent !important;
-}
-
-.app-layout--compact .patient-section-nav--compact-grid.patient-chrome-org-shell::before,
-.app-layout--compact .patient-sub-tabs-bplus.patient-chrome-org-shell::before {
-  background: var(--compact-organizational-strip-surface, var(--compact-macro-strip-bg, var(--compact-action-surface-strip-bg)));
 }
 
 .app-layout--compact .patient-sub-tabs.patient-sub-tabs--compact .ant-tabs-content,

@@ -146,6 +146,7 @@ function AppLayoutFrame() {
     compactShell && patientFocus && chromeProgress > 0.12 ? 'app-layout--patient-chrome' : ''
   const chromeExpanded =
     compactShell && patientFocus && chromeProgress <= 0.18 ? 'app-layout--patient-chrome-expanded' : ''
+  const patientFocusShell = compactShell && patientFocus ? 'app-layout--patient-focus' : ''
   /** Galeria design: não colapsar ícones da bottom nav ao rolar (chrome-p só macro/header). */
   const navDense =
     compactShell && !designPreview && chromeProgress > 0.58 ? 'app-layout--bottom-nav-dense' : ''
@@ -156,7 +157,7 @@ function AppLayoutFrame() {
     <Layout
       className={
         compactShell
-          ? `app-layout app-layout--compact app-layout--neri-fab-refinement ${chromeLevel} ${chromeExpanded} ${navDense}${designPreview ? ' design-preview-viewport' : ''}${neriChatMode ? ' app-layout--neri-chat-mode' : ''}`.trim()
+          ? `app-layout app-layout--compact app-layout--neri-fab-refinement ${patientFocusShell} ${chromeLevel} ${chromeExpanded} ${navDense}${designPreview ? ' design-preview-viewport' : ''}${neriChatMode ? ' app-layout--neri-chat-mode' : ''}`.trim()
           : 'app-layout'
       }
       data-chat-mode={neriChatMode ? 'true' : undefined}

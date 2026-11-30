@@ -43,8 +43,8 @@ html:has(.app-layout--compact.app-layout--neri-fab-refinement)::-webkit-scrollba
    * Shell PAT organizacional — S0 expandido 40% translúcido; recolhido 10% (α≈0,9).
    * Tiles/controles e linhas de conteúdo: 100% opacos.
    */
+  /** PAT org wash — 40% S0 → 90% macro recolhido (`--patient-chrome-p-macro`). */
   --compact-organizational-surface-opacity: 0.4;
-  --compact-organizational-surface-opacity-compact: 0.9;
   /** Wash genérico miolo (sem stack PAT) — mantém 50%. */
   --compact-action-surface-opacity: 0.5;
   --compact-action-surface-bg: color-mix(
@@ -176,9 +176,10 @@ html[data-theme='dark'] .app-layout--compact.app-layout--neri-fab-refinement::be
 
 /**
  * PAT — wash organizacional acompanha macro no scroll (40% → 90%).
- * Substitui salto binário expanded/recolhido; macro=0 no S0, macro→1 no sticky colapsado.
+ * Não amarrar só a `app-layout--patient-chrome` (progress > 0.12): macro e miolo org
+ * precisam da mesma curva desde o foco paciente / preview.
  */
-.app-layout--compact.app-layout--patient-chrome {
+.app-layout--compact.app-layout--patient-focus {
   --compact-organizational-surface-opacity: calc(
     0.4 + var(--patient-chrome-p-macro, 0) * 0.5
   );
@@ -537,7 +538,7 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: var(--compact-organizational-surface, var(--compact-action-surface-bg, var(--card-bg)));
+  background: var(--compact-organizational-strip-surface, var(--compact-organizational-surface));
 }
 
 .app-layout--compact.app-layout--neri-fab-refinement .app-main-content > * {
