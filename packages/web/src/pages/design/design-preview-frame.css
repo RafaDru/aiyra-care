@@ -16,7 +16,19 @@
  */
 .design-preview-viewport.app-layout--compact.app-layout--neri-fab-refinement {
   isolation: auto;
-  background-color: var(--background, #f8fafc);
+  background-color: transparent;
+  /**
+   * Galeria: wash orgânico mais translúcido que PAT recolhido prod (0.9),
+   * para o pano silk + fitas aparecerem como no playground.
+   */
+  --compact-organizational-surface-opacity: 0.42;
+  --compact-organizational-surface-opacity-compact: 0.48;
+  --compact-header-surface-opacity: 0.34;
+}
+
+.design-preview-viewport.app-layout--compact.app-layout--patient-chrome,
+.design-preview-viewport.app-layout--compact.app-layout--patient-chrome:not(.app-layout--patient-chrome-expanded) {
+  --compact-organizational-surface-opacity: 0.42;
 }
 
 /* HDR-2 silk — mesma shell paciente real (fundo transparente no miolo) */
@@ -139,8 +151,9 @@
   box-shadow: none !important;
 }
 
-/* Galeria — pano silk fixo no viewport (auto + collapsed); sem `background-attachment: fixed`. */
+/* Galeria — HDR-2 silk + fitas (viewport); acima do fundo cinza, atrás dos cards opacos. */
 .design-preview-viewport.app-layout--compact.app-layout--neri-fab-refinement::before {
+  content: '';
   position: fixed;
   top: 0;
   bottom: 0;
@@ -152,8 +165,33 @@
   transform: translateX(-50%);
   opacity: 1;
   z-index: 0;
-  background: url('/brand/kit-oficial-ananeri/02-simbolo-e-wordmark/ananeri-silk-watermark.svg')
-    center calc(0px + var(--compact-silk-watermark-y, -56px)) / cover no-repeat;
-  background-attachment: scroll;
   pointer-events: none;
+  background-color: #fff7fb;
+  background-image:
+    url('/brand/kit-oficial-ananeri/05-elementos-graficos-ui/graphic-brush-watermark-ribbons.svg'),
+    url('/brand/kit-oficial-ananeri/02-simbolo-e-wordmark/ananeri-silk-watermark.svg');
+  background-repeat: no-repeat, no-repeat;
+  background-size:
+    min(92vw, 360px) auto,
+    cover;
+  background-position:
+    108% calc(4px + var(--compact-silk-watermark-y, -56px) * 0.35),
+    center calc(0px + var(--compact-silk-watermark-y, -56px));
+  background-attachment: scroll, scroll;
+}
+
+.design-preview-viewport.app-layout--compact.app-layout--neri-fab-refinement::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  left: 50%;
+  width: min(100vw, 390px);
+  height: 100vh;
+  height: 100dvh;
+  transform: translateX(-50%);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background: url('/brand/kit-oficial-ananeri/05-elementos-graficos-ui/graphic-brush-watermark-ribbons.svg')
+    -12% 62% / min(78vw, 300px) auto no-repeat;
 }
