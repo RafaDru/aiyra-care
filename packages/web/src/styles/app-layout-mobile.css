@@ -843,7 +843,10 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
 .app-mobile-bottom-nav__neri-inner {
   position: absolute;
   left: 50%;
-  top: 0;
+  /* Compensa margin-top negativo — centro no arco (rail flat top − visual lift) */
+  top: calc(
+    var(--compact-neri-hull-size, 54px) / 2 + 4px - var(--compact-neri-visual-lift, 2.88px)
+  );
   transform: translate(-50%, -50%);
   width: var(--compact-neri-hull-size, 54px);
   height: var(--compact-neri-hull-size, 54px);

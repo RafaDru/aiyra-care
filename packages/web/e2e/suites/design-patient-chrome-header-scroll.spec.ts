@@ -42,6 +42,38 @@ test.describe('design-patient-chrome header scroll', () => {
     expect(stickyNavBox!.y).toBeGreaterThanOrEqual(headerBottom - 2)
   })
 
+  test('Neri — centro do avatar alinha com arco do rail (chrome=auto)', async ({ page }) => {
+    await page.goto('/design/patient-chrome?chrome=auto')
+    await expect(page.getByTestId('design-patient-chrome-preview')).toBeVisible({ timeout: 15_000 })
+
+    const metrics = await page.evaluate(() => {
+      const inner = document.querySelector<HTMLElement>('.app-mobile-bottom-nav__neri-inner')
+      const photo = document.querySelector<HTMLElement>('.app-mobile-bottom-nav__neri-inner .ava-avatar__photo')
+      const rail = document.querySelector<HTMLElement>('.app-mobile-bottom-nav__rail')
+      if (!inner || !photo || !rail) return null
+      const ir = inner.getBoundingClientRect()
+      const pr = photo.getBoundingClientRect()
+      const rr = rail.getBoundingClientRect()
+      const lift = parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue('--compact-neri-visual-lift') || '2.88',
+      )
+      const archCenterY = rr.top - lift
+      const hullCenterY = ir.top + ir.height / 2
+      const photoCenterY = pr.top + pr.height / 2
+      return {
+        archCenterY,
+        hullCenterY,
+        photoCenterY,
+        hullDelta: Math.abs(hullCenterY - archCenterY),
+        photoDelta: Math.abs(photoCenterY - archCenterY),
+      }
+    })
+
+    expect(metrics).not.toBeNull()
+    expect(metrics!.hullDelta).toBeLessThan(2.5)
+    expect(metrics!.photoDelta).toBeLessThan(6)
+  })
+
   test('Neri — círculo acima do rail abre chat (chrome=auto)', async ({ page }) => {
     await page.goto('/design/patient-chrome?chrome=auto')
     await expect(page.getByTestId('design-patient-chrome-preview')).toBeVisible({ timeout: 15_000 })
@@ -50,16 +82,17 @@ test.describe('design-patient-chrome header scroll', () => {
       const inner = document.querySelector<HTMLElement>('.app-mobile-bottom-nav__neri-inner')
       const btn = document.querySelector<HTMLElement>('[data-testid="app-mobile-bottom-nav-neri"]')
       if (!inner || !btn) return null
-      const r = inner.getBoundingClientRect()
+      const ir = inner.getBoundingClientRect()
+      const br = btn.getBoundingClientRect()
+      const tapY = ir.top + ir.height * 0.22
       return {
-        x: r.left + r.width / 2,
-        y: r.top + r.height * 0.35,
-        btnTop: btn.getBoundingClientRect().top,
-        circleTop: r.top,
+        x: ir.left + ir.width / 2,
+        y: tapY,
+        inBtn: tapY >= br.top && tapY <= br.bottom,
       }
     })
     expect(circleHit).not.toBeNull()
-    expect(circleHit!.circleTop).toBeLessThan(circleHit!.btnTop + 4)
+    expect(circleHit!.inBtn).toBe(true)
 
     await page.mouse.click(circleHit!.x, circleHit!.y)
     await expect(page.locator('.ava-chat-drawer--compact .ant-drawer-content-wrapper')).toBeVisible({
