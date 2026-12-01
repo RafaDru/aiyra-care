@@ -804,6 +804,11 @@
     "mobileChipStubFalarScroll": "Scroll to see «Speak about» suggestions.",
     "mobileFalarSheetTitle": "Speak about or attach",
     "mobileFalarSuggestions": "See suggestions in chat",
+    "mobileFalarEntity": {
+      "exam": "Exam or report",
+      "vaccine": "Vaccine or schedule",
+      "document": "Document or prescription"
+    },
     "designFixturePinAdded": "{{label}} — pinned to context (preview)",
     "designLensMultiHint": "Preview: multi-select people (local state, no API).",
     "designPatLiteModelHint": "Same control as the Neri composer — PAT preview only.",

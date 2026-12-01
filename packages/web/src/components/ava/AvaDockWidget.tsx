@@ -27,6 +27,13 @@ import { useCompactAppShell } from '../../hooks/useCompactAppShell.js'
 import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
 import { NERI_MOBILE_HEADER_CHIP_IDS } from '../../lib/neri-mobile-chips.js'
 import {
+  NERI_CONVERSATION_ROW_ICON,
+  NERI_FALAR_KIND_ICON,
+  NERI_MOBILE_CHIP_ICON,
+  NERI_NEW_CONVERSATION_ICON,
+} from '../../lib/neri-mobile-chip-icons.js'
+import { NeriChatSheetListItem } from './NeriChatSheetListItem.js'
+import {
   DESIGN_FALAR_ENTITY_STUBS,
   type DesignFalarEntityKind,
 } from '../../fixtures/design-neri-chat.js'
@@ -34,6 +41,15 @@ import {
 /** Drawer principal Neri; sheets do carrossel (Pessoa / Falar / Conversas) ficam acima. */
 const AVA_CHAT_MAIN_DRAWER_Z = 1050
 const AVA_CHAT_CHIP_SHEET_Z = 1200
+
+const NERI_CHIP_SHEET_CLASS = 'neri-chat-mh__sheet patient-sub-tabs-bplus__sheet'
+
+const neriChipSheetStyles = {
+  body: {
+    padding: '6px 0 calc(12px + env(safe-area-inset-bottom, 0px))',
+    maxHeight: 'min(70vh, 420px)',
+  },
+} as const
 
 /** Ava no header: círculo grande, balão à esquerda, CTA após intro. */
 const AVA_SIZE_RATIO = 1
@@ -321,21 +337,21 @@ export function AvaDockWidget({
             open={menuSheetOpen}
             onClose={() => setMenuSheetOpen(false)}
             height="auto"
-            className="neri-chat-mh__menu-sheet"
-            styles={{ body: { padding: '8px 0 16px', maxHeight: 'min(70vh, 420px)' } }}
+            className={NERI_CHIP_SHEET_CLASS}
+            styles={neriChipSheetStyles}
           >
             <List
               dataSource={[...NERI_MOBILE_HEADER_CHIP_IDS] as NeriChatMobileChipId[]}
               renderItem={(id) => (
-                <List.Item
-                  className="neri-chat-mh__menu-item"
+                <NeriChatSheetListItem
+                  icon={NERI_MOBILE_CHIP_ICON[id]}
                   onClick={() => {
                     setMenuSheetOpen(false)
                     handleMobileChip(id)
                   }}
                 >
                   {t(`ava.mobileChip.${id}`)}
-                </List.Item>
+                </NeriChatSheetListItem>
               )}
             />
           </Drawer>
@@ -348,8 +364,15 @@ export function AvaDockWidget({
             open={pessoaSheetOpen}
             onClose={() => setPessoaSheetOpen(false)}
             height="auto"
-            styles={{ body: { padding: '12px 16px 20px' } }}
+            className={NERI_CHIP_SHEET_CLASS}
+            styles={{
+              body: {
+                padding: 0,
+                maxHeight: 'min(70vh, 420px)',
+              },
+            }}
           >
+            <div className="neri-chat-mh__sheet-body--pessoa">
             {designFixtureChat ? (
               <>
                 <Checkbox.Group
@@ -391,6 +414,7 @@ export function AvaDockWidget({
                 {t('ava.patientLensOverrideHint')}
               </Typography.Text>
             )}
+            </div>
           </Drawer>
 
           <Drawer
@@ -401,7 +425,8 @@ export function AvaDockWidget({
             open={conversasSheetOpen}
             onClose={() => setConversasSheetOpen(false)}
             height="auto"
-            styles={{ body: { padding: '8px 0 16px', maxHeight: 'min(70vh, 420px)' } }}
+            className={NERI_CHIP_SHEET_CLASS}
+            styles={neriChipSheetStyles}
           >
             <List
               dataSource={conversationCatalog}
@@ -409,28 +434,33 @@ export function AvaDockWidget({
               renderItem={(item) => {
                 const selected = conversationId === item.id
                 return (
-                  <List.Item
-                    className={selected ? 'neri-chat-mh__menu-item--active' : undefined}
+                  <NeriChatSheetListItem
+                    icon={NERI_CONVERSATION_ROW_ICON}
+                    active={selected}
                     onClick={() => {
                       panelRef.current?.selectConversation(item.id)
                       setConversasSheetOpen(false)
                     }}
                   >
                     {item.title ?? t('ava.resumeConversation')}
-                  </List.Item>
+                  </NeriChatSheetListItem>
                 )
               }}
             />
-            <Button
-              type="link"
-              block
-              onClick={() => {
-                panelRef.current?.startNewConversation()
-                setConversasSheetOpen(false)
-              }}
-            >
-              {t('ava.newConversation')}
-            </Button>
+            <div className="neri-chat-mh__sheet-footer">
+              <Button
+                type="link"
+                block
+                className="neri-chat-mh__sheet-action"
+                icon={NERI_NEW_CONVERSATION_ICON}
+                onClick={() => {
+                  panelRef.current?.startNewConversation()
+                  setConversasSheetOpen(false)
+                }}
+              >
+                {t('ava.newConversation')}
+              </Button>
+            </div>
           </Drawer>
 
           <Drawer
@@ -441,7 +471,8 @@ export function AvaDockWidget({
             open={falarSheetOpen}
             onClose={() => setFalarSheetOpen(false)}
             height="auto"
-            styles={{ body: { padding: '8px 0 16px', maxHeight: 'min(70vh, 420px)' } }}
+            className={NERI_CHIP_SHEET_CLASS}
+            styles={neriChipSheetStyles}
           >
             <List<DesignFalarEntityKind>
               dataSource={['exam', 'vaccine', 'document', 'suggestions']}
@@ -449,10 +480,10 @@ export function AvaDockWidget({
                 const label =
                   kind === 'suggestions'
                     ? t('ava.mobileFalarSuggestions')
-                    : DESIGN_FALAR_ENTITY_STUBS[kind].label
+                    : t(`ava.mobileFalarEntity.${kind}`)
                 return (
-                  <List.Item
-                    className="neri-chat-mh__menu-item"
+                  <NeriChatSheetListItem
+                    icon={NERI_FALAR_KIND_ICON[kind]}
                     onClick={() => {
                       setFalarSheetOpen(false)
                       if (kind === 'suggestions') {
@@ -477,7 +508,7 @@ export function AvaDockWidget({
                     }}
                   >
                     {label}
-                  </List.Item>
+                  </NeriChatSheetListItem>
                 )
               }}
             />
