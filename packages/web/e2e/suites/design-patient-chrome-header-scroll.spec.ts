@@ -45,6 +45,7 @@ test.describe('design-patient-chrome header scroll', () => {
   test('Neri — centro do avatar alinha com arco do rail (chrome=auto)', async ({ page }) => {
     await page.goto('/design/patient-chrome?chrome=auto')
     await expect(page.getByTestId('design-patient-chrome-preview')).toBeVisible({ timeout: 15_000 })
+    await page.getByRole('button', { name: /entendi/i }).click({ timeout: 5_000 }).catch(() => {})
 
     const metrics = await page.evaluate(() => {
       const inner = document.querySelector<HTMLElement>('.app-mobile-bottom-nav__neri-inner')
