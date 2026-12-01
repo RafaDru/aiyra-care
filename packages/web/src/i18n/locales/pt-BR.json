@@ -820,6 +820,9 @@
       "vacinas": "Vacinas"
     },
     "newConversation": "Nova conversa",
+    "conversationSearchPlaceholder": "Buscar conversas",
+    "conversationSearchEmpty": "Nenhuma conversa com esse texto",
+    "conversationLastInteraction": "Última interação",
     "resumeConversation": "Continuar conversa anterior",
     "attachImage": "Anexar imagem",
     "attachmentReady": "Documento anexado: {{name}}",

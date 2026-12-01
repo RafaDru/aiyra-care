@@ -820,6 +820,9 @@
       "vacinas": "Vaccines"
     },
     "newConversation": "New conversation",
+    "conversationSearchPlaceholder": "Search conversations",
+    "conversationSearchEmpty": "No conversations match your search",
+    "conversationLastInteraction": "Last activity",
     "resumeConversation": "Resume previous conversation",
     "attachImage": "Attach image",
     "attachmentReady": "Attached: {{name}}",

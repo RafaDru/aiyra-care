@@ -27,12 +27,11 @@ import { useCompactAppShell } from '../../hooks/useCompactAppShell.js'
 import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
 import { NERI_MOBILE_HEADER_CHIP_IDS } from '../../lib/neri-mobile-chips.js'
 import {
-  NERI_CONVERSATION_ROW_ICON,
   NERI_FALAR_KIND_ICON,
   NERI_MOBILE_CHIP_ICON,
-  NERI_NEW_CONVERSATION_ICON,
 } from '../../lib/neri-mobile-chip-icons.js'
 import { NeriChatSheetListItem } from './NeriChatSheetListItem.js'
+import { NeriChatConversationsSheet } from './NeriChatConversationsSheet.js'
 import {
   DESIGN_FALAR_ENTITY_STUBS,
   type DesignFalarEntityKind,
@@ -182,6 +181,7 @@ export function AvaDockWidget({
         setFalarSheetOpen(true)
         break
       case 'conversas':
+        panelRef.current?.refreshConversationList()
         setConversasSheetOpen(true)
         break
       default:
@@ -428,39 +428,19 @@ export function AvaDockWidget({
             className={NERI_CHIP_SHEET_CLASS}
             styles={neriChipSheetStyles}
           >
-            <List
-              dataSource={conversationCatalog}
-              locale={{ emptyText: t('ava.newConversation') }}
-              renderItem={(item) => {
-                const selected = conversationId === item.id
-                return (
-                  <NeriChatSheetListItem
-                    icon={NERI_CONVERSATION_ROW_ICON}
-                    active={selected}
-                    onClick={() => {
-                      panelRef.current?.selectConversation(item.id)
-                      setConversasSheetOpen(false)
-                    }}
-                  >
-                    {item.title ?? t('ava.resumeConversation')}
-                  </NeriChatSheetListItem>
-                )
+            <NeriChatConversationsSheet
+              open={conversasSheetOpen}
+              conversations={conversationCatalog}
+              selectedConversationId={conversationId}
+              onSelectConversation={(id) => {
+                panelRef.current?.selectConversation(id)
+                setConversasSheetOpen(false)
+              }}
+              onStartNewConversation={() => {
+                panelRef.current?.startNewConversation()
+                setConversasSheetOpen(false)
               }}
             />
-            <div className="neri-chat-mh__sheet-footer">
-              <Button
-                type="link"
-                block
-                className="neri-chat-mh__sheet-action"
-                icon={NERI_NEW_CONVERSATION_ICON}
-                onClick={() => {
-                  panelRef.current?.startNewConversation()
-                  setConversasSheetOpen(false)
-                }}
-              >
-                {t('ava.newConversation')}
-              </Button>
-            </div>
           </Drawer>
 
           <Drawer

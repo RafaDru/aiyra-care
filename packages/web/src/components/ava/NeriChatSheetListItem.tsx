@@ -4,12 +4,13 @@ import { List } from 'antd'
 interface Props {
   icon?: ReactNode
   children: ReactNode
+  meta?: ReactNode
   active?: boolean
   onClick?: () => void
 }
 
 /** Linha de bottom sheet Neri — ícone + label, padding PAT B+. */
-export function NeriChatSheetListItem({ icon, children, active, onClick }: Props) {
+export function NeriChatSheetListItem({ icon, children, meta, active, onClick }: Props) {
   return (
     <List.Item
       className={[
@@ -26,7 +27,10 @@ export function NeriChatSheetListItem({ icon, children, active, onClick }: Props
             {icon}
           </span>
         ) : null}
-        <span className="neri-chat-mh__sheet-item-label">{children}</span>
+        <span className="neri-chat-mh__sheet-item-label">
+          <span className="neri-chat-mh__sheet-item-title">{children}</span>
+          {meta ? <span className="neri-chat-mh__sheet-item-meta">{meta}</span> : null}
+        </span>
       </span>
     </List.Item>
   )
