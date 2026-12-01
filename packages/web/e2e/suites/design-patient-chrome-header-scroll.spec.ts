@@ -19,7 +19,7 @@ test.describe('design-patient-chrome header scroll', () => {
       const rect = headerEl.getBoundingClientRect()
       const sampleYs = [rect.top + rect.height * 0.25, rect.top + rect.height * 0.5, rect.top + rect.height * 0.75]
       const sampleX = rect.left + rect.width * 0.55
-      const blockedSelectors = ['.design-preview-vaccine-row', '.patient-compact-profile-hero', '.design-pat-lite-model-row']
+      const blockedSelectors = ['.design-preview-vaccine-row', '.patient-compact-profile-hero']
 
       return sampleYs.every((y) => {
         const hit = document.elementFromPoint(sampleX, y)

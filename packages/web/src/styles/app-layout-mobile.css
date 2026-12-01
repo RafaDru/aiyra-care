@@ -142,10 +142,14 @@ html[data-theme='dark'] .app-layout--compact.app-layout--neri-fab-refinement::be
   filter: saturate(0.95) brightness(0.88);
 }
 
-.app-layout--compact.app-layout--neri-fab-refinement > .ant-layout,
-.app-layout--compact.app-layout--neri-fab-refinement > .app-mobile-fab-stack {
+.app-layout--compact.app-layout--neri-fab-refinement > .ant-layout {
   position: relative;
   z-index: 1;
+}
+
+.app-layout--compact.app-layout--neri-fab-refinement > .app-mobile-fab-stack {
+  position: fixed;
+  z-index: 520;
 }
 
 /* Não usar position:relative no nav — quebra fixed e cola o rail no fim do scroll */
@@ -170,6 +174,7 @@ html[data-theme='dark'] .app-layout--compact.app-layout--neri-fab-refinement::be
 }
 
 .app-layout--compact.app-layout--patient-chrome,
+.app-layout--compact.app-layout--patient-focus,
 .app-layout--compact.design-preview-viewport {
   --compact-header-surface-opacity: 0.35;
 }
@@ -198,14 +203,18 @@ html[data-theme='dark'] .app-layout--compact.app-layout--neri-fab-refinement::be
   isolation: isolate;
 }
 
-/* Pano opaco sob o wash — evita bleed do miolo rolando por baixo do header (wash mantém tokens). */
+/* Pano sob o wash — α alinhada ao silk (35% PAT); ainda oculta bleed do miolo ao rolar. */
 .app-layout--compact .app-header--compact-brand::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: var(--background, #f8fafc);
+  background: color-mix(
+    in srgb,
+    var(--background, #f8fafc) calc(var(--compact-header-surface-opacity, 0.5) * 100%),
+    transparent
+  );
 }
 
 /* PAT-CTX — topo do orb = topo do chip (mesma linha de 10px no header patient-chrome) */
@@ -840,7 +849,7 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   height: var(--compact-neri-hull-size, 54px);
   border-radius: 50%;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   background: transparent;
   border: none;
@@ -876,7 +885,7 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   min-height: var(--compact-neri-hull-size, 54px);
   border-radius: 50%;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   overflow: hidden;
   background: color-mix(in srgb, var(--card-bg) 94%, var(--background) 6%);
@@ -889,14 +898,14 @@ html[data-theme='dark'] .app-mobile-bottom-nav__neri-inner::before {
 }
 
 .app-mobile-bottom-nav__neri-avatar {
-  transform: scale(1.12);
-  transform-origin: center bottom;
+  transform: scale(1.08);
+  transform-origin: center center;
   filter: drop-shadow(0 2px 8px rgba(126, 34, 206, 0.16));
 }
 
 .app-mobile-bottom-nav__neri-inner .ava-avatar__photo {
   object-fit: cover;
-  object-position: 50% 33%;
+  object-position: 50% 42%;
 }
 
 .app-mobile-bottom-nav__neri-caption {
