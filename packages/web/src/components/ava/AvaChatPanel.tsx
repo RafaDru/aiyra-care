@@ -57,6 +57,7 @@ export interface AvaChatPanelHandle {
   requestAttachImage: () => void
   scrollToAccelerators: () => void
   selectConversation: (id: string) => void
+  refreshConversationList: () => void
   addFixtureContextPin: (label: string, entityType?: AvaSessionPin['entityType']) => void
 }
 

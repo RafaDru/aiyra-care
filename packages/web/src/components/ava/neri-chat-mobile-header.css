@@ -127,3 +127,136 @@
 .ava-chat-shell--neri-mobile .ava-chat-panel--mobile-hero .ava-chat-stage__user {
   display: none;
 }
+
+/** Bottom sheets do carrossel (Pessoa / Falar / Conversas / ☰) — acima do drawer `.ava-chat-drawer` (1050). */
+.neri-chat-sub-sheet.ant-drawer {
+  z-index: 1200;
+}
+
+.neri-chat-mh__sheet.patient-sub-tabs-bplus__sheet .ant-drawer-header {
+  padding: 14px 20px 10px;
+}
+
+.neri-chat-mh__sheet.patient-sub-tabs-bplus__sheet .ant-drawer-title {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.neri-chat-mh__sheet .ant-list .ant-list-item {
+  padding: 0 !important;
+  border-block-end: none !important;
+  cursor: pointer;
+}
+
+.neri-chat-mh__sheet-item {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.neri-chat-mh__sheet-item-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary, #64748b);
+  line-height: 1.35;
+}
+
+.neri-chat-mh__sheet-item-icon {
+  flex: 0 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--text-tertiary, #94a3b8);
+}
+
+.neri-chat-mh__sheet-item--active .neri-chat-mh__sheet-item-inner {
+  background: var(--nav-selected-bg, #faf5ff);
+  color: var(--nav-selected-text, #6b21a8);
+  font-weight: 600;
+  box-shadow: inset 0 calc(-1 * var(--compact-nav-active-footer-h, 3px)) 0 0
+    var(--primary, #7e22ce);
+}
+
+.neri-chat-mh__sheet-item--active .neri-chat-mh__sheet-item-icon {
+  color: var(--nav-selected-text, #6b21a8);
+}
+
+.neri-chat-mh__sheet-item-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+
+.neri-chat-mh__sheet-item-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.neri-chat-mh__sheet-item-meta {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  max-width: 42%;
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--text-tertiary, #94a3b8);
+  text-align: right;
+}
+
+.neri-chat-mh__sheet-item-meta-label {
+  font-weight: 500;
+  opacity: 0.9;
+}
+
+.neri-chat-mh__sheet-item-meta-value {
+  font-weight: 600;
+  color: var(--text-secondary, #64748b);
+}
+
+.neri-chat-mh__sheet-item--active .neri-chat-mh__sheet-item-meta-value {
+  color: var(--nav-selected-text, #6b21a8);
+}
+
+.neri-chat-mh__sheet-search {
+  padding: 2px 16px 10px;
+}
+
+.neri-chat-mh__sheet-search .ant-input-affix-wrapper {
+  border-radius: 10px;
+}
+
+.neri-chat-mh__sheet-body--pessoa {
+  padding: 4px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+.neri-chat-mh__sheet-footer {
+  padding: 4px 12px 8px;
+  border-top: 1px solid var(--border, #e2e8f0);
+  margin-top: 4px;
+}
+
+.neri-chat-mh__sheet-action.ant-btn {
+  height: auto;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  justify-content: flex-start;
+}
+
+.neri-chat-mh__chip-rail .patient-sub-tabs-bplus__chip {
+  gap: 6px;
+  padding-inline: 12px;
+}

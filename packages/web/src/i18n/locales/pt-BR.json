@@ -804,6 +804,11 @@
     "mobileChipStubFalarScroll": "Role para ver sugestões de «Falar sobre».",
     "mobileFalarSheetTitle": "Falar sobre ou anexar",
     "mobileFalarSuggestions": "Ver sugestões no chat",
+    "mobileFalarEntity": {
+      "exam": "Exame ou laudo",
+      "vaccine": "Vacina ou calendário",
+      "document": "Documento ou receita"
+    },
     "designFixturePinAdded": "{{label}} — fixado no contexto (preview)",
     "designLensMultiHint": "Preview: multi-seleção de pessoas (estado local, sem API).",
     "designPatLiteModelHint": "Mesmo controle do composer Neri — só visualização no PAT.",
@@ -815,6 +820,9 @@
       "vacinas": "Vacinas"
     },
     "newConversation": "Nova conversa",
+    "conversationSearchPlaceholder": "Buscar conversas",
+    "conversationSearchEmpty": "Nenhuma conversa com esse texto",
+    "conversationLastInteraction": "Última interação",
     "resumeConversation": "Continuar conversa anterior",
     "attachImage": "Anexar imagem",
     "attachmentReady": "Documento anexado: {{name}}",

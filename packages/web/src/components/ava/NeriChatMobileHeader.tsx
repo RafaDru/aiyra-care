@@ -7,6 +7,7 @@ import {
   NERI_MOBILE_HEADER_CHIP_IDS,
   type NeriMobileHeaderChipId,
 } from '../../lib/neri-mobile-chips.js'
+import { NERI_MOBILE_CHIP_ICON } from '../../lib/neri-mobile-chip-icons.js'
 import '../patient/patient-detail-nav.css'
 import './neri-chat-mobile-header.css'
 
@@ -129,6 +130,9 @@ export function NeriChatMobileHeader({
                   className={`patient-sub-tabs-bplus__chip${selected ? ' patient-sub-tabs-bplus__chip--active' : ''}`}
                   onClick={() => onChipPress(chip.id)}
                 >
+                  <span className="patient-sub-tabs-bplus__chip-icon" aria-hidden>
+                    {NERI_MOBILE_CHIP_ICON[chip.id]}
+                  </span>
                   <span className="patient-sub-tabs-bplus__chip-label">
                     {chip.label}
                     {chip.peek ? (
