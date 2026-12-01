@@ -31,6 +31,10 @@ import {
   type DesignFalarEntityKind,
 } from '../../fixtures/design-neri-chat.js'
 
+/** Drawer principal Neri; sheets do carrossel (Pessoa / Falar / Conversas) ficam acima. */
+const AVA_CHAT_MAIN_DRAWER_Z = 1050
+const AVA_CHAT_CHIP_SHEET_Z = 1200
+
 /** Ava no header: círculo grande, balão à esquerda, CTA após intro. */
 const AVA_SIZE_RATIO = 1
 
@@ -222,6 +226,7 @@ export function AvaDockWidget({
       </button>
 
       <Drawer
+        zIndex={AVA_CHAT_MAIN_DRAWER_Z}
         rootClassName={
           compactShell ? 'ava-chat-drawer ava-chat-drawer--compact' : 'ava-chat-drawer'
         }
@@ -309,6 +314,8 @@ export function AvaDockWidget({
       {compactShell && (
         <>
           <Drawer
+            zIndex={AVA_CHAT_CHIP_SHEET_Z}
+            rootClassName="neri-chat-sub-sheet"
             title={t('ava.mobileMenuSheetTitle')}
             placement="bottom"
             open={menuSheetOpen}
@@ -334,6 +341,8 @@ export function AvaDockWidget({
           </Drawer>
 
           <Drawer
+            zIndex={AVA_CHAT_CHIP_SHEET_Z}
+            rootClassName="neri-chat-sub-sheet"
             title={t('ava.patientLensLabel')}
             placement="bottom"
             open={pessoaSheetOpen}
@@ -385,6 +394,8 @@ export function AvaDockWidget({
           </Drawer>
 
           <Drawer
+            zIndex={AVA_CHAT_CHIP_SHEET_Z}
+            rootClassName="neri-chat-sub-sheet"
             title={t('ava.mobileChip.conversas')}
             placement="bottom"
             open={conversasSheetOpen}
@@ -423,6 +434,8 @@ export function AvaDockWidget({
           </Drawer>
 
           <Drawer
+            zIndex={AVA_CHAT_CHIP_SHEET_Z}
+            rootClassName="neri-chat-sub-sheet"
             title={t('ava.mobileFalarSheetTitle')}
             placement="bottom"
             open={falarSheetOpen}

@@ -127,3 +127,8 @@
 .ava-chat-shell--neri-mobile .ava-chat-panel--mobile-hero .ava-chat-stage__user {
   display: none;
 }
+
+/** Bottom sheets do carrossel (Pessoa / Falar / Conversas / ☰) — acima do drawer `.ava-chat-drawer` (1050). */
+.neri-chat-sub-sheet.ant-drawer {
+  z-index: 1200;
+}
