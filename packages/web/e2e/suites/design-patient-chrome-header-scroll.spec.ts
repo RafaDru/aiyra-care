@@ -58,20 +58,31 @@ test.describe('design-patient-chrome header scroll', () => {
         getComputedStyle(document.documentElement).getPropertyValue('--compact-neri-visual-lift') || '2.88',
       )
       const archCenterY = rr.top - lift
+      const archCenterX = rr.left + rr.width / 2
       const hullCenterY = ir.top + ir.height / 2
+      const hullCenterX = ir.left + ir.width / 2
       const photoCenterY = pr.top + pr.height / 2
+      const photoCenterX = pr.left + pr.width / 2
       return {
         archCenterY,
         hullCenterY,
         photoCenterY,
-        hullDelta: Math.abs(hullCenterY - archCenterY),
-        photoDelta: Math.abs(photoCenterY - archCenterY),
+        hullDeltaY: Math.abs(hullCenterY - archCenterY),
+        hullDeltaX: Math.abs(hullCenterX - archCenterX),
+        photoDeltaY: Math.abs(photoCenterY - archCenterY),
+        photoDeltaX: Math.abs(photoCenterX - archCenterX),
       }
     })
 
     expect(metrics).not.toBeNull()
-    expect(metrics!.hullDelta).toBeLessThan(2.5)
-    expect(metrics!.photoDelta).toBeLessThan(6)
+    expect(metrics!.hullDeltaY).toBeLessThan(2.5)
+    expect(metrics!.hullDeltaX).toBeLessThan(2)
+    expect(metrics!.photoDeltaY).toBeLessThan(8)
+    expect(metrics!.photoDeltaX).toBeLessThan(6)
+
+    await page.locator('.app-mobile-bottom-nav').screenshot({
+      path: 'test-results/design-patient-chrome-bottom-nav-390.png',
+    })
   })
 
   test('Neri — círculo acima do rail abre chat (chrome=auto)', async ({ page }) => {

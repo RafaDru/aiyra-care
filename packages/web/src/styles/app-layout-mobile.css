@@ -772,6 +772,11 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   font-weight: 600;
 }
 
+.app-mobile-bottom-nav__item--emergency {
+  color: var(--emergency-nav, #cf1322);
+  font-weight: 600;
+}
+
 .app-mobile-bottom-nav__item--emergency.app-mobile-bottom-nav__item--active {
   color: var(--emergency-nav, #cf1322);
 }
@@ -810,10 +815,12 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
 
 /* ── Center Neri — chat (transparente nas laterais da faixa) ─────────── */
 
-.app-mobile-bottom-nav__neri-slot {
+.app-mobile-bottom-nav__neri-slot,
+.app-mobile-bottom-nav__col--neri {
   pointer-events: none;
   overflow: visible;
   z-index: 3;
+  justify-content: center;
 }
 
 .app-mobile-bottom-nav__neri {
@@ -825,7 +832,7 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   justify-content: flex-end;
   gap: 2px;
   width: 100%;
-  max-width: 88px;
+  max-width: 100%;
   /* Caixa de toque cobre o hull acima do rail (metade do diâmetro + glow). */
   min-height: calc(
     var(--compact-nav-h, 56px) + var(--compact-neri-hull-size, 54px) / 2 + 4px
@@ -843,6 +850,7 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
 .app-mobile-bottom-nav__neri-inner {
   position: absolute;
   left: 50%;
+  right: auto;
   /* Compensa margin-top negativo — centro no arco (rail flat top − visual lift) */
   top: calc(
     var(--compact-neri-hull-size, 54px) / 2 + 4px - var(--compact-neri-visual-lift, 2.88px)
@@ -860,6 +868,7 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   z-index: 4;
   overflow: visible;
   pointer-events: auto;
+  box-sizing: border-box;
 }
 
 /* Glow atrás do círculo Neri — tokens `ananeri-avatar-chrome` (--glow-radial-nav) */
@@ -901,14 +910,28 @@ html[data-theme='dark'] .app-mobile-bottom-nav__neri-inner::before {
 }
 
 .app-mobile-bottom-nav__neri-avatar {
-  transform: scale(1.08);
+  transform: none;
   transform-origin: center center;
   filter: drop-shadow(0 2px 8px rgba(126, 34, 206, 0.16));
 }
 
+.app-mobile-bottom-nav__neri-inner .ava-avatar,
+.app-mobile-bottom-nav__neri-inner .ava-avatar__layers,
+.app-mobile-bottom-nav__neri-inner .ava-avatar__photo-frame {
+  width: 100%;
+  height: 100%;
+}
+
 .app-mobile-bottom-nav__neri-inner .ava-avatar__photo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 112%;
+  height: 112%;
+  max-width: none;
+  transform: translate(-50%, -50%);
   object-fit: cover;
-  object-position: 50% 42%;
+  object-position: 50% 36%;
 }
 
 .app-mobile-bottom-nav__neri-caption {

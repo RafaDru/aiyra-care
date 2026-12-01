@@ -102,9 +102,15 @@ export function MobileNavIconFamily({
   )
 }
 
-export function MobileNavIconEmergency({ active, muted, emergency }: { active: boolean; muted: string; emergency: string }) {
-  const c = active ? emergency : muted
-  return <SvgIcon d={active ? PHONE_FILLED : PHONE_OUTLINED} color={c} />
+export function MobileNavIconEmergency({
+  active,
+  emergency,
+}: {
+  active: boolean
+  muted: string
+  emergency: string
+}) {
+  return <SvgIcon d={active ? PHONE_FILLED : PHONE_OUTLINED} color={emergency} />
 }
 
 export function MobileNavIconServices({ active, muted, primary }: { active: boolean; muted: string; primary: string }) {

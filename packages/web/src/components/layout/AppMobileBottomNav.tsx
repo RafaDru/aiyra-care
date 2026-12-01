@@ -88,7 +88,7 @@ export function AppMobileBottomNav({
       <AppMobileBottomNavRail />
       {renderRouteItem(ROUTE_KEYS[0])}
       {renderRouteItem(ROUTE_KEYS[1])}
-      <div className="app-mobile-bottom-nav__col app-mobile-bottom-nav__neri-slot">
+      <div className="app-mobile-bottom-nav__col app-mobile-bottom-nav__col--neri app-mobile-bottom-nav__neri-slot">
         <button
           type="button"
           className="app-mobile-bottom-nav__neri"
@@ -98,7 +98,7 @@ export function AppMobileBottomNav({
         >
           <span className="app-mobile-bottom-nav__neri-inner">
             <AvaAvatar
-              size={48}
+              size={54}
               className="app-mobile-bottom-nav__neri-avatar"
               expression="present"
               softCrossfade
