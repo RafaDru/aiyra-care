@@ -11,6 +11,10 @@ on:
         description: 'Só imprimir comandos (não altera GCP)'
         type: boolean
         default: false
+  push:
+    branches: [main]
+    paths:
+      - docs/infra/gcp-park-trigger.json
 
 jobs:
   park:
@@ -34,8 +38,8 @@ jobs:
       - name: Park preview
         run: |
           ARGS=""
-          if [ "${{ inputs.keep_services }}" = "true" ]; then ARGS="$ARGS --keep-services"; fi
-          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.keep_services }}" = "true" ]; then ARGS="$ARGS --keep-services"; fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
           node scripts/gcp-preview-park.mjs $ARGS --report /tmp/gcp-park-report.md
         env:
           GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
@@ -43,13 +47,13 @@ jobs:
           GCP_CLOUDSQL_INSTANCE: ${{ vars.GCP_CLOUDSQL_INSTANCE }}
 
       - name: Upload park report
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != true }}
         uses: actions/upload-artifact@v4
         with:
           name: gcp-park-report
           path: /tmp/gcp-park-report.md
 
       - name: Parked timestamp hint
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != true }}
         run: |
           echo "Após park: atualize docs/infra/preview-deploy-status.json → gcpParkedAt (ISO) no próximo commit."
