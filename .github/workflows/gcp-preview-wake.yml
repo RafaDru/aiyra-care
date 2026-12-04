@@ -1,0 +1,87 @@
+name: GCP Preview — Wake
+
+on:
+  workflow_dispatch:
+    inputs:
+      redeploy_cloud_run:
+        description: 'Redeploy API/web/ops (--deploy-only, tag = ref checkout)'
+        type: boolean
+        default: true
+      deploy_worker:
+        description: 'Redeploy connect-worker jobs (--jobs-only)'
+        type: boolean
+        default: false
+      dry_run:
+        description: 'Só imprimir comandos'
+        type: boolean
+        default: false
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    environment: preview
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Wake SQL + schedulers
+        run: |
+          ARGS=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ "${{ inputs.redeploy_cloud_run }}" != "true" ]; then ARGS="$ARGS --resume-schedulers-only"; fi
+          node scripts/gcp-preview-wake.mjs $ARGS
+        env:
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          GCP_REGION: ${{ vars.GCP_REGION || 'us-central1' }}
+          GCP_CLOUDSQL_INSTANCE: ${{ vars.GCP_CLOUDSQL_INSTANCE }}
+
+      - name: Redeploy Cloud Run (deploy-only)
+        if: ${{ inputs.redeploy_cloud_run && inputs.dry_run != true }}
+        run: node scripts/gcp-preview-deploy.mjs --deploy-only --tag=${{ github.sha }}
+        env:
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          GCP_REGION: ${{ vars.GCP_REGION }}
+          GCP_ARTIFACT_REGISTRY: ${{ vars.GCP_ARTIFACT_REGISTRY }}
+          GCP_CLOUDSQL_INSTANCE: ${{ vars.GCP_CLOUDSQL_INSTANCE }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          CRYPTO_KEY: ${{ secrets.CRYPTO_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE: ${{ secrets.SUPABASE_SERVICE_ROLE }}
+          API_PUBLIC_URL: ${{ vars.API_PUBLIC_URL }}
+          WEB_PUBLIC_URL: ${{ vars.WEB_PUBLIC_URL }}
+          OPS_ALERT_DASHBOARD_URL: ${{ vars.OPS_ALERT_DASHBOARD_URL }}
+          OPS_METRICS_KEY: ${{ secrets.OPS_METRICS_KEY }}
+          OPS_ALERT_WEBHOOK_URL: ${{ secrets.OPS_ALERT_WEBHOOK_URL }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Deploy connect-worker jobs
+        if: ${{ inputs.deploy_worker && inputs.dry_run != true }}
+        run: node scripts/gcp-preview-worker.mjs --tag=${{ github.sha }} --jobs-only
+        env:
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          GCP_REGION: ${{ vars.GCP_REGION }}
+          GCP_ARTIFACT_REGISTRY: ${{ vars.GCP_ARTIFACT_REGISTRY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          CRYPTO_KEY: ${{ secrets.CRYPTO_KEY }}
+          API_PUBLIC_URL: ${{ vars.API_PUBLIC_URL }}
+          OPS_METRICS_KEY: ${{ secrets.OPS_METRICS_KEY }}
+          OPS_ALERT_WEBHOOK_URL: ${{ secrets.OPS_ALERT_WEBHOOK_URL }}
+          OPS_ALERT_DASHBOARD_URL: ${{ vars.OPS_ALERT_DASHBOARD_URL }}
+
+      - name: Wake complete
+        if: ${{ inputs.dry_run != true }}
+        run: echo "Após wake: limpar gcpParkedAt em preview-deploy-status.json se aplicável."
