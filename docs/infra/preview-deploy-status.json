@@ -9,10 +9,13 @@
   "lotLabel": "#245 PAT-2b (sub-nav ☰ + carrossel peek, chips 44px)",
   "promotePending": false,
   "originMainSha": "fe39650b1d1c24686251c74e0184d27d6dcb1dde",
-  "statusCheckedAt": "2026-11-25T19:53:00Z",
+  "statusCheckedAt": "2026-12-04T13:47:27Z",
   "betaNowTests": "PAT-2b sub-nav ☰ + carrossel em Histórico clínico; regressão macro 2×2, drawer Neri, Dia a dia dark, Arquivos. Reinstalar PWA.",
   "nextLotCandidates": [],
   "notes": "Notebook run 45688849964 (bc-c834514d). Pós P0-7..9 run 45645028088.",
-  "gcpParkedAt": null,
-  "gcpParkNote": "Use workflow GCP Preview — Park ou npm run park:preview:gcp após merge dos scripts sleep/park."
+  "gcpParkedAt": "2026-12-04T13:47:27Z",
+  "gcpParkWorkflowRun": 47347094279,
+  "gcpCloudSqlInstance": "openhealth-503119:us-central1:ananeri-preview-pg",
+  "gcpParkNote": "Park OK: Cloud Run api/web/ops removidos; SQL ananeri-preview-pg stop+NEVER. URLs abaixo são histórico (serviços não existem até wake).",
+  "previewUrlsHistorical": true
 }
