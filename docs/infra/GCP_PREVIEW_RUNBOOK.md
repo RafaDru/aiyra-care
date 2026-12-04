@@ -1,6 +1,6 @@
 # Runbook — Preview no GCP (Ambiente 2)
 
-> **Última atualização:** 2026-11-06  
+> **Última atualização:** 2026-12-04  
 > **Pré-requisito:** staging local validado (`npm run preview:validate` verde + aprovação em `promotion-report-last.md`).  
 > **Projeto GCP:** `openhealth-503119` · Billing alerts: [`GCP_BILLING_ALERTS.md`](./GCP_BILLING_ALERTS.md)
 
@@ -136,6 +136,31 @@ npm run seed:staging-refresh   # só refresh
 npm run staging:probe-gate
 npm run ops:alerts-check
 ```
+
+## Park / Sleep (economia pré-receita)
+
+Quando o preview GCP não precisa ficar 24/7: **park** baixa custo mantendo dados (SQL parada, schedulers pausados, serviços Run removidos ou só scale-to-zero). **Wake** religa SQL, recria Run e retoma schedulers.
+
+| Ação | Local | CI |
+|------|--------|-----|
+| Inventário | `npm run status:preview:gcp` | — |
+| Park (baixar) | `npm run park:preview:gcp` (+ `GCP_CLOUDSQL_INSTANCE`) | Actions → **GCP Preview — Park** |
+| Wake (subir) | `npm run wake:preview:gcp` depois `deploy:preview:gcp --deploy-only` | Actions → **GCP Preview — Wake** |
+
+**Ordem do park:** pausar Scheduler `ananeri-preview-*` / legado `aiyracare-preview-*` → deletar serviços Cloud Run (defaults em `infra/gcp/preview.defaults.json`) ou `--keep-services` → `sql instances stop` + `activation-policy=NEVER`. Buckets GCS e instância SQL **não** são apagados. VPC connectors **não** são removidos (reportados no log).
+
+**Flags:** `--dry-run` em todos os scripts.
+
+**Estado no repo:** `docs/infra/preview-deploy-status.json` — campos `gcpParkedAt` / `gcpParkNote` após park manual ou workflow.
+
+**Plano completo (sleep automático, idle timeout, MVP):** Project Context → `docs/gcp-preview-sleep-plan-2026-12-04.md` (resumo operacional abaixo).
+
+### Resumo MVP (Rafael solo)
+
+1. **Padrão:** preview **parked** fora de janelas de teste.
+2. **Antes de demo:** dispatch **Wake** (`redeploy_cloud_run=true`) → smoke login Lucas/Ana.
+3. **Depois:** dispatch **Park** (ou lembrete semanal).
+4. **v2:** wake segunda 08:00 BRT via Scheduler; park após 12h sem request (métrica Cloud Run).
 
 ## Rollback
 

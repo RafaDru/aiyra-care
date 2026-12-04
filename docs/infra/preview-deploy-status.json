@@ -12,5 +12,7 @@
   "statusCheckedAt": "2026-11-25T19:53:00Z",
   "betaNowTests": "PAT-2b sub-nav ☰ + carrossel em Histórico clínico; regressão macro 2×2, drawer Neri, Dia a dia dark, Arquivos. Reinstalar PWA.",
   "nextLotCandidates": [],
-  "notes": "Notebook run 45688849964 (bc-c834514d). Pós P0-7..9 run 45645028088."
+  "notes": "Notebook run 45688849964 (bc-c834514d). Pós P0-7..9 run 45645028088.",
+  "gcpParkedAt": null,
+  "gcpParkNote": "Use workflow GCP Preview — Park ou npm run park:preview:gcp após merge dos scripts sleep/park."
 }
