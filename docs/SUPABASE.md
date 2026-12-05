@@ -52,7 +52,11 @@ OpenCode MCP já aponta ao projeto: `~/.config/opencode/opencode.json` → `proj
    - Sem allow list **e** sem `redirectTo` LAN no app, o Supabase ignora o mobile e cai no **Site URL** (`localhost:5173` no celular).
    - **Site URL** no projeto cloud deve ser **LAN** no teste físico (`http://<IP>:5173`), não `localhost` — senão o celular abre `localhost:5173` no fallback. Script: `node scripts/patch-supabase-auth-redirect-urls.mjs` (atualiza `site_url` + allow list).
    - App Expo Go: padrão **bridge** `http://<LAN>:5173/mobile-oauth-return` (Custom Tabs). A página repassa hash/query para `exp://<LAN>:8081/--/auth/callback` (Expo Go). `exp://` direto com `EXPO_PUBLIC_OAUTH_USE_EXP_REDIRECT=1`. `VITE_MOBILE_LAN_IP` no `.env` raiz se o celular cair em `localhost:5173` na bridge.
-   - Script (com PAT): `SUPABASE_ACCESS_TOKEN=sbp_... node scripts/patch-supabase-auth-redirect-urls.mjs`
+   - Script LAN (com PAT): `SUPABASE_ACCESS_TOKEN=sbp_... npm run supabase:patch-lan`
+   - **Preview Cloudflare** (merge allow list; `site_url` intact):  
+     `ANANERI_PREVIEW_TUNNEL_ORIGIN=https://<subdomain>.trycloudflare.com npm run supabase:patch-tunnel`  
+     Login OAuth no celular pelo túnel (temporário): acrescentar `ANANERI_PREVIEW_SET_SITE_URL=1` — repatch LAN depois para não manter fallback no host do túnel.
+   - **Google Cloud** (OAuth Web client): adicionar **Authorized JavaScript origins** `https://<subdomain>.trycloudflare.com` (manual no GCP; redirect URI continua `https://lyljosprzmtapkocmxxa.supabase.co/auth/v1/callback`).
 
 ### Erro: `Unsupported provider: provider is not enabled`
 
