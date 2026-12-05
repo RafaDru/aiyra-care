@@ -1,6 +1,6 @@
 # GitHub Environments — secrets e variáveis
 
-> **Última atualização:** 2026-11-12  
+> **Última atualização:** 2026-12-05  
 > Matriz para configurar **Settings → Environments** quando houver hosts cloud.  
 > Local hoje: `.env` (integração) + `.env.preview` (preview paralelo) — ver `npm run setup:ops-preview`.
 
@@ -8,12 +8,21 @@
 
 | Environment | Uso | Workflow |
 |-------------|-----|----------|
+| *(repository)* | Supabase Management API (redirect URLs túnel) | `supabase-patch-tunnel.yml` (secret repo `SUPABASE_ACCESS_TOKEN`) |
 | `staging` | Host staging legado (opcional) | `staging.yml` |
 | `preview` | Ambiente 2 estável (Rafael) | `promote-preview.yml` |
 | `integration` | Host integração futuro (opcional) | — |
 | `production` | Go-live | `deploy-prod.yml` (futuro) |
 
 **Isolamento obrigatório:** `DATABASE_URL`, `CRYPTO_KEY`, `OPS_METRICS_KEY`, `OPS_ALERT_WEBHOOK_URL` — **nunca** reutilizar entre camadas.
+
+## Repository secret (Actions) — opcional
+
+| Secret | Obrigatório | Uso |
+|--------|-------------|-----|
+| `SUPABASE_ACCESS_TOKEN` | Não | Personal Access Token ([Supabase account tokens](https://supabase.com/dashboard/account/tokens)). Workflow **`supabase-patch-tunnel.yml`** (`workflow_dispatch`): executa `npm run supabase:patch-tunnel` com input `tunnel_origin` (default túnel Cloudflare ativo). **Sem este secret o workflow falha no gate** — não há PATCH automático em push. Cadastrar em **Settings → Secrets and variables → Actions** (escopo repositório, não Environment). |
+
+Disparo manual: Actions → *Supabase — patch tunnel redirect URLs* → Run workflow. Opcional `set_site_url` só para teste OAuth no celular (reverter com patch LAN local).
 
 ## Secrets comuns (preview / staging / prod)
 
