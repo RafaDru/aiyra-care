@@ -1,6 +1,8 @@
 name: GCP Preview — Park (sleep)
 
 on:
+  repository_dispatch:
+    types: [gcp-billing-cap-exceeded]
   workflow_dispatch:
     inputs:
       keep_services:
@@ -52,6 +54,11 @@ jobs:
         with:
           name: gcp-park-report
           path: /tmp/gcp-park-report.md
+
+      - name: Spend hold hint (billing cap)
+        if: ${{ github.event_name == 'repository_dispatch' }}
+        run: |
+          echo "::warning::Defina GCP_PREVIEW_SPEND_HOLD=true no Environment preview (docs/infra/GCP_BILLING_AUTO_PARK.md)."
 
       - name: Parked timestamp hint
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != true }}
