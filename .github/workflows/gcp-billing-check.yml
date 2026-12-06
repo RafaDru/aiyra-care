@@ -1,0 +1,55 @@
+name: GCP Billing — checagem diária (fallback auto-park)
+
+on:
+  schedule:
+  - cron: '15 9 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Só simular leitura de custo (não dispara park)'
+        type: boolean
+        default: true
+      dispatch_park:
+        description: 'Se acima do teto, repository_dispatch para park'
+        type: boolean
+        default: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment: preview
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Check spend vs cap
+        env:
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+          GCP_MONTHLY_CAP_BRL: ${{ vars.GCP_MONTHLY_CAP_BRL || '120' }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_DISPATCH_TOKEN: ${{ secrets.GITHUB_DISPATCH_TOKEN }}
+        run: |
+          ARGS=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dispatch_park }}" = "true" ]; then ARGS="$ARGS --dispatch-park"; fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then ARGS="$ARGS --dispatch-park"; fi
+          set +e
+          node scripts/gcp-billing-check-spend.mjs $ARGS
+          CODE=$?
+          set -e
+          if [ "$CODE" = "2" ]; then
+            echo "::warning::Gasto >= teto — defina GCP_PREVIEW_SPEND_HOLD=true no Environment preview (ver GCP_BILLING_AUTO_PARK.md)"
+            exit 0
+          fi
+          exit $CODE

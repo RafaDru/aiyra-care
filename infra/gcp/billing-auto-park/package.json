@@ -1,0 +1,12 @@
+{
+  "name": "ananeri-gcp-billing-auto-park",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@google-cloud/functions-framework": "^3.4.0",
+    "@google-cloud/secret-manager": "^5.6.0",
+    "google-auth-library": "^9.15.0"
+  },
+  "main": "index.mjs"
+}

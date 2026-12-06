@@ -37,6 +37,13 @@ jobs:
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
 
+      - name: Block wake while spend hold
+        if: ${{ vars.GCP_PREVIEW_SPEND_HOLD == 'true' && inputs.dry_run != true }}
+        run: |
+          echo "::error::GCP_PREVIEW_SPEND_HOLD=true — wake bloqueado até segunda ordem (docs/infra/GCP_BILLING_AUTO_PARK.md)."
+          echo "Para liberar: gh variable set GCP_PREVIEW_SPEND_HOLD --env preview --body false"
+          exit 1
+
       - name: Wake SQL + schedulers
         run: |
           ARGS=""

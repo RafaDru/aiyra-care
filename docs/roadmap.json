@@ -1103,7 +1103,7 @@
           "id": "bill-gcp-infra",
           "title": "GCP billing e alertas de custo (infra)",
           "status": "done",
-          "detail": "docs/infra/GCP_BILLING_ALERTS.md — budgets no openhealth-503119 (operacional GCP)."
+          "detail": "docs/infra/GCP_BILLING_ALERTS.md + GCP_BILLING_AUTO_PARK.md — teto mensal e auto-park openhealth-503119."
         },
         {
           "id": "bill-stripe-production",
