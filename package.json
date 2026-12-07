@@ -94,6 +94,7 @@
     "deploy:preview:gcp": "node scripts/gcp-preview-deploy.mjs",
     "deploy:preview:worker": "node scripts/gcp-preview-worker.mjs",
     "setup:gcp:billing-budget": "node scripts/gcp-billing-budget-setup.mjs",
+    "bootstrap:gcp:preview-billing-iam": "node scripts/gcp-preview-billing-iam-bootstrap.mjs",
     "check:gcp:billing-spend": "node scripts/gcp-billing-check-spend.mjs",
     "park:preview:gcp": "node scripts/gcp-preview-park.mjs",
     "wake:preview:gcp": "node scripts/gcp-preview-wake.mjs",

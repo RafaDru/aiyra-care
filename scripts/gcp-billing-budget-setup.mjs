@@ -11,7 +11,15 @@
  *   GCP_MONTHLY_CAP_BRL     (default 110)
  *   GCP_BUDGET_PUBSUB_TOPIC (default gcp-billing-auto-park)
  */
+import { readFileSync } from 'fs'
+import { resolve, dirname } from 'path'
+import { fileURLToPath } from 'url'
 import { spawnSync } from 'child_process'
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const previewDefaults = JSON.parse(
+  readFileSync(resolve(root, 'infra/gcp/preview.defaults.json'), 'utf8'),
+)
 
 const args = process.argv.slice(2)
 const dryRun = args.includes('--dry-run')
@@ -64,11 +72,26 @@ run('gcloud', [
   '--project', projectId,
 ], { allowFail: true })
 
-let projectNumber = '000000000000'
-if (!dryRun) {
+const projectNumberFromEnv = process.env.GCP_PROJECT_NUMBER?.trim()
+const projectNumberFromDefaults = String(previewDefaults.projectNumber ?? '').trim()
+let projectNumber =
+  projectNumberFromEnv ||
+  projectNumberFromDefaults ||
+  '000000000000'
+
+if (!dryRun && projectNumber === '000000000000') {
   const r = run('gcloud', ['projects', 'describe', projectId, '--format=value(projectNumber)'])
   projectNumber = (r.stdout || '').trim() || projectNumber
 }
+
+if (!dryRun && projectNumber === '000000000000') {
+  console.error(
+    'GCP_PROJECT_NUMBER ausente e projects describe falhou. Defina env ou infra/gcp/preview.defaults.json',
+  )
+  process.exit(1)
+}
+
+console.log(`  projectNumber=${projectNumber}`)
 
 const billingSa = `service-${projectNumber}@gcp-sa-billing-budgets.iam.gserviceaccount.com`
 

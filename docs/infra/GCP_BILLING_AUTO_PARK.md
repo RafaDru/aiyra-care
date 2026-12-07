@@ -53,6 +53,32 @@ Documento resumido para Rafael (Project store Cursor): `docs/gcp-billing-cap-aut
 
 ## Provisionamento (uma vez)
 
+### 0. IAM + APIs (owner, uma vez — AC-185 / AC-186)
+
+Workflow **GCP Billing — budget + auto-park provision** autentica com `secrets.GCP_SA_KEY` → SA **`github-preview-deploy@openhealth-503119.iam.gserviceaccount.com`**. Antes do primeiro apply real, um principal **owner** (Console ou `gcloud auth login` no notebook) executa:
+
+```bash
+node scripts/gcp-preview-billing-iam-bootstrap.mjs --dry-run
+node scripts/gcp-preview-billing-iam-bootstrap.mjs --apply
+```
+
+| Escopo | Papel (preview deploy SA) | Uso |
+|--------|---------------------------|-----|
+| Projeto `openhealth-503119` | `roles/pubsub.admin` | Tópico `gcp-billing-auto-park` + IAM publisher p/ SA de billing |
+| | `roles/cloudfunctions.admin` | Deploy Gen2 `billingAutoPark` |
+| | `roles/run.admin` | Backend Gen2 (Cloud Run) |
+| | `roles/eventarc.admin` | Trigger Pub/Sub → função |
+| | `roles/iam.serviceAccountUser` | Rodar função como runtime SA |
+| | `roles/storage.objectAdmin` | Upload fonte / build |
+| | `roles/serviceusage.serviceUsageConsumer` | Consumir APIs habilitadas |
+| | `roles/resourcemanager.projectViewer` | `gcloud projects describe` (fallback; número fixo em `preview.defaults.json`) |
+| Billing `01D669-5010DA-C81EE4` | `roles/billing.costsManager` | `gcloud billing budgets create` |
+| | `roles/billing.viewer` | Fallback cron `gcp-billing-check.yml` |
+
+APIs habilitadas no projeto (script): Cloud Resource Manager, Cloud Billing, Pub/Sub, Cloud Functions, Cloud Build, Eventarc, Cloud Run.
+
+**Não** rodar o bootstrap com JSON da preview SA — precisa de `serviceusage.serviceUsageAdmin` + `resourcemanager.projectIamAdmin` + IAM na billing account.
+
 ### 1. Budget + Pub/Sub (CLI ou GitHub Actions)
 
 **Actions (recomendado sem gcloud local):** workflow **GCP Billing — budget + auto-park provision** (`.github/workflows/gcp-billing-budget-setup.yml`) — Environment `preview` (`secrets.GCP_SA_KEY`). Agents sem `gh workflow run`: commit em `docs/infra/gcp-billing-provision-trigger.json` (`dry_run`, `deploy_function`, `monthly_cap_brl`) ou `repository_dispatch` tipo `gcp-billing-provision-request` com o mesmo `client_payload`. Rodar primeiro com `dry_run=true`, depois `dry_run=false` + `deploy_function=true`. Espelho do park: `docs/infra/gcp-park-trigger.json` + `gcp-preview-park.yml`.
