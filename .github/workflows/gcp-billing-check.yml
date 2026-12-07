@@ -36,7 +36,7 @@ jobs:
       - name: Check spend vs cap
         env:
           GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
-          GCP_MONTHLY_CAP_BRL: ${{ vars.GCP_MONTHLY_CAP_BRL || '120' }}
+          GCP_MONTHLY_CAP_BRL: ${{ vars.GCP_MONTHLY_CAP_BRL || '110' }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_DISPATCH_TOKEN: ${{ secrets.GITHUB_DISPATCH_TOKEN }}
         run: |

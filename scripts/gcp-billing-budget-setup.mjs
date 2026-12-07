@@ -3,12 +3,12 @@
  *
  * Uso:
  *   node scripts/gcp-billing-budget-setup.mjs --dry-run
- *   GCP_MONTHLY_CAP_BRL=120 node scripts/gcp-billing-budget-setup.mjs
+ *   GCP_MONTHLY_CAP_BRL=110 node scripts/gcp-billing-budget-setup.mjs
  *
  * Env:
  *   GCP_BILLING_ACCOUNT_ID  (default 01D669-5010DA-C81EE4)
  *   GCP_PROJECT_ID          (default openhealth-503119)
- *   GCP_MONTHLY_CAP_BRL     (default 120)
+ *   GCP_MONTHLY_CAP_BRL     (default 110)
  *   GCP_BUDGET_PUBSUB_TOPIC (default gcp-billing-auto-park)
  */
 import { spawnSync } from 'child_process'
@@ -18,7 +18,7 @@ const dryRun = args.includes('--dry-run')
 
 const billingAccount = process.env.GCP_BILLING_ACCOUNT_ID?.trim() || '01D669-5010DA-C81EE4'
 const projectId = process.env.GCP_PROJECT_ID?.trim() || 'openhealth-503119'
-const capBrl = Number(process.env.GCP_MONTHLY_CAP_BRL?.trim() || '120')
+const capBrl = Number(process.env.GCP_MONTHLY_CAP_BRL?.trim() || '110')
 const topicId = process.env.GCP_BUDGET_PUBSUB_TOPIC?.trim() || 'gcp-billing-auto-park'
 const budgetDisplayName =
   process.env.GCP_BUDGET_DISPLAY_NAME?.trim() || 'Ananeri preview — teto mensal (auto-park)'
