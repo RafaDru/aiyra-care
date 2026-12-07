@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import { Layout, Menu, Button, Dropdown } from 'antd'
 import type { MenuProps } from 'antd'
@@ -22,6 +22,8 @@ import { RuntimeDegradedBanner } from '../ops/RuntimeDegradedBanner.js'
 import { SupportReportModal } from '../support/SupportReportModal.js'
 import { QuickCaptureGlobal } from '../quick-capture/QuickCaptureGlobal.js'
 import { requestQuickCaptureOpen } from '../../lib/quick-capture-bus.js'
+import { chromeHeaderPhase } from '../../lib/patient-chrome-phases.js'
+import { usePatientChromeScrollSync } from '../../hooks/usePatientChromeScrollSync.js'
 import { HeaderOrderRequestsMenu } from './HeaderOrderRequestsMenu.js'
 import { PatientConsultVisitHost } from '../patient/PatientConsultVisitHost.js'
 import { SUPPORT_CENTER_PATH } from '../../lib/support-center-path.js'
@@ -38,19 +40,50 @@ import { AppMobileServicesSheet } from './AppMobileServicesSheet.js'
 import { AppMobileCaptureFabStack } from './AppMobileCaptureFabStack.js'
 import { useAvaPatientLens } from '../ava/useAvaPatientLens.js'
 import { requestAvaOpen } from '../../lib/ava-dock-bus.js'
+import { subscribeAvaDrawerOpen } from '../../lib/ava-drawer-bus.js'
+import {
+  CompactPatientChromeProvider,
+  useCompactPatientChrome,
+} from '../../contexts/CompactPatientChromeContext.js'
+import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
+import {
+  DESIGN_FIXTURE_PATIENT_ID,
+  DESIGN_PATIENT_CHROME_COMPARE_PATH,
+  DESIGN_PATIENT_CHROME_PATH,
+} from '../../lib/design-preview-env.js'
 
 const { Sider, Content, Header } = Layout
 
+const PATIENT_FOCUS_PATH = /^\/patients\/[^/]+/
+
 export function AppLayout() {
+  return (
+    <ActiveCareCircleProvider>
+      <CompactPatientChromeProvider>
+        <AppLayoutFrame />
+      </CompactPatientChromeProvider>
+    </ActiveCareCircleProvider>
+  )
+}
+
+function AppLayoutFrame() {
   const [collapsed, setCollapsed] = useState(false)
   const [servicesSheetOpen, setServicesSheetOpen] = useState(false)
   const [supportOpen, setSupportOpen] = useState(false)
+  const [neriChatMode, setNeriChatMode] = useState(false)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const designPreview = useDesignPreviewMode()
+
+  useEffect(() => subscribeAvaDrawerOpen(setNeriChatMode), [])
   const compactShell = useCompactAppShell()
+  const { progress: chromeProgress, macroProgress: chromeMacroProgress, patientFocus, setChrome, resetChrome } =
+    useCompactPatientChrome()
   const { patientId: avaPatientId } = useAvaPatientLens()
   const navigate = useNavigate()
   const location = useLocation()
   const { t } = useTranslation()
   const { configured, user, signOut } = useAuth()
+  const shellActive = (configured && Boolean(user)) || designPreview
   const { darkMode } = useTheme()
   const familyPendingCount = useFamilyPendingCount(configured && Boolean(user))
   useScreenTelemetry()
@@ -94,14 +127,50 @@ export function AppLayout() {
 
   const servicesNavActive = servicesSheetOpen || location.pathname.startsWith('/settings')
 
+  const patientFocusRoute =
+    PATIENT_FOCUS_PATH.test(location.pathname) ||
+    (designPreview &&
+      (location.pathname.startsWith(DESIGN_PATIENT_CHROME_PATH) ||
+        location.pathname.startsWith(DESIGN_PATIENT_CHROME_COMPARE_PATH)))
+
+  useEffect(() => {
+    if (designPreview) return
+    if (!compactShell || !patientFocusRoute) {
+      resetChrome()
+    }
+  }, [designPreview, compactShell, patientFocusRoute, location.pathname, resetChrome])
+
+  usePatientChromeScrollSync(compactShell && patientFocusRoute && !designPreview)
+
+  const chromeLevel =
+    compactShell && patientFocus && chromeProgress > 0.12 ? 'app-layout--patient-chrome' : ''
+  const chromeExpanded =
+    compactShell && patientFocus && chromeProgress <= 0.18 ? 'app-layout--patient-chrome-expanded' : ''
+  const patientFocusShell = compactShell && patientFocus ? 'app-layout--patient-focus' : ''
+  /** Galeria design: não colapsar ícones da bottom nav ao rolar (chrome-p só macro/header). */
+  const navDense =
+    compactShell && !designPreview && chromeProgress > 0.58 ? 'app-layout--bottom-nav-dense' : ''
+  const showMobileBottomNav = compactShell && (shellActive || designPreview)
+  const compactPatientHeader = compactShell && patientFocus
+
   const layout = (
     <Layout
       className={
         compactShell
-          ? 'app-layout app-layout--compact app-layout--neri-fab-refinement'
+          ? `app-layout app-layout--compact app-layout--neri-fab-refinement ${patientFocusShell} ${chromeLevel} ${chromeExpanded} ${navDense}${designPreview ? ' design-preview-viewport' : ''}${neriChatMode ? ' app-layout--neri-chat-mode' : ''}`.trim()
           : 'app-layout'
       }
-      style={{ minHeight: '100vh', height: '100vh', overflow: 'hidden' }}
+      data-chat-mode={neriChatMode ? 'true' : undefined}
+      style={
+        compactShell
+          ? ({
+              '--patient-chrome-p': chromeProgress,
+              '--patient-chrome-p-macro': chromeMacroProgress,
+              '--patient-chrome-p-header': chromeHeaderPhase(chromeProgress),
+              minHeight: '100vh',
+            } as CSSProperties)
+          : { minHeight: '100vh', height: '100vh', overflow: 'hidden' }
+      }
     >
       {!compactShell && (
       <Sider
@@ -172,7 +241,13 @@ export function AppLayout() {
         </div>
       </Sider>
       )}
-      <Layout style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+      <Layout
+        style={
+          compactShell
+            ? { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'visible' }
+            : { flex: 1, minHeight: 0, overflow: 'hidden' }
+        }
+      >
         <Header
           className={compactShell ? 'app-header app-header--compact-brand' : 'app-header'}
           style={{
@@ -180,26 +255,43 @@ export function AppLayout() {
             padding: compactShell ? undefined : '0 24px',
             borderBottom: compactShell ? undefined : '1px solid var(--border)',
             display: 'flex',
-            alignItems: 'center',
+            alignItems: compactPatientHeader ? 'flex-start' : 'center',
             justifyContent: 'flex-end',
-            height: 64,
+            height: compactPatientHeader ? undefined : 64,
             gap: 16,
             flexShrink: 0,
             position: 'sticky',
             top: 0,
-            zIndex: 100,
+            zIndex: 110,
           }}
         >
           <div
             className={compactShell ? 'app-header__brand app-header__brand--compact' : undefined}
-            style={{ display: 'flex', alignItems: 'center', gap: 12, marginRight: 'auto', flexWrap: 'wrap', minWidth: 0 }}
+            style={{
+              display: 'flex',
+              alignItems: compactPatientHeader ? 'flex-start' : 'center',
+              gap: 12,
+              marginRight: 'auto',
+              flexWrap: compactShell ? 'nowrap' : 'wrap',
+              minWidth: 0,
+            }}
           >
             {compactShell ? (
-              <AppLogo variant="horizontal" height={36} style={{ maxWidth: 168 }} />
+              <>
+                <span className="app-header__heart-orb" aria-hidden />
+                <span className="app-header__lockup-wrap">
+                  <AppLogo variant="horizontal" className="app-header__lockup-full" />
+                </span>
+                <div
+                  id="app-header-patient-ctx-slot"
+                  className="app-header__patient-ctx-slot"
+                  data-testid="app-header-patient-ctx-slot"
+                />
+              </>
             ) : (
               collapsed && <AppLogo variant="wordmark" height={38} />
             )}
-            {configured && user && <CareCircleGlobalSelector />}
+            {configured && user && !patientFocusRoute && <CareCircleGlobalSelector />}
             {!compactShell && <DeploymentEnvironmentBadge />}
           </div>
           {!compactShell && (
@@ -228,28 +320,38 @@ export function AppLayout() {
           )}
         </Header>
         <Content
-          className="app-main-content"
-          style={{ margin: 24, flex: 1, minHeight: 0, overflow: 'auto', overflowX: 'hidden' }}
+          ref={contentRef}
+          className={
+            designPreview
+              ? 'app-main-content app-main-content--design-preview'
+              : 'app-main-content'
+          }
+          style={
+            compactShell
+              ? { flex: 'none', minHeight: 'auto', overflow: 'visible' }
+              : { margin: 24, flex: 1, minHeight: 0, overflow: 'auto', overflowX: 'hidden' }
+          }
         >
           {configured && user && <RuntimeDegradedBanner />}
           {configured && user && <HygieneLoginPrompt />}
           <Outlet />
         </Content>
       </Layout>
-      {compactShell && configured && user && (
+      {showMobileBottomNav && (
         <AppMobileBottomNav
           selectedKey={mobileBottomSelectedKey}
           servicesActive={servicesNavActive}
           onNavigate={(path) => navigate(path)}
           onOpenServices={() => setServicesSheetOpen(true)}
           onOpenNeriChat={() => {
-            if (avaPatientId) requestAvaOpen({ patientId: avaPatientId })
+            const id = avaPatientId ?? (designPreview ? DESIGN_FIXTURE_PATIENT_ID : null)
+            if (id) requestAvaOpen({ patientId: id })
           }}
         />
       )}
-      {compactShell && configured && user && <AppMobileCaptureFabStack />}
+      {compactShell && shellActive && !neriChatMode && <AppMobileCaptureFabStack />}
       {configured && user && <QuickCaptureGlobal showTrigger={!compactShell} />}
-      {compactShell && configured && user && (
+      {compactShell && shellActive && !designPreview && (
         <AppMobileServicesSheet
           open={servicesSheetOpen}
           onClose={() => setServicesSheetOpen(false)}
@@ -263,7 +365,5 @@ export function AppLayout() {
     </Layout>
   )
 
-  // Provider sempre montado: Dashboard e rotas autenticadas usam useActiveCareCircle mesmo
-  // quando o seletor global só aparece com sessão (configured && user).
-  return <ActiveCareCircleProvider>{layout}</ActiveCareCircleProvider>
+  return layout
 }

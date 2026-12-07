@@ -580,6 +580,49 @@
   line-height: 1.35;
 }
 
+.ava-chat-panel--mobile-hero .ava-chat-panel__composer {
+  padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+.ava-chat-panel--mobile-hero .ava-chat-stage {
+  padding-right: 12px;
+}
+
+.ava-chat-panel__composer-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.ava-chat-panel__composer-input-row .ava-chat-panel__composer-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ava-chat-panel__composer-lite-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.ava-chat-panel__lite-model-switch {
+  flex: 0 0 auto;
+  min-width: 28px;
+}
+
+.ava-chat-panel__composer-lite-row .ava-chat-panel__lite-model-switch.ant-switch {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.ava-chat-panel__lite-model-switch-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary, #1e293b);
+}
+
 /* Drawer sem header nativo (AntD 6): header oculto via styles.header no componente */
 .ava-chat-drawer .ant-drawer-content-wrapper {
   max-width: min(720px, 92vw);
