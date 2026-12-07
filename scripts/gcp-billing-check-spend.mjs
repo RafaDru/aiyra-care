@@ -6,7 +6,7 @@
  *   node scripts/gcp-billing-check-spend.mjs --dispatch-park
  *
  * Env:
- *   GCP_PROJECT_ID, GCP_MONTHLY_CAP_BRL (default 120)
+ *   GCP_PROJECT_ID, GCP_MONTHLY_CAP_BRL (default 110)
  *   GITHUB_REPOSITORY, GITHUB_DISPATCH_TOKEN (para repository_dispatch)
  */
 import { spawnSync } from 'child_process'
@@ -16,7 +16,7 @@ const dryRun = args.includes('--dry-run')
 const dispatchPark = args.includes('--dispatch-park') || process.env.GCP_BILLING_AUTO_DISPATCH === '1'
 
 const projectId = process.env.GCP_PROJECT_ID?.trim() || 'openhealth-503119'
-const capBrl = Number(process.env.GCP_MONTHLY_CAP_BRL?.trim() || '120')
+const capBrl = Number(process.env.GCP_MONTHLY_CAP_BRL?.trim() || '110')
 const repo = process.env.GITHUB_REPOSITORY?.trim()
 const ghToken = process.env.GITHUB_DISPATCH_TOKEN?.trim()
 

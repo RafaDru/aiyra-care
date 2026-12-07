@@ -26,6 +26,10 @@ Três camadas com **paridade de topologia** (API + web + worker + PG + ops), mas
 
 **Regra LGPD:** nunca restaurar dump de produção em local/staging sem processo de anonimização formal.
 
+### GCP Preview — custo (pré-receita, 2026-12-07)
+
+Política adotada (Rafael): **não-produção** com custo **próximo de zero** quando ocioso — **park** é o estado padrão; acordamos pagar só pelo uso ativo e aceitar **latência de cold-start** no wake. Teto de teste mensal **R$ 110** (`GCP_MONTHLY_CAP_BRL`, padrão no repo); ao atingir 100% do budget, **auto-park** + `GCP_PREVIEW_SPEND_HOLD` bloqueiam wake até liberação manual. Detalhe técnico: [`GCP_BILLING_AUTO_PARK.md`](./GCP_BILLING_AUTO_PARK.md). **IaC staging/preview:** scripts (`scripts/gcp-*.mjs`) e workflows GitHub — **sem Terraform** neste trilho, salvo pedido explícito do Rafael.
+
 ### Migrations por banco (armadilha comum)
 
 | Ambiente | PG | Como o `DATABASE_URL` é definido |

@@ -4,7 +4,7 @@
 
 ## Objetivo
 
-Na etapa **pré-receita**, quando o gasto mensal do projeto atinge o **teto** (`GCP_MONTHLY_CAP_BRL`, padrão **R$ 120**), **interromper tudo** no Preview GCP (mesma lógica do park manual) e **bloquear wake** até segunda ordem do Rafael.
+Na etapa **pré-receita**, quando o gasto mensal do projeto atinge o **teto** (`GCP_MONTHLY_CAP_BRL`, padrão **R$ 110**), **interromper tudo** no Preview GCP (mesma lógica do park manual) e **bloquear wake** até segunda ordem do Rafael.
 
 ## O que o GCP faz sozinho (e o que não faz)
 
@@ -57,9 +57,9 @@ Documento resumido para Rafael (Project store Cursor): `docs/gcp-billing-cap-aut
 
 ```bash
 cd /caminho/aiyra-care
-GCP_MONTHLY_CAP_BRL=120 node scripts/gcp-billing-budget-setup.mjs --dry-run
+GCP_MONTHLY_CAP_BRL=110 node scripts/gcp-billing-budget-setup.mjs --dry-run
 # sem --dry-run: requer gcloud com billing.budgetsAdmin
-GCP_MONTHLY_CAP_BRL=120 node scripts/gcp-billing-budget-setup.mjs
+GCP_MONTHLY_CAP_BRL=110 node scripts/gcp-billing-budget-setup.mjs
 ```
 
 No Console, confira **e-mails** nos thresholds 50% / 90% (o CLI cria regras; destinatários podem precisar do passo manual em Billing → Budget).
@@ -110,7 +110,7 @@ Secrets no Environment `preview`:
 | `GCP_SA_KEY` | Auth GCP (já usado no park/wake) |
 | `GITHUB_DISPATCH_TOKEN` | PAT com `repo` + permissão dispatch (opcional) |
 
-Variáveis: `GCP_PROJECT_ID`, `GCP_MONTHLY_CAP_BRL` (opcional, default 120).
+Variáveis: `GCP_PROJECT_ID`, `GCP_MONTHLY_CAP_BRL` (opcional, default 110).
 
 A SA precisa de **`roles/billing.viewer`** na billing account (fallback) e permissões de leitura Monitoring para `billing/billed_cost`.
 
@@ -128,7 +128,7 @@ A SA precisa de **`roles/billing.viewer`** na billing account (fallback) e permi
 
 | Variável | Default | Descrição |
 |----------|---------|-----------|
-| `GCP_MONTHLY_CAP_BRL` | `120` | Teto mensal etapa pré-receita (Rafael pode ajustar) |
+| `GCP_MONTHLY_CAP_BRL` | `110` | Teto mensal etapa pré-receita (Rafael pode ajustar) |
 | `GCP_BILLING_ACCOUNT_ID` | `01D669-5010DA-C81EE4` | Conta de faturamento |
 | `GCP_PREVIEW_SPEND_HOLD` | (GitHub var) | Bloqueia wake quando `true` |
 

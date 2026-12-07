@@ -24,7 +24,7 @@ Na fase **pré-receita**, o teto mensal e o **auto-park** ao atingir 100% estão
 4. **Alert recipients** — e-mail do responsável técnico/financeiro (50% / 90%)
 5. **Pub/Sub** — tópico `gcp-billing-auto-park` + Cloud Function (ver runbook auto-park)
 
-Teto sugerido etapa atual: **`GCP_MONTHLY_CAP_BRL=120`** (parametrizável — Rafael ajusta conforme caixa).
+Teto sugerido etapa atual: **`GCP_MONTHLY_CAP_BRL=110`** (parametrizável — Rafael ajusta conforme caixa).
 
 ## gcloud (alternativa CLI)
 
@@ -32,7 +32,7 @@ Script repo (dry-run primeiro):
 
 ```bash
 npm run setup:gcp:billing-budget -- --dry-run
-GCP_MONTHLY_CAP_BRL=120 npm run setup:gcp:billing-budget
+GCP_MONTHLY_CAP_BRL=110 npm run setup:gcp:billing-budget
 ```
 
 Equivalente manual:
@@ -45,7 +45,7 @@ gcloud billing accounts list
 gcloud billing budgets create \
   --billing-account=01D669-5010DA-C81EE4 \
   --display-name="Ananeri preview — teto mensal" \
-  --budget-amount=120BRL \
+  --budget-amount=110BRL \
   --filter-projects=projects/openhealth-503119 \
   --threshold-rule=percent=0.5,basis=CURRENT_SPEND \
   --threshold-rule=percent=0.9,basis=CURRENT_SPEND \
