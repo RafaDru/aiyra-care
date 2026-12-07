@@ -55,7 +55,7 @@ Documento resumido para Rafael (Project store Cursor): `docs/gcp-billing-cap-aut
 
 ### 1. Budget + Pub/Sub (CLI ou GitHub Actions)
 
-**Actions (recomendado sem gcloud local):** workflow **GCP Billing — budget + auto-park provision** (`.github/workflows/gcp-billing-budget-setup.yml`) — `workflow_dispatch` no Environment `preview` (`secrets.GCP_SA_KEY`). Rodar primeiro com `dry_run=true`, depois `dry_run=false` + `deploy_function=true`.
+**Actions (recomendado sem gcloud local):** workflow **GCP Billing — budget + auto-park provision** (`.github/workflows/gcp-billing-budget-setup.yml`) — Environment `preview` (`secrets.GCP_SA_KEY`). Agents sem `gh workflow run`: commit em `docs/infra/gcp-billing-provision-trigger.json` (`dry_run`, `deploy_function`, `monthly_cap_brl`) ou `repository_dispatch` tipo `gcp-billing-provision-request` com o mesmo `client_payload`. Rodar primeiro com `dry_run=true`, depois `dry_run=false` + `deploy_function=true`. Espelho do park: `docs/infra/gcp-park-trigger.json` + `gcp-preview-park.yml`.
 
 ```bash
 cd /caminho/aiyra-care
