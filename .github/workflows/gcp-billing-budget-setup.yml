@@ -50,9 +50,10 @@ jobs:
             if [ -z "$DEPLOY" ]; then DEPLOY=false; fi
             if [ -z "$CAP" ]; then CAP=110; fi
           else
-            DRY=$(jq -r '.dry_run // true' "$TRIGGER")
-            DEPLOY=$(jq -r '.deploy_function // false' "$TRIGGER")
-            CAP=$(jq -r '.monthly_cap_brl // "110"' "$TRIGGER")
+            # jq `//` treats false as empty — use null checks for booleans
+            DRY=$(jq -r 'if .dry_run == null then "true" else (.dry_run | tostring) end' "$TRIGGER")
+            DEPLOY=$(jq -r 'if .deploy_function == null then "false" else (.deploy_function | tostring) end' "$TRIGGER")
+            CAP=$(jq -r 'if .monthly_cap_brl == null then "110" else (.monthly_cap_brl | tostring) end' "$TRIGGER")
           fi
           norm_bool() {
             case "$(echo "$1" | tr '[:upper:]' '[:lower:]')" in
