@@ -55,6 +55,8 @@ const projectRoles = [
 /** Billing account roles */
 const billingRoles = ['roles/billing.costsManager', 'roles/billing.viewer']
 
+const gcloudSpawnOpts = { encoding: 'utf8', shell: process.platform === 'win32' }
+
 function run(cmd, argv) {
   const line = `${cmd} ${argv.join(' ')}`
   if (dryRun) {
@@ -62,7 +64,7 @@ function run(cmd, argv) {
     return { status: 0 }
   }
   console.log(`\n> ${line}`)
-  const r = spawnSync(cmd, argv, { encoding: 'utf8', shell: false })
+  const r = spawnSync(cmd, argv, gcloudSpawnOpts)
   if (r.stdout) process.stdout.write(r.stdout)
   if (r.status !== 0) {
     if (r.stderr) process.stderr.write(r.stderr)
@@ -72,9 +74,7 @@ function run(cmd, argv) {
 }
 
 function ensureGcloud() {
-  const r = spawnSync('gcloud', ['auth', 'list', '--filter=status:ACTIVE', '--format=value(account)'], {
-    encoding: 'utf8',
-  })
+  const r = spawnSync('gcloud', ['auth', 'list', '--filter=status:ACTIVE', '--format=value(account)'], gcloudSpawnOpts)
   const account = (r.stdout || '').trim().split('\n')[0]
   if (!account) {
     console.error('Nenhuma conta gcloud ativa. Use: gcloud auth login')

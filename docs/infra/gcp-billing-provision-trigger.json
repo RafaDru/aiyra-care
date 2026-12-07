@@ -1,6 +1,6 @@
 {
-  "reason": "AC-185 — provision billing budget + Pub/Sub + deploy billingAutoPark (apply)",
-  "requestedAt": "2026-12-07T13:52:00Z",
+  "reason": "AC-186 — IAM bootstrap applied on notebook; provision budget + billingAutoPark (apply)",
+  "requestedAt": "2026-12-07T14:12:00Z",
   "requestedBy": "cursor-agent",
   "dry_run": false,
   "deploy_function": true,
