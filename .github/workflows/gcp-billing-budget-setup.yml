@@ -1,0 +1,79 @@
+name: GCP Billing — budget + auto-park provision
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Só imprimir comandos gcloud (não altera GCP)'
+        type: boolean
+        default: true
+      deploy_function:
+        description: 'Deploy Cloud Function billingAutoPark após budget (ignorado se dry_run)'
+        type: boolean
+        default: true
+      monthly_cap_brl:
+        description: 'Teto mensal em BRL (GCP_MONTHLY_CAP_BRL)'
+        type: string
+        default: '110'
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    environment: preview
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Budget + Pub/Sub topic
+        run: |
+          ARGS=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          node scripts/gcp-billing-budget-setup.mjs $ARGS
+        env:
+          GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID || 'openhealth-503119' }}
+          GCP_MONTHLY_CAP_BRL: ${{ inputs.monthly_cap_brl }}
+          GCP_BILLING_ACCOUNT_ID: ${{ vars.GCP_BILLING_ACCOUNT_ID || '01D669-5010DA-C81EE4' }}
+
+      - name: Deploy billing auto-park function
+        if: ${{ inputs.dry_run != true && inputs.deploy_function == true }}
+        working-directory: infra/gcp/billing-auto-park
+        run: |
+          npm ci
+          gcloud functions deploy billingAutoPark \
+            --gen2 \
+            --runtime=nodejs22 \
+            --region="${{ vars.GCP_REGION || 'us-central1' }}" \
+            --source=. \
+            --entry-point=billingAutoPark \
+            --trigger-topic=gcp-billing-auto-park \
+            --project="${{ vars.GCP_PROJECT_ID || 'openhealth-503119' }}" \
+            --set-env-vars="GCP_PROJECT_ID=${{ vars.GCP_PROJECT_ID || 'openhealth-503119' }},GCP_REGION=${{ vars.GCP_REGION || 'us-central1' }},GCP_CLOUDSQL_INSTANCE=${{ vars.GCP_CLOUDSQL_INSTANCE }},GITHUB_REPOSITORY=${{ github.repository }}"
+        env:
+          GCP_CLOUDSQL_INSTANCE: ${{ vars.GCP_CLOUDSQL_INSTANCE }}
+
+      - name: List budgets (after apply)
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          gcloud billing budgets list \
+            --billing-account="${{ vars.GCP_BILLING_ACCOUNT_ID || '01D669-5010DA-C81EE4' }}" \
+            --format="table(name,displayName,amount.specifiedAmount.units,amount.specifiedAmount.currencyCode)"
+
+      - name: Function URL hint
+        if: ${{ inputs.dry_run != true && inputs.deploy_function == true }}
+        run: |
+          gcloud functions describe billingAutoPark \
+            --gen2 \
+            --region="${{ vars.GCP_REGION || 'us-central1' }}" \
+            --project="${{ vars.GCP_PROJECT_ID || 'openhealth-503119' }}" \
+            --format="value(serviceConfig.uri)" || true
