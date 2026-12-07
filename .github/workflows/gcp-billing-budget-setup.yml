@@ -83,6 +83,7 @@ jobs:
           node scripts/gcp-billing-budget-setup.mjs $ARGS
         env:
           GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID || 'openhealth-503119' }}
+          GCP_PROJECT_NUMBER: ${{ vars.GCP_PROJECT_NUMBER || '233352861863' }}
           GCP_MONTHLY_CAP_BRL: ${{ steps.provision.outputs.monthly_cap_brl }}
           GCP_BILLING_ACCOUNT_ID: ${{ vars.GCP_BILLING_ACCOUNT_ID || '01D669-5010DA-C81EE4' }}
 
