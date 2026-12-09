@@ -1,0 +1,78 @@
+import type { EmergencyDirectoryEntry, PatientEmergencyContact } from '../lib/api.types.js'
+import type { CareCircleOption } from '../contexts/ActiveCareCircleContext.js'
+import { DESIGN_FIXTURE_PATIENT_ID } from '../lib/design-preview-env.js'
+import { DESIGN_PATIENT_FAMILY } from './design-patient-chrome.js'
+
+export const DESIGN_CARE_CIRCLE_DEMO: CareCircleOption = {
+  id: 'design-circle-familia-demo',
+  name: 'Família demo',
+  memberRole: 'owner',
+}
+
+export const DESIGN_CARE_CIRCLES: CareCircleOption[] = [
+  DESIGN_CARE_CIRCLE_DEMO,
+  { id: 'design-circle-avos', name: 'Avós BH', memberRole: 'member' },
+]
+
+export const DESIGN_DASHBOARD_CIRCLE_GROUPS = [
+  {
+    id: DESIGN_CARE_CIRCLE_DEMO.id,
+    name: DESIGN_CARE_CIRCLE_DEMO.name,
+    patientIds: DESIGN_PATIENT_FAMILY.map((p) => p.id),
+  },
+]
+
+const designEmergency = (
+  id: string,
+  category: EmergencyDirectoryEntry['category'],
+  name: string,
+  phone: string,
+  description: string,
+): EmergencyDirectoryEntry => ({
+  id,
+  category,
+  scope: 'national',
+  stateCode: null,
+  cityName: null,
+  name,
+  phone,
+  phoneAlt: null,
+  description,
+  instructions: null,
+  sourceUrl: null,
+  officialOrg: null,
+  available24h: true,
+  sortOrder: 0,
+})
+
+export const DESIGN_EMERGENCY_DIRECTORY: EmergencyDirectoryEntry[] = [
+  designEmergency('samu_192', 'medical', 'SAMU', '192', 'Atendimento médico de urgência'),
+  designEmergency('bombeiros_193', 'fire_rescue', 'Bombeiros', '193', 'Incêndio, resgate e afogamento'),
+  designEmergency('cvv_188', 'mental_health', 'CVV', '188', 'Apoio emocional 24h'),
+]
+
+const designContact = (
+  id: string,
+  name: string,
+  phone: string,
+  relationship: string,
+  notes: string | null,
+): PatientEmergencyContact => ({
+  id,
+  patientId: DESIGN_FIXTURE_PATIENT_ID,
+  name,
+  phone,
+  phoneAlt: null,
+  relationship,
+  notes,
+  sortOrder: 0,
+  deletedAt: null,
+  deletedBy: null,
+  createdAt: '2026-11-27T12:00:00.000Z',
+  updatedAt: '2026-11-27T12:00:00.000Z',
+})
+
+export const DESIGN_EMERGENCY_CONTACTS: PatientEmergencyContact[] = [
+  designContact('design-ec-1', 'Marina (mãe)', '(31) 99999-1001', 'mother', null),
+  designContact('design-ec-2', 'Pediatra plantão', '(31) 3333-4400', 'doctor', 'Dr. Silva — Mater Dei'),
+]

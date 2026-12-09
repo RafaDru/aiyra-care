@@ -49,6 +49,11 @@ import {
   DESIGN_PATIENT_CHROME_COMPARE_PATH,
   DESIGN_PATIENT_CHROME_PATH,
 } from '../../lib/design-preview-env.js'
+import {
+  DESIGN_SERVICES_PATH,
+  designNavSelectedKey,
+  designRouteForMainNav,
+} from '../../lib/design-preview-nav.js'
 
 const { Sider, Content, Header } = Layout
 
@@ -116,11 +121,22 @@ function AppLayoutFrame() {
     showFamilyPendingBadge: !collapsed || compactShell,
   })
 
-  const mobileBottomSelectedKey: MobileBottomNavKey | '' = location.pathname.startsWith('/settings')
-    ? 'services'
-    : mainSelectedKey
+  const mobileBottomSelectedKey: MobileBottomNavKey | '' = designPreview
+    ? designNavSelectedKey(location.pathname)
+    : location.pathname.startsWith('/settings')
+      ? 'services'
+      : mainSelectedKey
 
-  const servicesNavActive = servicesSheetOpen || location.pathname.startsWith('/settings')
+  const servicesNavActive =
+    servicesSheetOpen ||
+    location.pathname.startsWith('/settings') ||
+    (designPreview && location.pathname.startsWith(DESIGN_SERVICES_PATH))
+
+  useEffect(() => {
+    if (designPreview && location.pathname === DESIGN_SERVICES_PATH) {
+      setServicesSheetOpen(true)
+    }
+  }, [designPreview, location.pathname])
 
   const patientFocusRoute =
     PATIENT_FOCUS_PATH.test(location.pathname) ||
@@ -283,7 +299,7 @@ function AppLayoutFrame() {
             ) : (
               collapsed && <AppLogo variant="wordmark" height={38} />
             )}
-            {configured && user && !patientFocusRoute && <CareCircleGlobalSelector />}
+            {(designPreview || (configured && user)) && !patientFocusRoute && <CareCircleGlobalSelector />}
             {!compactShell && <DeploymentEnvironmentBadge />}
           </div>
           {!compactShell && (
@@ -333,7 +349,7 @@ function AppLayoutFrame() {
         <AppMobileBottomNav
           selectedKey={mobileBottomSelectedKey}
           servicesActive={servicesNavActive}
-          onNavigate={(path) => navigate(path)}
+          onNavigate={(path) => navigate(designPreview ? designRouteForMainNav(path) : path)}
           onOpenServices={() => setServicesSheetOpen(true)}
           onOpenNeriChat={() => {
             if (avaPatientId) requestAvaOpen({ patientId: avaPatientId })
@@ -342,7 +358,7 @@ function AppLayoutFrame() {
       )}
       {compactShell && shellActive && !designPreview && <AppMobileCaptureFabStack />}
       {configured && user && <QuickCaptureGlobal showTrigger={!compactShell} />}
-      {compactShell && shellActive && !designPreview && (
+      {compactShell && shellActive && (
         <AppMobileServicesSheet
           open={servicesSheetOpen}
           onClose={() => setServicesSheetOpen(false)}

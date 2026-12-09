@@ -28,6 +28,28 @@ Espelha CSS em:
 
 Arquivo Paciente (`dzbV8pL5bSnyUtMHh8Fzf2`) permanece como **arquivo histórico** (B+ `30-2`, fidel `23-86`). **Não** é fonte de verdade nem bloqueia entrega. Desconectar conta/MCP Figma no Cursor é opcional.
 
+## Galeria dev (`VITE_DESIGN_ROUTES`)
+
+Rotas **somente dev/preview** (mesmos `.tsx` de produção + fixtures, sem auth/API). Frame 390px via `design-preview-frame.css`.
+
+| Rota | Espelha | Bottom nav ativo |
+|------|---------|------------------|
+| `/design` | Índice | — |
+| `/design/home` | `/` Dashboard | Início |
+| `/design/family` | `/family` | Família |
+| `/design/emergency` | `/emergency` | Emergência |
+| `/design/integrations` | `/integrations` | (nenhum) |
+| `/design/services` | Sheet Serviços | Serviços |
+| `/design/patient-chrome` | PAT L1 | Como PAT |
+| `/design/patient-chrome-compare` | Dual PAT | Como PAT |
+| `/design/neri-chat` | Chat Neri | (fora do `AppLayout`) |
+
+Gate: `packages/web/src/lib/design-preview-env.ts` — `VITE_DESIGN_ROUTES=1` em preview build; dev local liga por padrão salvo `=0`.
+
+Ritual de validação L0: `docs/design-gallery-r6-first-test-2026-12-09.md` (Agent Store do projeto).
+
+Fase roadmap **R6** · não substitui polish L0 em prod (**R3**).
+
 ## Ampliar o playground
 
 Novos blocos no Canvas: pedir ao agente «adicionar ao playground» com referência ao componente React ou token. Um `.canvas.tsx` por onda (shell, perfil, auth) evita arquivo gigante.
