@@ -46,6 +46,8 @@ Rotas **somente dev/preview** (mesmos `.tsx` de produção + fixtures, sem auth/
 
 Gate: `packages/web/src/lib/design-preview-env.ts` — `VITE_DESIGN_ROUTES=1` em preview build; dev local liga por padrão salvo `=0`.
 
+**Notebook (Cursor IDE aberto):** o IDE pode escutar `127.0.0.1:5173` e deixar `http://localhost:5173` vazio (`ERR_EMPTY_RESPONSE`) enquanto o Vite responde na LAN (`vite --host 0.0.0.0`). Use `http://<LAN-IP>:5173/design` ou deixe `scripts/up.ps1` migrar para **5175** / abrir a URL LAN automaticamente.
+
 Ritual de validação L0: `docs/design-gallery-r6-first-test-2026-12-09.md` (Agent Store do projeto).
 
 Fase roadmap **R6** · não substitui polish L0 em prod (**R3**).

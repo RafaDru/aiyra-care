@@ -66,6 +66,45 @@ function Escape-CmdEnvSegment {
   return ($Value -replace '%', '%%' -replace '&', '^&')
 }
 
+function Get-PrimaryLanIPv4 {
+  try {
+    $addrs = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+      Where-Object { $_.IPAddress -notmatch '^(127\.|169\.254\.)' } |
+      Sort-Object InterfaceMetric
+    if ($addrs) { return $addrs[0].IPAddress }
+  } catch {
+    # Get-NetIPAddress pode falhar sem privilégios
+  }
+  return $null
+}
+
+function Test-HttpReachable {
+  param([string]$Url)
+  try {
+    $code = (Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 3).StatusCode
+    return $code -ge 200 -and $code -lt 500
+  } catch {
+    return $false
+  }
+}
+
+# Cursor IDE (e outros) podem escutar só em 127.0.0.1:5173 enquanto Vite usa 0.0.0.0 — localhost fica vazio.
+function Test-LoopbackPortHijacked {
+  param([int]$Port)
+  try {
+    $listeners = @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)
+    foreach ($c in $listeners) {
+      if ($c.LocalAddress -notin @('127.0.0.1', '::1')) { continue }
+      if ($c.OwningProcess -le 0) { continue }
+      $name = (Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue).ProcessName
+      if ($name -and $name -ne 'node') { return $true }
+    }
+  } catch {
+    # ignorar
+  }
+  return $false
+}
+
 function Get-ViteWebCmdEnvPrefix {
   param(
     [int]$ApiPort,
@@ -154,7 +193,11 @@ function Resolve-ChShellOpsConsoleUp {
 
 Write-Host "Starting API..." -NoNewline
 $apiPort = if ($Preview) { 3020 } else { 3010 }
-$webPort = if ($Preview) { 5174 } else { 5173 }
+$webPort = if ($env:AIYRA_STACK_WEB_PORT) { [int]$env:AIYRA_STACK_WEB_PORT } elseif ($Preview) { 5174 } else { 5173 }
+if (-not $env:AIYRA_STACK_WEB_PORT -and -not $Preview -and (Test-LoopbackPortHijacked -Port $webPort)) {
+  Write-Host "`n[Web] localhost:$webPort em uso (ex.: Cursor IDE) — Vite em 5175." -ForegroundColor Yellow
+  $webPort = 5175
+}
 $defaultOpsConsole = if ($Preview) { "3023" } else { "3013" }
 $defaultNotifier = if ($Preview) { "3022" } else { "3012" }
 $logSuffix = if ($Preview) { "-preview" } else { "" }
@@ -273,17 +316,38 @@ Write-Host "Starting Web..." -NoNewline
 $logWeb = Join-Path $root "web$logSuffix.log"
 Stop-ListenerOnPort $webPort
 $viteOpsConsoleUrl = "http://127.0.0.1:$opsConsolePort"
-$webOpenUrl = "http://localhost:$webPort"
 $apiDisplayUrl = "http://127.0.0.1:$apiPort"
 $opsDisplayUrl = "http://127.0.0.1:$opsConsolePort"
 $viteEnvPrefix = Get-ViteWebCmdEnvPrefix -ApiPort $apiPort -OpsConsoleUrl $viteOpsConsoleUrl
 $cmdWeb = "${viteEnvPrefix}cd /d $webDir&&npx vite --host 0.0.0.0 --port $webPort >`"$logWeb`" 2>&1"
 cmd /c "start /B cmd /c `"$cmdWeb`""
 
+$webHealthUrl = if (Test-HttpReachable -Url "http://127.0.0.1:$webPort") {
+  "http://127.0.0.1:$webPort"
+} else {
+  $lanForHealth = Get-PrimaryLanIPv4
+  if ($lanForHealth) { "http://${lanForHealth}:$webPort" } else { "http://localhost:$webPort" }
+}
 for ($i = 0; $i -lt 12; $i++) {
   Start-Sleep 1
-  try { $code = (Invoke-WebRequest -Uri "http://localhost:$webPort" -UseBasicParsing -TimeoutSec 2).StatusCode; Write-Host " OK ($code)" -ForegroundColor Green; break }
-  catch { Write-Host "." -NoNewline; if ($i -eq 11) { Write-Host " FAIL" -ForegroundColor Red } }
+  try {
+    $code = (Invoke-WebRequest -Uri $webHealthUrl -UseBasicParsing -TimeoutSec 2).StatusCode
+    Write-Host " OK ($code @ $webHealthUrl)" -ForegroundColor Green
+    break
+  }
+  catch { Write-Host "." -NoNewline; if ($i -eq 11) { Write-Host " FAIL (tente $webHealthUrl/design)" -ForegroundColor Red } }
+}
+
+$webOpenUrl = if (Test-HttpReachable -Url "http://127.0.0.1:$webPort") {
+  "http://localhost:$webPort"
+} else {
+  $lanIp = Get-PrimaryLanIPv4
+  if ($lanIp -and (Test-HttpReachable -Url "http://${lanIp}:$webPort")) {
+    Write-Host "[Web] localhost indisponível — abrindo LAN." -ForegroundColor Yellow
+    "http://${lanIp}:$webPort"
+  } else {
+    "http://localhost:$webPort"
+  }
 }
 
 $envLabel = if ($Preview) { "Preview (Ambiente 2)" } else { "Integração (Ambiente 1)" }
