@@ -13,6 +13,8 @@ import {
   writeStoredActiveCareCircleId,
 } from '../lib/active-care-circle-storage.js'
 import { useAuth } from './AuthContext.js'
+import { useDesignPreviewMode } from './DesignPreviewModeContext.js'
+import { DESIGN_CARE_CIRCLE_DEMO, DESIGN_CARE_CIRCLES } from '../fixtures/design-l0-fixtures.js'
 
 export interface CareCircleOption {
   id: string
@@ -39,11 +41,18 @@ function pickActiveId(rows: CareCircleOption[], stored: string | null): string |
 
 export function ActiveCareCircleProvider({ children }: { children: ReactNode }) {
   const { configured, user } = useAuth()
+  const designPreview = useDesignPreviewMode()
   const [circles, setCircles] = useState<CareCircleOption[]>([])
   const [loading, setLoading] = useState(false)
   const [activeCircleId, setActiveCircleIdState] = useState<string | undefined>()
 
   const refreshCircles = useCallback(async () => {
+    if (designPreview) {
+      setCircles(DESIGN_CARE_CIRCLES)
+      setActiveCircleIdState(DESIGN_CARE_CIRCLE_DEMO.id)
+      setLoading(false)
+      return
+    }
     if (!configured || !user) {
       setCircles([])
       setActiveCircleIdState(undefined)
@@ -62,7 +71,7 @@ export function ActiveCareCircleProvider({ children }: { children: ReactNode }) 
     } finally {
       setLoading(false)
     }
-  }, [configured, user])
+  }, [configured, user, designPreview])
 
   useEffect(() => {
     void refreshCircles()

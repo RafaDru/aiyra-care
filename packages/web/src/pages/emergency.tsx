@@ -11,6 +11,13 @@ import { api } from '../lib/api.js'
 import type { EmergencyDirectoryEntry, Patient, PatientEmergencyContact } from '../lib/api.types.js'
 import { PageHeader } from '../components/ui/PageHeader.js'
 import { DismissibleHint } from '../components/ui/DismissibleHint.js'
+import { useDesignPreviewMode } from '../contexts/DesignPreviewModeContext.js'
+import {
+  DESIGN_EMERGENCY_CONTACTS,
+  DESIGN_EMERGENCY_DIRECTORY,
+} from '../fixtures/design-l0-fixtures.js'
+import { DESIGN_FIXTURE_PATIENT_ID } from '../lib/design-preview-env.js'
+import { DESIGN_PATIENT_FAMILY } from '../fixtures/design-patient-chrome.js'
 
 const QUICK_IDS = ['samu_192', 'bombeiros_193', 'pm_190', 'cvv_188'] as const
 
@@ -28,6 +35,7 @@ function telHref(phone: string): string {
 
 export function EmergencyPage() {
   const { t } = useTranslation()
+  const designPreview = useDesignPreviewMode()
   const { message } = App.useApp()
   const [searchParams, setSearchParams] = useSearchParams()
   const patientIdParam = searchParams.get('patientId') ?? undefined
@@ -43,8 +51,13 @@ export function EmergencyPage() {
   const [form] = Form.useForm()
 
   useEffect(() => {
+    if (designPreview) {
+      setPatients(DESIGN_PATIENT_FAMILY)
+      setPatientId(DESIGN_FIXTURE_PATIENT_ID)
+      return
+    }
     api.patients.list().then(setPatients).catch(() => setPatients([]))
-  }, [])
+  }, [designPreview])
 
   const loadDirectory = useCallback(() => {
     return api.emergency.directory({ stateCode }).then(setDirectory).catch(() => setDirectory([]))
@@ -59,9 +72,15 @@ export function EmergencyPage() {
   }, [patientId])
 
   useEffect(() => {
+    if (designPreview) {
+      setDirectory(DESIGN_EMERGENCY_DIRECTORY)
+      setContacts(DESIGN_EMERGENCY_CONTACTS)
+      setLoading(false)
+      return
+    }
     setLoading(true)
     Promise.all([loadDirectory(), loadContacts()]).finally(() => setLoading(false))
-  }, [loadDirectory, loadContacts])
+  }, [loadDirectory, loadContacts, designPreview])
 
   useEffect(() => {
     if (patientId) {

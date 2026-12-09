@@ -1,0 +1,136 @@
+/* Galeria dev — frame 390px (paridade Canvas / captura screenshot). */
+.design-preview-viewport {
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+  min-height: 100%;
+  overflow: visible;
+}
+
+/* HDR-2 silk — mesma shell paciente real (fundo transparente no miolo) */
+.design-preview-viewport.app-layout--neri-fab-refinement > .ant-layout {
+  background: transparent !important;
+}
+
+/* Uma coluna de scroll (window) — sem wash 50% duplicado do miolo prod */
+.design-preview-viewport .app-main-content,
+.design-preview-viewport .app-main-content--design-preview {
+  background: transparent !important;
+}
+
+.design-preview-viewport .app-main-content--design-preview::before {
+  content: none !important;
+}
+
+.design-preview-viewport .app-main-content--design-preview {
+  display: block;
+  flex: none !important;
+  min-height: auto !important;
+  overflow: visible !important;
+  margin: 0 12px calc(12px + var(--compact-bottom-scroll-pad, 140px)) !important;
+  padding: var(--compact-patient-main-gap-top, 12px) 0 calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+  scroll-padding-bottom: var(--compact-bottom-scroll-pad, 140px);
+}
+
+.design-preview-viewport:has(.design-patient-chrome-compare) {
+  max-width: 860px;
+}
+
+.design-gallery-index {
+  padding: 8px 0 24px;
+}
+
+.design-gallery-index a {
+  font-weight: 500;
+}
+
+.design-preview-viewport > .app-mobile-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  overflow: visible;
+  z-index: 500;
+  max-width: 390px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/** Rolagem extra só em ?chrome=auto — sem copy dev (evita faixa azul secundária). */
+.design-preview-scroll-spacer {
+  height: 55vh;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.design-patient-chrome-preview__hero-sentinel {
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.design-preview-vaccine-row {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #e2e8f0);
+  background: var(--card-bg, #fff);
+  color: var(--text-primary, #0f172a);
+  opacity: 1;
+}
+
+.design-preview-vaccine-row .ant-typography,
+.design-preview-vaccine-row .ant-tag {
+  opacity: 1 !important;
+}
+
+.design-patient-chrome-compare {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding-bottom: 24px;
+}
+
+.design-patient-chrome-compare__intro {
+  margin-bottom: 12px;
+}
+
+.design-patient-chrome-compare__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.design-patient-chrome-compare__col {
+  width: 390px;
+  flex-shrink: 0;
+}
+
+.design-patient-chrome-compare__label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.app-layout--patient-chrome .design-patient-chrome-preview .patient-detail-sticky-nav,
+.app-layout--patient-chrome .design-patient-chrome-card .patient-detail-sticky-nav {
+  top: var(--compact-chrome-header-sticky-h, 64px);
+}
+
+/* Fixture — shell do card transparente; wash 50% em tab-body / rail; linhas `.design-preview-vaccine-row` opacas */
+.app-layout--patient-chrome .design-patient-chrome-card.ant-card,
+.app-layout--patient-chrome .patient-chrome-content-stack.ant-card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
