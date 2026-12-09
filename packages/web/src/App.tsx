@@ -30,6 +30,9 @@ import { isDesignPreviewRoutesEnabled } from './lib/design-preview-env.js'
 import { DesignPreviewModeProvider } from './contexts/DesignPreviewModeContext.js'
 import { DesignPatientChromePreview } from './pages/design/patient-chrome-preview.js'
 import { DesignPatientChromeCompare } from './pages/design/patient-chrome-compare.js'
+import { DesignGalleryIndex } from './pages/design/design-index.js'
+import { DesignServicesPreview } from './pages/design/design-services-preview.js'
+import { NeriChatDesignPreviewPage } from './pages/design/neri-chat-preview.js'
 
 const internalRoadmap = isInternalRoadmapEnabled()
 const designPreviewRoutes = isDesignPreviewRoutesEnabled()
@@ -48,17 +51,26 @@ export function App() {
         <Route path={SUPPORT_CENTER_PATH} element={<CentralAtendimentoPage />} />
         <Route path="/clinical-export/:token" element={<ClinicalExportSharePage />} />
         {designPreviewRoutes ? (
-          <Route
-            path="/design"
-            element={
-              <DesignPreviewModeProvider>
-                <AppLayout />
-              </DesignPreviewModeProvider>
-            }
-          >
-            <Route path="patient-chrome" element={<DesignPatientChromePreview />} />
-            <Route path="patient-chrome-compare" element={<DesignPatientChromeCompare />} />
-          </Route>
+          <>
+            <Route path="/design/neri-chat" element={<NeriChatDesignPreviewPage />} />
+            <Route
+              path="/design"
+              element={
+                <DesignPreviewModeProvider>
+                  <AppLayout />
+                </DesignPreviewModeProvider>
+              }
+            >
+              <Route index element={<DesignGalleryIndex />} />
+              <Route path="home" element={<Dashboard />} />
+              <Route path="family" element={<FamilyPage />} />
+              <Route path="emergency" element={<EmergencyPage />} />
+              <Route path="integrations" element={<IntegrationsPage />} />
+              <Route path="services" element={<DesignServicesPreview />} />
+              <Route path="patient-chrome" element={<DesignPatientChromePreview />} />
+              <Route path="patient-chrome-compare" element={<DesignPatientChromeCompare />} />
+            </Route>
+          </>
         ) : null}
         <Route element={<RequireAuth />}>
           <Route path="/compliance/accept" element={<ComplianceAcceptPage />} />

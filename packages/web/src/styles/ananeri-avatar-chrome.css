@@ -1,0 +1,126 @@
+/**
+ * Ananeri avatar chrome — tokens + utilitários reutilizáveis (PAT header, bottom nav, chat Neri).
+ * Glow: mesma paleta `--compact-neri-aura-*`; variante `--glow-subtle` para superfícies densas (chat).
+ */
+
+:root {
+  /* Fallback quando fora de `.app-layout--compact` (ex.: rota design preview). */
+  --compact-neri-aura-pink: rgba(236, 72, 153, 0.28);
+  --compact-neri-aura-purple: rgba(147, 51, 234, 0.22);
+  --compact-neri-aura-deep: rgba(126, 34, 206, 0.09);
+
+  --ananeri-avatar-ring-gradient: linear-gradient(
+    145deg,
+    color-mix(in srgb, #ec4899 72%, transparent) 0%,
+    color-mix(in srgb, #c4b5fd 62%, transparent) 46%,
+    color-mix(in srgb, #9333ea 48%, transparent) 100%
+  );
+
+  --ananeri-avatar-glow-radial-nav: radial-gradient(
+    circle at 50% 42%,
+    var(--compact-neri-aura-pink) 0%,
+    var(--compact-neri-aura-purple) 40%,
+    var(--compact-neri-aura-deep) 62%,
+    transparent 76%
+  );
+
+  /* Chat / PAT — mesma linguagem do nav, ~≥50% mais transparente que glow de header anterior */
+  --ananeri-avatar-glow-radial-subtle: radial-gradient(
+    circle at 50% 44%,
+    color-mix(in srgb, var(--compact-neri-aura-pink) 34%, transparent) 0%,
+    color-mix(in srgb, var(--compact-neri-aura-purple) 26%, transparent) 32%,
+    color-mix(in srgb, var(--compact-neri-aura-deep) 14%, transparent) 50%,
+    transparent 66%
+  );
+
+  --ananeri-avatar-glow-opacity-nav: 0.82;
+  --ananeri-avatar-glow-opacity-subtle: 0.2;
+  --ananeri-avatar-glow-opacity-subtle-dark: 0.15;
+  /** Chat header Neri — visível como nav, ainda abaixo de 0.82. */
+  --ananeri-avatar-glow-opacity-chat: 0.5;
+  --ananeri-avatar-glow-opacity-chat-dark: 0.42;
+  --ananeri-avatar-glow-blur-nav: 7px;
+  --ananeri-avatar-glow-blur-subtle: 3px;
+  --ananeri-avatar-glow-blur-chat: 6px;
+  --ananeri-avatar-glow-pulse-min: 0.17;
+  --ananeri-avatar-glow-pulse-max: 0.23;
+  --ananeri-avatar-glow-pulse-min-chat: 0.44;
+  --ananeri-avatar-glow-pulse-max-chat: 0.56;
+}
+
+@keyframes ananeri-avatar-glow-pulse {
+  0%,
+  100% {
+    opacity: var(--ananeri-avatar-glow-pulse-min);
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: var(--ananeri-avatar-glow-pulse-max);
+    transform: translate(-50%, -50%) scale(1.012);
+  }
+}
+
+.ananeri-avatar-chrome {
+  position: relative;
+  overflow: visible;
+}
+
+.ananeri-avatar-chrome--glow::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--ananeri-avatar-glow-size, 66px);
+  height: var(--ananeri-avatar-glow-size, 66px);
+  border-radius: 50%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--ananeri-avatar-glow-opacity, var(--ananeri-avatar-glow-opacity-subtle));
+  background: var(--ananeri-avatar-glow-radial, var(--ananeri-avatar-glow-radial-subtle));
+  filter: blur(var(--ananeri-avatar-glow-blur, var(--ananeri-avatar-glow-blur-subtle)));
+}
+
+.ananeri-avatar-chrome--glow-subtle {
+  --ananeri-avatar-glow-radial: var(--ananeri-avatar-glow-radial-subtle);
+  --ananeri-avatar-glow-opacity: var(--ananeri-avatar-glow-opacity-subtle);
+  --ananeri-avatar-glow-blur: var(--ananeri-avatar-glow-blur-subtle);
+}
+
+/** Modo chat — header `neri-chat-mh__neri-badge` (não bottom nav). */
+.ananeri-avatar-chrome--glow-chat {
+  --ananeri-avatar-glow-radial: var(--ananeri-avatar-glow-radial-nav);
+  --ananeri-avatar-glow-opacity: var(--ananeri-avatar-glow-opacity-chat);
+  --ananeri-avatar-glow-blur: var(--ananeri-avatar-glow-blur-chat);
+  --ananeri-avatar-glow-pulse-min: var(--ananeri-avatar-glow-pulse-min-chat);
+  --ananeri-avatar-glow-pulse-max: var(--ananeri-avatar-glow-pulse-max-chat);
+}
+
+html[data-theme='dark'] .ananeri-avatar-chrome--glow-chat.ananeri-avatar-chrome--glow::before {
+  opacity: var(--ananeri-avatar-glow-opacity-chat-dark);
+}
+
+.ananeri-avatar-chrome--glow-thinking.ananeri-avatar-chrome--glow::before {
+  animation: ananeri-avatar-glow-pulse 2.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ananeri-avatar-chrome--glow-thinking.ananeri-avatar-chrome--glow::before {
+    animation: none;
+    opacity: var(--ananeri-avatar-glow-pulse-max);
+  }
+}
+
+html[data-theme='dark'] .ananeri-avatar-chrome--glow-subtle.ananeri-avatar-chrome--glow::before {
+  opacity: var(--ananeri-avatar-glow-opacity-subtle-dark);
+}
+
+/** Anel 1px gradiente (rosa → lavanda) em elemento circular — avatar ou shell. */
+.ananeri-avatar-chrome-ring {
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--card-bg, #fff), var(--card-bg, #fff)) padding-box,
+    var(--ananeri-avatar-ring-gradient) border-box;
+  box-sizing: border-box;
+}

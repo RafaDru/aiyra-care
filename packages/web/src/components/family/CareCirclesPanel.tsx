@@ -19,6 +19,9 @@ import { DeleteOutlined, EditOutlined, LinkOutlined, PlusOutlined, TeamOutlined 
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api.js'
 import { useActiveCareCircle } from '../../contexts/ActiveCareCircleContext.js'
+import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
+import { DESIGN_CARE_CIRCLE_DEMO } from '../../fixtures/design-l0-fixtures.js'
+import { DESIGN_PATIENT_FAMILY } from '../../fixtures/design-patient-chrome.js'
 
 const { Text, Paragraph } = Typography
 
@@ -36,6 +39,7 @@ interface CircleDetail extends CircleSummary {
 
 export function CareCirclesPanel() {
   const { t } = useTranslation()
+  const designPreview = useDesignPreviewMode()
   const { activeCircleId, setActiveCircleId, hasMultipleCircles, refreshCircles, circles: contextCircles } =
     useActiveCareCircle()
   const [circles, setCircles] = useState<CircleSummary[]>([])
@@ -62,8 +66,34 @@ export function CareCirclesPanel() {
   }, [t])
 
   useEffect(() => {
+    if (designPreview) {
+      setCircles([DESIGN_CARE_CIRCLE_DEMO])
+      setDetails({
+        [DESIGN_CARE_CIRCLE_DEMO.id]: {
+          id: DESIGN_CARE_CIRCLE_DEMO.id,
+          name: DESIGN_CARE_CIRCLE_DEMO.name,
+          memberRole: 'owner',
+          members: [
+            {
+              id: 'design-member-1',
+              accountId: 'design-account',
+              role: 'owner',
+              email: 'rafael@demo.local',
+              displayName: 'Rafael (fixture)',
+            },
+          ],
+          patients: DESIGN_PATIENT_FAMILY.map((p) => ({
+            patientId: p.id,
+            patientName: p.name,
+            linkKind: 'primary',
+          })),
+        },
+      })
+      setLoading(false)
+      return
+    }
     void load()
-  }, [load])
+  }, [load, designPreview])
 
   const refreshDetail = async (id: string) => {
     const detail = await api.careCircles.get(id)

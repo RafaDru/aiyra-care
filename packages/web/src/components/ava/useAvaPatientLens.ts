@@ -7,6 +7,9 @@ import {
   writeAvaLastPatientId,
 } from '../../lib/ava-patient-lens.js'
 import { subscribePatientsListChanged } from '../../lib/patient-list-bus.js'
+import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
+import { DESIGN_PATIENT_FAMILY } from '../../fixtures/design-patient-chrome.js'
+import { DESIGN_HOME_PATH } from '../../lib/design-preview-nav.js'
 
 function routePatientIdFromLocation(
   params: Record<string, string | undefined>,
@@ -23,6 +26,7 @@ function routePatientIdFromLocation(
  * Override manual persiste em localStorage e sobrescreve até mudar de rota.
  */
 export function useAvaPatientLens() {
+  const designPreview = useDesignPreviewMode()
   const location = useLocation()
   const params = useParams()
   const routePatientId = routePatientIdFromLocation(
@@ -35,13 +39,18 @@ export function useAvaPatientLens() {
   const [loading, setLoading] = useState(true)
 
   const refreshPatients = useCallback(() => {
+    if (designPreview) {
+      setPatients(DESIGN_PATIENT_FAMILY)
+      setLoading(false)
+      return Promise.resolve()
+    }
     setLoading(true)
     return api.patients
       .list()
       .then((list) => setPatients(list))
       .catch(() => setPatients([]))
       .finally(() => setLoading(false))
-  }, [])
+  }, [designPreview])
 
   useEffect(() => {
     void refreshPatients()
@@ -55,7 +64,9 @@ export function useAvaPatientLens() {
 
   const preferSelfOnHome =
     !routePatientId &&
-    (location.pathname === '/' || location.pathname === '/dashboard')
+    (location.pathname === '/' ||
+      location.pathname === '/dashboard' ||
+      location.pathname === DESIGN_HOME_PATH)
 
   const patientId = useMemo(() => {
     if (patients.length === 0) return null

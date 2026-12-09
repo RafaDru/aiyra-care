@@ -39,6 +39,11 @@ import { ProgressiveProfileDashboardHint } from '../components/onboarding/Progre
 import { DashboardPeopleToolbar } from '../components/dashboard/DashboardPeopleToolbar.js'
 import { DashboardPatientCard } from '../components/dashboard/DashboardPatientCard.js'
 import { useAuth } from '../contexts/AuthContext.js'
+import { useDesignPreviewMode } from '../contexts/DesignPreviewModeContext.js'
+import { DESIGN_PATIENT_FAMILY } from '../fixtures/design-patient-chrome.js'
+import {
+  DESIGN_DASHBOARD_CIRCLE_GROUPS,
+} from '../fixtures/design-l0-fixtures.js'
 import { useActiveCareCircle } from '../contexts/ActiveCareCircleContext.js'
 import { reportApiClientError } from '../lib/client-errors.js'
 import { useDashboardGroupMode } from '../hooks/useDashboardGroupMode.js'
@@ -62,6 +67,7 @@ const AGE_HEADER: Record<string, { icon: React.ReactNode; color: string; i18nKey
 export function Dashboard() {
   const { t } = useTranslation()
   const { message } = App.useApp()
+  const designPreview = useDesignPreviewMode()
   const { loading: authLoading, authUserId, configured: authConfigured } = useAuth()
   const { hasMultipleCircles, activeCircleId } = useActiveCareCircle()
   const [patients, setPatients] = useState<Patient[]>([])
@@ -104,9 +110,15 @@ export function Dashboard() {
       })
   }
   useEffect(() => {
+    if (designPreview) {
+      setPatients(DESIGN_PATIENT_FAMILY)
+      setCircleGroups(DESIGN_DASHBOARD_CIRCLE_GROUPS)
+      setLoading(false)
+      return
+    }
     if (authConfigured && (authLoading || !authUserId)) return
     load().finally(() => setLoading(false))
-  }, [authConfigured, authLoading, authUserId])
+  }, [authConfigured, authLoading, authUserId, designPreview])
 
   useEffect(() => subscribePatientCreateOpen(() => setModalOpen(true)), [])
 

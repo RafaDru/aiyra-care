@@ -36,6 +36,14 @@
   max-width: 860px;
 }
 
+.design-gallery-index {
+  padding: 8px 0 24px;
+}
+
+.design-gallery-index a {
+  font-weight: 500;
+}
+
 .design-preview-viewport > .app-mobile-bottom-nav {
   position: fixed;
   left: 0;
