@@ -67,11 +67,16 @@ function Escape-CmdEnvSegment {
 }
 
 function Get-PrimaryLanIPv4 {
+  if ($env:AIYRA_LAN_IP -and $env:AIYRA_LAN_IP.Trim()) {
+    return $env:AIYRA_LAN_IP.Trim()
+  }
   try {
-    $addrs = Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
-      Where-Object { $_.IPAddress -notmatch '^(127\.|169\.254\.)' } |
-      Sort-Object InterfaceMetric
-    if ($addrs) { return $addrs[0].IPAddress }
+    # Excluir loopback, link-local e adaptadores virtuais comuns (VirtualBox/Hyper-V/WSL).
+    $exclude = '^(127\.|169\.254\.|10\.0\.2\.|192\.168\.56\.|192\.168\.57\.|172\.(1[6-9]|2[0-9]|3[0-1])\.)'
+    $addrs = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+        Where-Object { $_.IPAddress -notmatch $exclude } |
+        Sort-Object InterfaceMetric)
+  if ($addrs.Count -gt 0) { return $addrs[0].IPAddress }
   } catch {
     # Get-NetIPAddress pode falhar sem privilégios
   }
@@ -339,14 +344,19 @@ for ($i = 0; $i -lt 12; $i++) {
 }
 
 $webOpenUrl = if (Test-HttpReachable -Url "http://127.0.0.1:$webPort") {
-  "http://localhost:$webPort"
+  if ($webPort -ne 5173) {
+    # Cursor costuma ocupar 127.0.0.1:5173; fallback 5175 responde em loopback.
+    "http://127.0.0.1:$webPort"
+  } else {
+    "http://localhost:$webPort"
+  }
 } else {
   $lanIp = Get-PrimaryLanIPv4
   if ($lanIp -and (Test-HttpReachable -Url "http://${lanIp}:$webPort")) {
-    Write-Host "[Web] localhost indisponível — abrindo LAN." -ForegroundColor Yellow
+    Write-Host "[Web] localhost indisponível — abrindo LAN $lanIp." -ForegroundColor Yellow
     "http://${lanIp}:$webPort"
   } else {
-    "http://localhost:$webPort"
+    "http://127.0.0.1:$webPort"
   }
 }
 
