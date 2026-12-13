@@ -7,6 +7,13 @@ import {
   writeAvaLastPatientId,
 } from '../../lib/ava-patient-lens.js'
 import { subscribePatientsListChanged } from '../../lib/patient-list-bus.js'
+import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
+import {
+  DESIGN_FIXTURE_PATIENT_ID,
+  DESIGN_PATIENT_CHROME_COMPARE_PATH,
+  DESIGN_PATIENT_CHROME_PATH,
+} from '../../lib/design-preview-env.js'
+import { DESIGN_PATIENT_FAMILY } from '../../fixtures/design-patient-chrome.js'
 
 function routePatientIdFromLocation(
   params: Record<string, string | undefined>,
@@ -23,25 +30,34 @@ function routePatientIdFromLocation(
  * Override manual persiste em localStorage e sobrescreve até mudar de rota.
  */
 export function useAvaPatientLens() {
+  const designPreview = useDesignPreviewMode()
   const location = useLocation()
   const params = useParams()
-  const routePatientId = routePatientIdFromLocation(
-    params as Record<string, string | undefined>,
-    location.search,
-  )
+  const onDesignPatientChrome =
+    designPreview &&
+    (location.pathname.startsWith(DESIGN_PATIENT_CHROME_PATH) ||
+      location.pathname.startsWith(DESIGN_PATIENT_CHROME_COMPARE_PATH))
+  const routePatientId = onDesignPatientChrome
+    ? DESIGN_FIXTURE_PATIENT_ID
+    : routePatientIdFromLocation(params as Record<string, string | undefined>, location.search)
 
   const [patients, setPatients] = useState<Patient[]>([])
   const [overrideId, setOverrideId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   const refreshPatients = useCallback(() => {
+    if (onDesignPatientChrome) {
+      setPatients(DESIGN_PATIENT_FAMILY)
+      setLoading(false)
+      return Promise.resolve()
+    }
     setLoading(true)
     return api.patients
       .list()
       .then((list) => setPatients(list))
       .catch(() => setPatients([]))
       .finally(() => setLoading(false))
-  }, [])
+  }, [onDesignPatientChrome])
 
   useEffect(() => {
     void refreshPatients()

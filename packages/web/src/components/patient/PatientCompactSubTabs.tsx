@@ -44,7 +44,10 @@ export function PatientCompactSubTabs({ activeKey, items, onChange, sectionLabel
 
   return (
   <>
-    <div className="patient-sub-tabs-bplus" data-testid="patient-sub-tabs-compact">
+    <div
+      className="patient-sub-tabs-bplus patient-chrome-org-shell"
+      data-testid="patient-sub-tabs-compact"
+    >
       <button
         type="button"
         className="patient-sub-tabs-bplus__menu"

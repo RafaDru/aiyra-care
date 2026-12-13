@@ -76,6 +76,23 @@ async function waitForAvaFab(page: Page, timeout = 45_000) {
   })
 }
 
+async function clickAvaOpenTrigger(page: Page) {
+  const compact = await page.locator('.app-layout--compact').first().isVisible().catch(() => false)
+  if (compact) {
+    const navNeri = page.locator('.app-mobile-bottom-nav__neri')
+  if (await navNeri.isVisible().catch(() => false)) {
+      await navNeri.click({ force: true })
+      return
+    }
+  }
+  const trigger = avaDockTrigger(page)
+  if (await trigger.isVisible().catch(() => false)) {
+    await trigger.click({ force: true })
+    return
+  }
+  await page.getByRole('button', { name: AVA_FAB_LABEL }).click({ force: true })
+}
+
 export async function openAvaDock(page: Page) {
   await dismissFirstVisitTour(page)
   // useAvaDockIntro pula animação (~6.4s) — estabiliza abertura do drawer no CI.
@@ -86,7 +103,7 @@ export async function openAvaDock(page: Page) {
     const convoList = page
       .waitForResponse((r) => /\/ava\/conversations/.test(r.url()) && r.ok(), { timeout: 25_000 })
       .catch(() => null)
-    await avaDockTrigger(page).click({ force: true })
+    await clickAvaOpenTrigger(page)
     await page.getByPlaceholder(AVA_COMPOSER_PLACEHOLDER).waitFor({ state: 'visible', timeout: 25_000 })
     await convoList
   }).toPass({ timeout: 60_000 })
@@ -97,9 +114,15 @@ export async function openAvaDock(page: Page) {
 /** Nova conversa — evita bolha stale de specs anteriores no mesmo usuário QA. */
 export async function startFreshAvaConversation(page: Page) {
   await expect(async () => {
-    const btn = page.getByRole('button', { name: AVA_NEW_CONVERSATION })
-    if (await btn.isVisible().catch(() => false)) {
-      await btn.click()
+    const mobileHeader = page.getByTestId('neri-chat-mobile-header')
+    if (await mobileHeader.isVisible().catch(() => false)) {
+      await page.getByTestId('neri-chat-mobile-carousel').getByRole('tab', { name: /Conversas|Chats/i }).click()
+      await page.getByRole('button', { name: AVA_NEW_CONVERSATION }).click()
+    } else {
+      const btn = page.getByRole('button', { name: AVA_NEW_CONVERSATION })
+      if (await btn.isVisible().catch(() => false)) {
+        await btn.click()
+      }
     }
     const avaRows = page.getByTestId('ava-assistant-bubble')
     expect(await avaRows.count()).toBe(0)
