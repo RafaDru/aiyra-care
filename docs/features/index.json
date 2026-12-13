@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-16",
+  "updatedAt": "2026-12-14",
   "description": "Índice de capacidades de produto — ver docs/DOCUMENTATION_SYSTEM.md",
   "features": [
     {
@@ -226,6 +226,27 @@
       ],
       "helpTopics": [],
       "tags": ["acompanhamento", "investigação", "health-thread", "clínico"]
+    },
+    {
+      "id": "illness-watch-neri-timers",
+      "epicId": "agentes",
+      "title": "Neri — illness watch (timers proativos)",
+      "status": "planned",
+      "category": "negocio",
+      "priority": "P1",
+      "doc": "docs/features/illness-watch-neri-timers.md",
+      "domainDoc": "docs/product/illness-watch-proactive-timers-spec.md",
+      "routes": ["/patients/:id"],
+      "api": [
+        "POST /patients/:patientId/care-episodes",
+        "PATCH /care-episodes/:id",
+        "GET /patients/:patientId/care-episodes/active",
+        "GET /care-episodes/:id/nudges",
+        "POST /care-nudges/:id/ack",
+        "GET /drug-profiles/:slug"
+      ],
+      "helpTopics": [],
+      "tags": ["neri", "ava", "febre", "timers", "care-episode", "AC-190"]
     },
     {
       "id": "business-analytics-ops",

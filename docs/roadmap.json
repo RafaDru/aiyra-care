@@ -784,6 +784,13 @@
           "detail": "GET /patients/:id/family-support/insights; UI FamilySupportPanel; docs/AGENTS_APOIO.md"
         },
         {
+          "id": "illness-watch-neri-timers",
+          "title": "Illness watch — episódio + timers proativos (Neri)",
+          "status": "planned",
+          "detail": "AC-190; piloto Bruno → backlog API care_episode/care_nudges; docs/features/illness-watch-neri-timers.md + docs/product/illness-watch-backend-backlog.md",
+          "reviewBadge": ["medical"]
+        },
+        {
           "id": "agent-ava-chat-mvp",
           "title": "Chat Ava — Agente Neri (LLM + contexto clínico)",
           "status": "done",
