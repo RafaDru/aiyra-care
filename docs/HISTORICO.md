@@ -1,5 +1,16 @@
 # Histórico do Projeto Ananeri
 
+## [2026-12-14] - AC-190 Illness watch — backlog backend Neri (timers proativos)
+
+### Decisão (Rafael)
+
+- Aprovar spec e **épico backend** (B1–B8) para modo episódio de cuidado com nudges agendados, a partir do piloto Bruno (febre/antitérmico sem retomada proativa da Neri).
+- Entrega imediata: documentação no repo (feature card tier 1, spec produto, backlog `packages/api`); **sem implementação API** neste PR.
+
+### Eng
+
+- `docs/features/illness-watch-neri-timers.md`, `docs/product/illness-watch-*.md`, roadmap `illness-watch-neri-timers` no épico `agentes`.
+
 ## [2026-11-25] - PWA shell lote Rafael (HDR-2, NAV, PAT-CTX-1) em `main`
 
 ### Realizado (eng)
