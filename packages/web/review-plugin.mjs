@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 export function reviewPlugin({
   directory = process.env.REVIEW_KIT_DIR || join(homedir(), '.local', 'state', 'frontend-ai-review-kit'),
   endpoint = '/__frontend-ai-review',
+  devToken = process.env.REVIEW_KIT_DEV_TOKEN,
 } = {}) {
 
 const backlogPath = join(directory, 'backlog.jsonl');
@@ -42,9 +43,23 @@ function reference(entry) {
   return { id, comment, screen, pagePath, target: target?.label, createdAt, hasCapture: Boolean(screenshot) };
 }
 
+function authorized(request) {
+  if (typeof devToken !== 'string' || !devToken) return false;
+  if (request.headers['x-frontend-ai-review-token'] === devToken) return true;
+  const queryToken = new URL(request.url, 'http://localhost').searchParams.get('token');
+  return queryToken === devToken;
+}
+
 return {
     name: 'frontend-ai-review-kit',
     configureServer(server) {
+      if (devToken) {
+        server.config.logger.info(
+          `[review-kit] Token desta sessão dev (exporte REVIEW_KIT_DEV_TOKEN para fixar): ${devToken}`,
+        );
+      } else {
+        server.config.logger.warn('[review-kit] Sem REVIEW_KIT_DEV_TOKEN — rotas de revisão desativadas.');
+      }
       server.middlewares.use(endpoint, async (request, response) => {
         const reply = (status, body) => {
           response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -54,6 +69,9 @@ return {
         const method = request.method;
         if (!['GET', 'POST', 'PATCH', 'DELETE'].includes(method)) {
           return reply(405, { error: 'Método indisponível.' });
+        }
+        if (!authorized(request)) {
+          return reply(403, { error: 'Token de revisão inválido ou ausente.' });
         }
         if (request.headers['sec-fetch-site'] !== 'same-origin' ||
             (['POST', 'PATCH'].includes(method) && request.headers['content-type'] !== 'application/json')) {

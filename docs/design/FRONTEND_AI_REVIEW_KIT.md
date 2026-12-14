@@ -41,7 +41,16 @@ Sem `revisao`/`review` na URL, a navegação é idêntica ao fluxo normal.
 
 Arquivos: `backlog.jsonl` + `captures/*.jpg`. **Nunca commitar.** Conteúdo pode incluir dados visíveis da UI e comentários — manter privado.
 
-API dev-only: `GET/POST/PATCH/DELETE` em `/__frontend-ai-review` (mesma origem, `Sec-Fetch-Site: same-origin`).
+API dev-only: `GET/POST/PATCH/DELETE` em `/__frontend-ai-review` (mesma origem + token de sessão).
+
+| Controle | Detalhe |
+|----------|---------|
+| `Sec-Fetch-Site: same-origin` | Bloqueia chamadas cross-site no navegador |
+| `X-Frontend-Ai-Review-Token` | Header nas requisições `fetch` (token por sessão `vite dev`) |
+| `?token=` | Só nas URLs de miniatura JPEG (`<img>` não envia header) |
+| `REVIEW_KIT_DEV_TOKEN` | Opcional — fixa o token entre reinícios do dev server (útil no notebook) |
+
+O Vite imprime o token no log na subida: `[review-kit] Token desta sessão dev…`. Sem token válido, a API responde 403 mesmo na LAN (`host: true`).
 
 ## Agentes
 

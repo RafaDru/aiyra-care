@@ -33,7 +33,14 @@ function elementReference(element) {
   return { selector: 'html > ' + segments.join(' > '), selectorKind: 'structural' };
 }
 
-export function ReviewKit({ rootSelector = '#root', endpoint = '/__frontend-ai-review' }) {
+export function ReviewKit({
+  rootSelector = '#root',
+  endpoint = '/__frontend-ai-review',
+  devToken = import.meta.env.VITE_REVIEW_KIT_DEV_TOKEN ?? '',
+}) {
+  const authHeaders = devToken ? { 'X-Frontend-Ai-Review-Token': devToken } : {};
+  const captureSrc = id =>
+    endpoint + '/' + id + '/capture' + (devToken ? '?token=' + encodeURIComponent(devToken) : '');
   const [mode, setMode] = useState('');
   const [hover, setHover] = useState(null);
   const [target, setTarget] = useState(null);
@@ -54,7 +61,7 @@ export function ReviewKit({ rootSelector = '#root', endpoint = '/__frontend-ai-r
     setLoading(true);
     setStatus('');
     try {
-      const response = await fetch(endpoint);
+      const response = await fetch(endpoint, { headers: authHeaders });
       if (!response.ok) throw new Error();
       setEntries((await response.json()).entries);
     } catch {
@@ -82,7 +89,7 @@ export function ReviewKit({ rootSelector = '#root', endpoint = '/__frontend-ai-r
     if (!window.confirm(`Excluir a anotação ${entry.id.slice(0, 8)}?`)) return;
     setSaving(true);
     try {
-      const response = await fetch(endpoint + '/' + entry.id, { method: 'DELETE' });
+      const response = await fetch(endpoint + '/' + entry.id, { method: 'DELETE', headers: authHeaders });
       if (!response.ok) throw new Error();
       setEntries(current => current.filter(item => item.id !== entry.id));
       if (editing === entry.id) { resetDraft(); setMode('tools'); }
@@ -139,7 +146,7 @@ export function ReviewKit({ rootSelector = '#root', endpoint = '/__frontend-ai-r
     try {
       const result = await fetch(editing ? endpoint + '/' + editing : endpoint, {
         method: editing ? 'PATCH' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...authHeaders, 'Content-Type': 'application/json' },
         body: JSON.stringify(editing ? { comment } : { ...(context || screenContext(rootSelector)), target, strokes, comment, image }),
       });
       if (!result.ok) throw new Error();
@@ -208,7 +215,7 @@ export function ReviewKit({ rootSelector = '#root', endpoint = '/__frontend-ai-r
           <small>{entry.id.slice(0, 8)} · {entry.screen}{entry.pagePath && ` · ${entry.pagePath}`}{entry.target && ` · ${entry.target}`}{entry.hasCapture && ' · com captura'}</small>
           <p>{entry.comment}</p>
           {entry.hasCapture && <img className="review-preview review-thumbnail"
-            src={endpoint + '/' + entry.id + '/capture'}
+            src={captureSrc(entry.id)}
             alt={'Captura da anotação ' + entry.id.slice(0, 8)} loading="lazy" />}
           <div className="review-actions">
             <button type="button" disabled={busy} onClick={() => {

@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { resolve, dirname, join } from 'path'
 import { fileURLToPath } from 'url'
 import { homedir } from 'node:os'
+import { randomUUID } from 'node:crypto'
 import { reviewPlugin } from './review-plugin.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -38,10 +39,23 @@ function isSpaDocumentRequest(req: { url?: string; headers: Record<string, strin
 const reviewKitDirectory =
   process.env.REVIEW_KIT_DIR ?? join(homedir(), '.local', 'state', 'frontend-ai-review-kit', 'ananeri')
 
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command }) => {
+  const reviewKitDevToken =
+    command === 'serve' ? (process.env.REVIEW_KIT_DEV_TOKEN ?? randomUUID()) : ''
+
+  return {
   /** .env na raiz do monorepo (scripts/setup-env.ps1). */
   envDir: monorepoRoot,
-  plugins: [react(), ...(command === 'serve' ? [reviewPlugin({ directory: reviewKitDirectory })] : [])],
+  define:
+    command === 'serve'
+      ? { 'import.meta.env.VITE_REVIEW_KIT_DEV_TOKEN': JSON.stringify(reviewKitDevToken) }
+      : {},
+  plugins: [
+    react(),
+    ...(command === 'serve' && reviewKitDevToken
+      ? [reviewPlugin({ directory: reviewKitDirectory, devToken: reviewKitDevToken })]
+      : []),
+  ],
   server: {
     port: 5173,
     host: true,
@@ -56,4 +70,5 @@ export default defineConfig(({ command }) => ({
       },
     },
   },
-}))
+}
+})
