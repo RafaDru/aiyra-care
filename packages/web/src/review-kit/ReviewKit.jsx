@@ -1,0 +1,248 @@
+/** Vendored from frontend-ai-review-kit — do not edit casually; sync from upstream when upgrading. */
+import React, { useEffect, useRef, useState } from 'react';
+import './review-kit.css';
+
+function screenContext(rootSelector) {
+  return {
+    screen: document.querySelector(rootSelector)?.querySelector('h1')?.innerText.trim().replace(/\s+/g, ' ') || document.title,
+    pagePath: location.pathname + (/^#[a-z][a-z0-9_-]*$/i.test(location.hash) ? location.hash : ''),
+    viewport: { width: innerWidth, height: innerHeight, scrollX, scrollY },
+  };
+}
+
+function bounds(element) {
+  const { x, y, width, height } = element.getBoundingClientRect();
+  return { x, y, width, height };
+}
+
+function elementReference(element) {
+  const stableCandidates = [
+    element.hasAttribute('data-review-id') ? `[data-review-id="${CSS.escape(element.getAttribute('data-review-id'))}"]` : '',
+    element.id ? `#${CSS.escape(element.id)}` : '',
+  ];
+  const stableSelector = stableCandidates.find(selector =>
+    selector && document.querySelectorAll(selector).length === 1
+  );
+  if (stableSelector) return { selector: stableSelector, selectorKind: 'stable' };
+
+  const segments = [];
+  for (let node = element; node?.parentElement; node = node.parentElement) {
+    const index = Array.from(node.parentElement.children).indexOf(node) + 1;
+    segments.unshift(`${CSS.escape(node.localName)}:nth-child(${index})`);
+  }
+  return { selector: 'html > ' + segments.join(' > '), selectorKind: 'structural' };
+}
+
+export function ReviewKit({
+  rootSelector = '#root',
+  endpoint = '/__frontend-ai-review',
+  devToken = import.meta.env.VITE_REVIEW_KIT_DEV_TOKEN ?? '',
+}) {
+  const authHeaders = devToken ? { 'X-Frontend-Ai-Review-Token': devToken } : {};
+  const captureSrc = id =>
+    endpoint + '/' + id + '/capture' + (devToken ? '?token=' + encodeURIComponent(devToken) : '');
+  const [mode, setMode] = useState('');
+  const [hover, setHover] = useState(null);
+  const [target, setTarget] = useState(null);
+  const [context, setContext] = useState(null);
+  const [strokes, setStrokes] = useState([]);
+  const [comment, setComment] = useState('');
+  const [status, setStatus] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [image, setImage] = useState('');
+  const [capturing, setCapturing] = useState(false);
+  const [entries, setEntries] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const activeStroke = useRef(null);
+
+  async function openReview() {
+    setMode('tools');
+    setLoading(true);
+    setStatus('');
+    try {
+      const response = await fetch(endpoint, { headers: authHeaders });
+      if (!response.ok) throw new Error();
+      setEntries((await response.json()).entries);
+    } catch {
+      setStatus('Não foi possível carregar o histórico. Feche e reabra para tentar novamente.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (mode === 'note' && !capturing) document.getElementById('review-comment')?.focus();
+  }, [mode, capturing]);
+
+  function resetDraft() {
+    setEditing(null);
+    setComment('');
+    setImage('');
+    setTarget(null);
+    setHover(null);
+    setStrokes([]);
+    setContext(null);
+  }
+
+  async function remove(entry) {
+    if (!window.confirm(`Excluir a anotação ${entry.id.slice(0, 8)}?`)) return;
+    setSaving(true);
+    try {
+      const response = await fetch(endpoint + '/' + entry.id, { method: 'DELETE', headers: authHeaders });
+      if (!response.ok) throw new Error();
+      setEntries(current => current.filter(item => item.id !== entry.id));
+      if (editing === entry.id) { resetDraft(); setMode('tools'); }
+      setStatus('Anotação excluída.');
+    } catch {
+      setStatus('Não foi possível excluir a anotação.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function capture() {
+    setCapturing(true);
+    setStatus('');
+    try {
+      const { default: html2canvas } = await import('html2canvas');
+      const snapshot = screenContext(rootSelector);
+      const { width, height, scrollX, scrollY } = snapshot.viewport;
+      const canvas = await html2canvas(document.body, {
+        x: scrollX, y: scrollY, scrollX, scrollY, width, height,
+        scale: Math.min(1, 1920 / Math.max(width, height)),
+        logging: false,
+        ignoreElements: element => element.matches('.review-panel, .review-launch'),
+      });
+      setImage(canvas.toDataURL('image/jpeg', 0.8));
+      setContext(snapshot);
+      setMode('note');
+    } catch {
+      setStatus('A captura falhou. Você pode tentar novamente ou salvar sem imagem.');
+    } finally {
+      setCapturing(false);
+    }
+  }
+
+  function changeMode(next) {
+    if (!context) setContext(screenContext(rootSelector));
+    setHover(null);
+    setStatus('');
+    setMode(next);
+  }
+
+  function elementAt(event) {
+    const hit = document.elementsFromPoint(event.clientX, event.clientY)
+      .find(element => element.closest(rootSelector) && !element.matches(rootSelector));
+    const control = hit?.closest('button, a[href], input, select, textarea, [role="button"], [data-review-id]');
+    return control?.closest(rootSelector) ? control : hit;
+  }
+
+  async function save(event) {
+    event.preventDefault();
+    if (!comment.trim() || saving || capturing) return;
+    setSaving(true);
+    setStatus('');
+    try {
+      const result = await fetch(editing ? endpoint + '/' + editing : endpoint, {
+        method: editing ? 'PATCH' : 'POST',
+        headers: { ...authHeaders, 'Content-Type': 'application/json' },
+        body: JSON.stringify(editing ? { comment } : { ...(context || screenContext(rootSelector)), target, strokes, comment, image }),
+      });
+      if (!result.ok) throw new Error();
+      const entry = await result.json();
+      setEntries(current => editing
+        ? current.map(item => item.id === entry.id ? entry : item)
+        : [...current, entry]);
+      setStatus((editing ? 'Anotação atualizada · ' : 'Anotação salva · ') + entry.id.slice(0, 8));
+      resetDraft();
+      setMode('tools');
+    } catch {
+      setStatus('Não foi possível salvar. O comentário continua aberto para tentar de novo.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const busy = loading || saving || capturing;
+  const selection = hover || target?.bounds;
+  return <div className="review-kit" onKeyDown={event => {
+    if (event.key === 'Escape' && !busy) { resetDraft(); setMode(''); }
+  }}>
+    {!mode && <button className="review-launch" onClick={openReview}>Revisar tela</button>}
+    {mode && (mode === 'pick' || mode === 'draw' || selection || strokes.length > 0) &&
+      <svg className="review-overlay" data-active={mode === 'pick' || mode === 'draw'}
+        aria-hidden="true"
+        onPointerMove={event => {
+          if (mode === 'pick') {
+            const element = elementAt(event);
+            setHover(element ? bounds(element) : null);
+          } else if (activeStroke.current?.pointerId === event.pointerId && activeStroke.current.points.length < 800) {
+            activeStroke.current.points.push([event.clientX, event.clientY]);
+            setStrokes([...activeStroke.current.previous, [...activeStroke.current.points]]);
+          }
+        }}
+        onPointerDown={event => {
+          if (mode === 'pick') {
+            const element = elementAt(event);
+            if (!element) return;
+            const label = element.getAttribute('aria-label') || element.labels?.[0]?.textContent || element.textContent || '';
+            setTarget({ tag: element.tagName.toLowerCase(), label: label.trim().slice(0, 160), bounds: bounds(element), ...elementReference(element) });
+            setContext(screenContext(rootSelector));
+            changeMode('note');
+          } else if (mode === 'draw' && !capturing && !activeStroke.current && strokes.length < 8) {
+            event.currentTarget.setPointerCapture(event.pointerId);
+            const points = [[event.clientX, event.clientY]];
+            activeStroke.current = { previous: strokes, pointerId: event.pointerId, points };
+            setStrokes([...strokes, [...points]]);
+          }
+        }}
+        onPointerUp={event => {
+          const stroke = activeStroke.current;
+          if (!stroke || stroke.pointerId !== event.pointerId) return;
+          activeStroke.current = null;
+          if (stroke.points.length < 2) { setStrokes(stroke.previous); return; }
+          setMode('note');
+          capture();
+        }}
+        onLostPointerCapture={() => { activeStroke.current = null; }}>
+        {selection && <rect {...selection} />}
+        {strokes.map((points, index) => <polyline key={index} points={points.map(point => point.join(',')).join(' ')} />)}
+      </svg>}
+    {mode && <section className="review-panel" aria-label="Revisão de tela">
+      {entries.length > 0 && <ol className="review-backlog" aria-label="Anotações salvas">
+        {entries.map(entry => <li key={entry.id}>
+          <small>{entry.id.slice(0, 8)} · {entry.screen}{entry.pagePath && ` · ${entry.pagePath}`}{entry.target && ` · ${entry.target}`}{entry.hasCapture && ' · com captura'}</small>
+          <p>{entry.comment}</p>
+          {entry.hasCapture && <img className="review-preview review-thumbnail"
+            src={captureSrc(entry.id)}
+            alt={'Captura da anotação ' + entry.id.slice(0, 8)} loading="lazy" />}
+          <div className="review-actions">
+            <button type="button" disabled={busy} onClick={() => {
+              resetDraft(); setEditing(entry.id); setComment(entry.comment); setStatus(''); setMode('note');
+            }}>Editar</button>
+            <button type="button" disabled={busy} onClick={() => remove(entry)}>Excluir</button>
+          </div>
+        </li>)}
+      </ol>}
+      <div className="review-actions">
+        <button type="button" disabled={busy} aria-pressed={mode === 'pick'} onClick={() => { resetDraft(); changeMode('pick'); }}>Apontar</button>
+        <button type="button" disabled={busy} aria-pressed={mode === 'draw'} onClick={() => { resetDraft(); changeMode('draw'); }}>Riscar</button>
+        <button type="button" disabled={busy} aria-pressed={mode === 'note' && !editing} onClick={() => { resetDraft(); setContext(screenContext(rootSelector)); changeMode('note'); }}>Comentar</button>
+        <button type="button" disabled={busy} onClick={() => { resetDraft(); setMode(''); }}>Fechar</button>
+      </div>
+      {mode === 'pick' && <p>Clique no elemento que deseja comentar.</p>}
+      {mode === 'draw' && <p>Desenhe sobre a tela. Ao soltar, a captura será anexada ao comentário.</p>}
+      {capturing && <p>Capturando a tela…</p>}
+      {image && <img className="review-preview" src={image} alt="Prévia da captura anexada" />}
+      {mode === 'note' && <form onSubmit={save}>
+        <label htmlFor="review-comment">{editing ? 'Editar comentário' : target?.label ? 'Comentário sobre ' + target.label : 'Comentário da tela'}</label>
+        <textarea id="review-comment" required maxLength={3000} value={comment}
+          onChange={event => setComment(event.target.value)} rows={3} />
+        <button disabled={busy}>{editing ? 'Salvar edição' : 'Salvar no backlog'}</button>
+        <button type="button" disabled={busy} onClick={() => { resetDraft(); setMode('tools'); setStatus(''); }}>Cancelar</button>
+      </form>}
+      <p role="status">{status}</p>
+    </section>}
+  </div>;
+}
