@@ -180,6 +180,11 @@ export function Dashboard() {
     return map
   }, [circleGroups])
 
+  /** Galeria 390px em viewport largo: breakpoints Ant são viewport, não o frame — 1 coluna. */
+  const patientGridCol = designPreview
+    ? ({ xs: 24 } as const)
+    : ({ xs: 24, sm: 12, lg: 8, xl: 6 } as const)
+
   const layoutSections = useMemo(
     () =>
       groupPatientsForDashboard({
@@ -197,7 +202,7 @@ export function Dashboard() {
   const renderPatientGrid = (list: Patient[], showCircleTag: boolean) => (
     <Row gutter={[20, 20]}>
       {list.map((p) => (
-        <Col xs={24} sm={12} lg={8} xl={6} key={p.id}>
+        <Col {...patientGridCol} key={p.id}>
           <DashboardPatientCard
             patient={p}
             onClick={() => navigate(`/patients/${p.id}`)}

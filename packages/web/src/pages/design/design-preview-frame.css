@@ -36,6 +36,12 @@
   max-width: 860px;
 }
 
+/* Viewport largo + frame 390px: força 1 coluna nos grids Ant (paridade DevTools 390). */
+.design-preview-viewport .app-main-content--design-preview .ant-row > .ant-col {
+  flex: 0 0 100%;
+  max-width: 100%;
+}
+
 .design-gallery-index {
   padding: 8px 0 24px;
 }
