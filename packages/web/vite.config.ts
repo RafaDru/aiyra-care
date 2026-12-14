@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { resolve, dirname } from 'path'
+import { resolve, dirname, join } from 'path'
 import { fileURLToPath } from 'url'
+import { homedir } from 'node:os'
+import { reviewPlugin } from './review-plugin.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const monorepoRoot = resolve(__dirname, '../../')
@@ -33,10 +35,13 @@ function isSpaDocumentRequest(req: { url?: string; headers: Record<string, strin
   return SPA_DOCUMENT_PREFIXES.some((prefix) => path.startsWith(prefix))
 }
 
-export default defineConfig({
+const reviewKitDirectory =
+  process.env.REVIEW_KIT_DIR ?? join(homedir(), '.local', 'state', 'frontend-ai-review-kit', 'ananeri')
+
+export default defineConfig(({ command }) => ({
   /** .env na raiz do monorepo (scripts/setup-env.ps1). */
   envDir: monorepoRoot,
-  plugins: [react()],
+  plugins: [react(), ...(command === 'serve' ? [reviewPlugin({ directory: reviewKitDirectory })] : [])],
   server: {
     port: 5173,
     host: true,
@@ -51,4 +56,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

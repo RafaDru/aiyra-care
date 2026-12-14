@@ -10,6 +10,7 @@ import './i18n/index.js'
 import './styles/globals.css'
 import './styles/app-sider.css'
 import './styles/app-layout-mobile.css'
+import { mountReviewKitIfEnabled } from './review-kit/mount-dev.js'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -26,3 +27,5 @@ createRoot(document.getElementById('root')!).render(
     </ThemeProvider>
   </StrictMode>,
 )
+
+mountReviewKitIfEnabled()

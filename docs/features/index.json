@@ -495,6 +495,20 @@
       "api": ["GET /project/context", "GET /roadmap"],
       "helpTopics": [],
       "tags": ["documentação", "agentes", "ava"]
+    },
+    {
+      "id": "frontend-ai-review-kit",
+      "epicId": "frontend-ai-review-kit",
+      "title": "Review Kit DEV — anotação visual PWA/Web",
+      "status": "done",
+      "category": "tecnico",
+      "priority": "P3",
+      "doc": "docs/features/frontend-ai-review-kit.md",
+      "domainDoc": "docs/design/FRONTEND_AI_REVIEW_KIT.md",
+      "routes": ["* (DEV ?revisao=1)"],
+      "api": ["/__frontend-ai-review (Vite dev only)"],
+      "helpTopics": [],
+      "tags": ["design", "dev-tools", "pwa"]
     }
   ]
 }
