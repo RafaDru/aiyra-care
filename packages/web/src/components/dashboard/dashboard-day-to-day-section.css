@@ -1,9 +1,17 @@
 .dashboard-day-to-day-section {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: var(--compact-section-gap-y, 16px);
+  margin-bottom: var(--compact-page-block-gap-y, 24px);
+  margin-inline: 0;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   align-items: stretch;
+}
+
+.app-layout--compact .dashboard-day-to-day-section {
+  margin-bottom: var(--compact-section-gap-y, 16px);
 }
 
 .dashboard-day-to-day-section__cell {

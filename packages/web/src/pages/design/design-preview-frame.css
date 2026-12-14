@@ -27,7 +27,8 @@
   flex: none !important;
   min-height: auto !important;
   overflow: visible !important;
-  margin: 0 12px calc(12px + var(--compact-bottom-scroll-pad, 140px)) !important;
+  margin: 0 var(--compact-content-gutter, 12px)
+    calc(var(--compact-content-gutter, 12px) + var(--compact-bottom-scroll-pad, 140px)) !important;
   padding: var(--compact-patient-main-gap-top, 12px) 0 calc(8px + env(safe-area-inset-bottom, 0px)) !important;
   scroll-padding-bottom: var(--compact-bottom-scroll-pad, 140px);
 }
