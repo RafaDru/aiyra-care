@@ -25,6 +25,7 @@ Card **Dia a dia da família** no dashboard (Início) apresenta os três fluxos 
 | Tipo | Referência |
 |------|------------|
 | UI | `DayToDayDiscoveryHub.tsx`, `DashboardDayToDaySection.tsx`, `dashboard.tsx` |
+| Layout | Início: grade `auto-fit` / `minmax(min(100%, 280px), 1fr)` — hub + **Hoje** lado a lado só quando couber (~≥576px úteis); PWA compacto empilha verticalmente (`dashboard-day-to-day-section.css`) |
 | Persistência | `dismissed-hints.ts` — id `day-to-day-discovery-hub` |
 | Bus | `quick-capture-bus`, `clinical-export-bus`, `patient-create-bus` |
 

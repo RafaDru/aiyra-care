@@ -1,8 +1,9 @@
 .dashboard-day-to-day-section {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 16px;
   margin-bottom: 24px;
+  align-items: stretch;
 }
 
 .dashboard-day-to-day-section__cell {
@@ -18,13 +19,7 @@
   height: 100%;
 }
 
-@media (min-width: 992px) {
-  .dashboard-day-to-day-section {
-    flex-direction: row;
-    align-items: stretch;
-  }
-
-  .dashboard-day-to-day-section__cell {
-    flex: 1 1 0;
-  }
+.dashboard-day-to-day-section__cell--today .wallet-today-panel {
+  min-width: 0;
+  height: 100%;
 }
