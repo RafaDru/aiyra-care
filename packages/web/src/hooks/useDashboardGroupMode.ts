@@ -9,8 +9,8 @@ function readStoredMode(): DashboardGroupMode | null {
   return null
 }
 
-function defaultModeForCircleCount(circleCount: number): DashboardGroupMode {
-  return circleCount >= 2 ? 'family' : 'age'
+function defaultModeForCircleCount(_circleCount: number): DashboardGroupMode {
+  return 'family'
 }
 
 export function useDashboardGroupMode(circleCount: number) {

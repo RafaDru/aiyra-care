@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest'
 import type { Patient } from '../src/lib/api.types.js'
 import {
   applyDashboardPeopleViewFilters,
+  DEFAULT_DASHBOARD_PEOPLE_VIEW,
   isElderlyPatient,
+  isOrganizeFilterNonDefault,
+  isOrganizeGroupNonDefault,
+  isOrganizeSortNonDefault,
+  isOrganizeViewNonDefault,
   sortPatientsForDashboardView,
 } from '../src/lib/dashboard/dashboard-people-view.js'
 
@@ -39,6 +44,14 @@ describe('dashboard-people-view', () => {
     expect(filtered.map((p) => p.id)).toEqual(['c1'])
     const sorted = sortPatientsForDashboardView(filtered, { sortField: 'name', sortDirection: 'asc' })
     expect(sorted[0]!.name).toBe('Bruno')
+  })
+
+  it('chip defaults — family, cards, all, name A-Z', () => {
+    expect(isOrganizeGroupNonDefault('family')).toBe(false)
+    expect(isOrganizeGroupNonDefault('age')).toBe(true)
+    expect(isOrganizeViewNonDefault(DEFAULT_DASHBOARD_PEOPLE_VIEW)).toBe(false)
+    expect(isOrganizeFilterNonDefault(DEFAULT_DASHBOARD_PEOPLE_VIEW)).toBe(false)
+    expect(isOrganizeSortNonDefault(DEFAULT_DASHBOARD_PEOPLE_VIEW)).toBe(false)
   })
 
   it('detects elderly adults', () => {

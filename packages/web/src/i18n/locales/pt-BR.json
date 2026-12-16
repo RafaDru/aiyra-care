@@ -668,6 +668,15 @@
       "ageAsc": "Idade ↑",
       "ageDesc": "Idade ↓"
     },
+    "organize": {
+      "toolbarAria": "Organizar lista de pessoas",
+      "chip": {
+        "group": "Agrupar",
+        "view": "Visualizar",
+        "filter": "Filtrar",
+        "sort": "Ordenar"
+      }
+    },
     "groupMode": {
       "family": "Por família",
       "age": "Por idade",
