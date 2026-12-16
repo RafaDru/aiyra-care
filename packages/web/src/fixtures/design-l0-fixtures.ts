@@ -1,7 +1,17 @@
 import type { EmergencyDirectoryEntry, PatientEmergencyContact } from '../lib/api.types.js'
 import type { CareCircleOption } from '../contexts/ActiveCareCircleContext.js'
+import type { DashboardPeopleAgeFilter } from '../lib/dashboard/dashboard-people-view.js'
 import { DESIGN_FIXTURE_PATIENT_ID } from '../lib/design-preview-env.js'
 import { DESIGN_PATIENT_FAMILY } from './design-patient-chrome.js'
+
+/** Filtros idade/família — labels via i18n na galeria. */
+export const DESIGN_DASHBOARD_FILTER_PRESETS: Array<{ id: DashboardPeopleAgeFilter; labelKey: string }> = [
+  { id: 'all', labelKey: 'dashboard.peopleFilter.all' },
+  { id: 'children', labelKey: 'dashboard.peopleFilter.children' },
+  { id: 'adolescents', labelKey: 'dashboard.peopleFilter.adolescents' },
+  { id: 'adults', labelKey: 'dashboard.peopleFilter.adults' },
+  { id: 'elderly', labelKey: 'dashboard.peopleFilter.elderly' },
+]
 
 export const DESIGN_CARE_CIRCLE_DEMO: CareCircleOption = {
   id: 'design-circle-familia-demo',
@@ -18,7 +28,12 @@ export const DESIGN_DASHBOARD_CIRCLE_GROUPS = [
   {
     id: DESIGN_CARE_CIRCLE_DEMO.id,
     name: DESIGN_CARE_CIRCLE_DEMO.name,
-    patientIds: DESIGN_PATIENT_FAMILY.map((p) => p.id),
+    patientIds: [DESIGN_PATIENT_FAMILY[0]!.id, DESIGN_PATIENT_FAMILY[1]!.id],
+  },
+  {
+    id: 'design-circle-avos',
+    name: 'Avós BH',
+    patientIds: [DESIGN_PATIENT_FAMILY[2]!.id],
   },
 ]
 

@@ -50,6 +50,7 @@ import {
   DESIGN_PATIENT_CHROME_PATH,
 } from '../../lib/design-preview-env.js'
 import {
+  DESIGN_NERI_CHAT_PATH,
   DESIGN_SERVICES_PATH,
   designNavSelectedKey,
   designRouteForMainNav,
@@ -299,7 +300,7 @@ function AppLayoutFrame() {
             ) : (
               collapsed && <AppLogo variant="wordmark" height={38} />
             )}
-            {(designPreview || (configured && user)) && !patientFocusRoute && <CareCircleGlobalSelector />}
+            {!designPreview && configured && user && !patientFocusRoute && <CareCircleGlobalSelector />}
             {!compactShell && <DeploymentEnvironmentBadge />}
           </div>
           {!compactShell && (
@@ -356,7 +357,11 @@ function AppLayoutFrame() {
           }}
         />
       )}
-      {compactShell && shellActive && !designPreview && <AppMobileCaptureFabStack />}
+      {compactShell &&
+        shellActive &&
+        !(designPreview && location.pathname === DESIGN_NERI_CHAT_PATH) && (
+          <AppMobileCaptureFabStack />
+        )}
       {configured && user && <QuickCaptureGlobal showTrigger={!compactShell} />}
       {compactShell && shellActive && (
         <AppMobileServicesSheet

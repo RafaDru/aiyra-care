@@ -644,6 +644,28 @@
     "peopleTitle": "Who you care for",
     "peopleSubtitle": "Health profiles in your day-to-day",
     "groupByLabel": "Group by:",
+    "peopleViewLabel": "View as:",
+    "peopleLayout": {
+      "cards": "Cards",
+      "list": "List"
+    },
+    "peopleFilter": {
+      "label": "Filter profiles",
+      "all": "All",
+      "children": "Children",
+      "adolescents": "Teens",
+      "adults": "Adults",
+      "elderly": "Seniors",
+      "allFamilies": "All families",
+      "familyLabel": "Family"
+    },
+    "peopleSort": {
+      "label": "Sort",
+      "nameAsc": "Name A–Z",
+      "nameDesc": "Name Z–A",
+      "ageAsc": "Age ↑",
+      "ageDesc": "Age ↓"
+    },
     "groupMode": {
       "family": "By family",
       "age": "By age",
@@ -1711,7 +1733,17 @@
     }
   },
   "mobileFab": {
-    "expand": "More actions"
+    "expand": "More actions",
+    "menu": {
+      "registerNow": "Log now",
+      "viewToday": "View today",
+      "prepareConsult": "Prepare for visit"
+    },
+    "designPreview": {
+      "register": "Gallery: would open quick capture (Bruno in lens).",
+      "today": "Gallery: would scroll to Today when items exist.",
+      "consult": "Gallery: would open prepare for visit."
+    }
   },
   "headerOrderRequests": {
     "trigger": "Make a request",
