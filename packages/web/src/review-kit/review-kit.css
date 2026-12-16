@@ -2,7 +2,19 @@
 .review-overlay[data-active="true"] { pointer-events: auto; touch-action: none; cursor: crosshair; }
 .review-overlay rect { fill: #0ea5e926; stroke: #0284c7; stroke-width: 2; }
 .review-overlay polyline { fill: none; stroke: #e11d48; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.review-panel, .review-launch { position: fixed; z-index: 9991; bottom: 14px; right: 14px; }
+.review-panel { position: fixed; z-index: 9991; bottom: 14px; right: 14px; }
+.review-launch {
+  position: fixed;
+  z-index: 9991;
+  bottom: 14px;
+  right: 14px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.review-launch--positioned { bottom: auto; right: auto; }
+.review-launch[data-dragging="true"] { cursor: grabbing; }
 .review-panel { width: min(360px, calc(100vw - 28px)); padding: 14px; border: 1px solid #ddd; border-radius: 12px; background: white; color: #242629; box-shadow: 0 8px 30px #0003; font: 14px system-ui; }
 .review-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .review-kit button { border: 1px solid #c4c4c4; border-radius: 7px; padding: 7px 10px; background: white; color: #242629; cursor: pointer; }

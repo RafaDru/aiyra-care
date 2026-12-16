@@ -7,6 +7,14 @@ import {
   isValidJpegDataUrl,
   shrinkJpegDataUrl,
 } from './review-context';
+import {
+  REVIEW_LAUNCH_DRAG_THRESHOLD_PX,
+  REVIEW_LAUNCH_MARGIN_PX,
+  clampLaunchPosition,
+  defaultLaunchPosition,
+  parseLaunchPosition,
+  reviewLaunchStorageKey,
+} from './review-launch-position';
 import './review-kit.css';
 
 function screenContext(rootSelector) {
@@ -82,8 +90,114 @@ export function ReviewKit({
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(null);
   const activeStroke = useRef(null);
+  const launchRef = useRef(null);
+  const launchDragRef = useRef(null);
+  const suppressLaunchClickRef = useRef(false);
+  const [launchPos, setLaunchPos] = useState(null);
+  const [launchDragging, setLaunchDragging] = useState(false);
 
   const draftNeedsCapture = draftKind === 'draw' || draftKind === 'comment';
+
+  function viewportSize() {
+    const vv = window.visualViewport;
+    return {
+      width: vv?.width ?? window.innerWidth,
+      height: vv?.height ?? window.innerHeight,
+      offsetLeft: vv?.offsetLeft ?? 0,
+      offsetTop: vv?.offsetTop ?? 0,
+    };
+  }
+
+  function measureLaunch() {
+    const el = launchRef.current;
+    if (!el) return null;
+    const { width, height } = el.getBoundingClientRect();
+    return { width, height };
+  }
+
+  function applyLaunchPosition(nextLeft, nextTop) {
+    const size = measureLaunch();
+    if (!size) return null;
+    const vp = viewportSize();
+    return clampLaunchPosition(
+      nextLeft,
+      nextTop,
+      size.width,
+      size.height,
+      vp.width,
+      vp.height,
+      REVIEW_LAUNCH_MARGIN_PX,
+      vp.offsetLeft,
+      vp.offsetTop,
+    );
+  }
+
+  function persistLaunchPosition(coords) {
+    try {
+      sessionStorage.setItem(
+        reviewLaunchStorageKey(window.location.origin, window.location.pathname),
+        JSON.stringify(coords),
+      );
+    } catch {
+      /* quota / private mode */
+    }
+  }
+
+  function syncLaunchToViewport() {
+    setLaunchPos(current => {
+      if (!current) return current;
+      const clamped = applyLaunchPosition(current.left, current.top);
+      return clamped ?? current;
+    });
+  }
+
+  useEffect(() => {
+    const el = launchRef.current;
+    if (!el) return undefined;
+
+    const vp = viewportSize();
+    const { width, height } = el.getBoundingClientRect();
+    let initial = null;
+    try {
+      initial = parseLaunchPosition(
+        sessionStorage.getItem(reviewLaunchStorageKey(window.location.origin, window.location.pathname)),
+      );
+    } catch {
+      initial = null;
+    }
+    const base = initial
+      ? clampLaunchPosition(
+        initial.left,
+        initial.top,
+        width,
+        height,
+        vp.width,
+        vp.height,
+        REVIEW_LAUNCH_MARGIN_PX,
+        vp.offsetLeft,
+        vp.offsetTop,
+      )
+      : defaultLaunchPosition(
+        width,
+        height,
+        vp.width,
+        vp.height,
+        REVIEW_LAUNCH_MARGIN_PX,
+        vp.offsetLeft,
+        vp.offsetTop,
+      );
+    setLaunchPos(base);
+
+    const onResize = () => syncLaunchToViewport();
+    window.addEventListener('resize', onResize);
+    window.visualViewport?.addEventListener('resize', onResize);
+    window.visualViewport?.addEventListener('scroll', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.visualViewport?.removeEventListener('resize', onResize);
+      window.visualViewport?.removeEventListener('scroll', onResize);
+    };
+  }, []);
 
   async function openReview() {
     setMode('tools');
@@ -272,7 +386,75 @@ export function ReviewKit({
   return <div className="review-kit" onKeyDown={event => {
     if (event.key === 'Escape' && !busy) { resetDraft(); setMode(''); }
   }}>
-    {!mode && <button className="review-launch" onClick={openReview}>Revisar tela</button>}
+    {!mode && <button
+      ref={launchRef}
+      type="button"
+      className={'review-launch' + (launchPos ? ' review-launch--positioned' : '')}
+      data-dragging={launchDragging ? 'true' : undefined}
+      style={launchPos ? { left: launchPos.left, top: launchPos.top } : undefined}
+      title="Revisar tela · arraste para reposicionar"
+      onClick={event => {
+        if (suppressLaunchClickRef.current) {
+          event.preventDefault();
+          suppressLaunchClickRef.current = false;
+          return;
+        }
+        void openReview();
+      }}
+      onPointerDown={event => {
+        if (event.button !== 0 && event.pointerType === 'mouse') return;
+        const coords = launchPos ?? (() => {
+          const el = launchRef.current;
+          if (!el) return { left: 0, top: 0 };
+          const rect = el.getBoundingClientRect();
+          return { left: rect.left, top: rect.top };
+        })();
+        launchDragRef.current = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          originLeft: coords.left,
+          originTop: coords.top,
+          moved: false,
+        };
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={event => {
+        const drag = launchDragRef.current;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+        const dx = event.clientX - drag.startX;
+        const dy = event.clientY - drag.startY;
+        if (!drag.moved) {
+          if (Math.hypot(dx, dy) < REVIEW_LAUNCH_DRAG_THRESHOLD_PX) return;
+          drag.moved = true;
+          setLaunchDragging(true);
+        }
+        const clamped = applyLaunchPosition(drag.originLeft + dx, drag.originTop + dy);
+        if (clamped) setLaunchPos(clamped);
+      }}
+      onPointerUp={event => {
+        const drag = launchDragRef.current;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+        launchDragRef.current = null;
+        setLaunchDragging(false);
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+          event.currentTarget.releasePointerCapture(event.pointerId);
+        }
+        if (drag.moved) {
+          suppressLaunchClickRef.current = true;
+          setLaunchPos(current => {
+            if (current) persistLaunchPosition(current);
+            return current;
+          });
+        }
+      }}
+      onPointerCancel={event => {
+        const drag = launchDragRef.current;
+        if (!drag || drag.pointerId !== event.pointerId) return;
+        launchDragRef.current = null;
+        setLaunchDragging(false);
+      }}
+    >Revisar tela</button>}
     {mode && (mode === 'pick' || mode === 'draw' || selection || strokes.length > 0) &&
       <svg className="review-overlay" data-active={mode === 'pick' || mode === 'draw'}
         aria-hidden="true"

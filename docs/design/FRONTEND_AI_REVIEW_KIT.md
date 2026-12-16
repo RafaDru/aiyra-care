@@ -8,7 +8,7 @@ Upstream: [RafaDru/frontend-ai-review-kit](https://github.com/RafaDru/frontend-a
 
 1. Subir web: `cd packages/web && npm run dev` (API opcional para rotas autenticadas).
 2. Abrir a URL da tela **com** `?revisao=1` (alias: `?review=1`).
-3. Clicar em **Revisar tela** no canto inferior direito.
+3. Clicar em **Revisar tela** no canto inferior direito (ou **arrastar** o botão para outro canto — posição fica em `sessionStorage` por rota nesta sessão do browser).
 
 O kit monta em um host **fora** de `#root`, com `rootSelector="#root"`, para apontar apenas na UI da aplicação.
 
