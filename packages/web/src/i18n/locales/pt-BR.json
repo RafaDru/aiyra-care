@@ -892,6 +892,25 @@
       "warm": "Acolhedora",
       "reflective": "Pensativa",
       "researching": "Pesquisando"
+    },
+    "sessionActive": "sessão ativa",
+    "sessionNew": "conversa nova",
+    "mobileMenu": "Menu do chat",
+    "mobileCarousel": "Atalhos do chat",
+    "mobileMenuSheetTitle": "Chat Neri",
+    "mobileChipStubVacinas": "Atalho Vacinas no chat — em breve.",
+    "mobileChipStubFalarScroll": "Role para ver sugestões de «Falar sobre».",
+    "mobileFalarSheetTitle": "Falar sobre ou anexar",
+    "mobileFalarSuggestions": "Ver sugestões no chat",
+    "designFixturePinAdded": "{{label}} — fixado no contexto (preview)",
+    "designLensMultiHint": "Preview: multi-seleção de pessoas (estado local, sem API).",
+    "designPatLiteModelHint": "Mesmo controle do composer Neri — só visualização no PAT.",
+    "mobileChip": {
+      "pessoa": "Pessoa",
+      "falar": "Falar sobre",
+      "conversas": "Conversas",
+      "anexar": "Anexar",
+      "vacinas": "Vacinas"
     }
   },
   "hygiene": {
