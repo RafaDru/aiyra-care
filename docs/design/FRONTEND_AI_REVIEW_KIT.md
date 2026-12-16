@@ -12,6 +12,16 @@ Upstream: [RafaDru/frontend-ai-review-kit](https://github.com/RafaDru/frontend-a
 
 O kit monta em um host **fora** de `#root`, com `rootSelector="#root"`, para apontar apenas na UI da aplicação.
 
+## O que cada modo coleta (16/12/2026)
+
+| Modo | Dados no POST | JPEG |
+|------|----------------|------|
+| **Apontar** | `target` (selector, `selectorKind`, tag, label, bounds) + metadados da página (`screen`, `pagePath`, `viewport`) — contexto atualizado no **salvar** | Não |
+| **Riscar** | Metadados + `strokes` | Sim (viewport de `#root`, `html2canvas`; overlay do kit ignorado) |
+| **Comentar** | Metadados da página | Sim (captura automática ao entrar no modo) |
+
+Riscar e Comentar bloqueiam salvar sem captura; em falha, use **Tentar captura novamente** ou **Cancelar**. Apontar não exige `image`.
+
 ### URLs úteis (bookmark)
 
 | Contexto | Exemplo |
