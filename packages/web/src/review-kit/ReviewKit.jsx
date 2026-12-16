@@ -10,6 +10,10 @@ function screenContext(rootSelector) {
   };
 }
 
+function appRoot(rootSelector) {
+  return document.querySelector(rootSelector) || document.querySelector('#root');
+}
+
 function bounds(element) {
   const { x, y, width, height } = element.getBoundingClientRect();
   return { x, y, width, height };
@@ -33,6 +37,10 @@ function elementReference(element) {
   return { selector: 'html > ' + segments.join(' > '), selectorKind: 'structural' };
 }
 
+function isReviewKitNode(element) {
+  return Boolean(element?.closest?.('.review-kit'));
+}
+
 export function ReviewKit({
   rootSelector = '#root',
   endpoint = '/__frontend-ai-review',
@@ -42,6 +50,7 @@ export function ReviewKit({
   const captureSrc = id =>
     endpoint + '/' + id + '/capture' + (devToken ? '?token=' + encodeURIComponent(devToken) : '');
   const [mode, setMode] = useState('');
+  const [draftKind, setDraftKind] = useState('');
   const [hover, setHover] = useState(null);
   const [target, setTarget] = useState(null);
   const [context, setContext] = useState(null);
@@ -55,6 +64,8 @@ export function ReviewKit({
   const [loading, setLoading] = useState(false);
   const [editing, setEditing] = useState(null);
   const activeStroke = useRef(null);
+
+  const draftNeedsCapture = draftKind === 'draw' || draftKind === 'comment';
 
   async function openReview() {
     setMode('tools');
@@ -83,6 +94,7 @@ export function ReviewKit({
     setHover(null);
     setStrokes([]);
     setContext(null);
+    setDraftKind('');
   }
 
   async function remove(entry) {
@@ -101,27 +113,53 @@ export function ReviewKit({
     }
   }
 
-  async function capture() {
+  async function captureScreenshot() {
     setCapturing(true);
     setStatus('');
     try {
       const { default: html2canvas } = await import('html2canvas');
+      const rootEl = appRoot(rootSelector);
+      if (!rootEl) {
+        setStatus('Área da aplicação não encontrada (#root). Não foi possível capturar.');
+        return null;
+      }
       const snapshot = screenContext(rootSelector);
       const { width, height, scrollX, scrollY } = snapshot.viewport;
-      const canvas = await html2canvas(document.body, {
-        x: scrollX, y: scrollY, scrollX, scrollY, width, height,
+      const rootRect = rootEl.getBoundingClientRect();
+      const canvas = await html2canvas(rootEl, {
+        x: Math.max(0, scrollX - rootRect.left),
+        y: Math.max(0, scrollY - rootRect.top),
+        scrollX,
+        scrollY,
+        width,
+        height,
+        windowWidth: width,
+        windowHeight: height,
         scale: Math.min(1, 1920 / Math.max(width, height)),
         logging: false,
-        ignoreElements: element => element.matches('.review-panel, .review-launch'),
+        useCORS: true,
+        backgroundColor: null,
+        ignoreElements: element => isReviewKitNode(element),
+        onclone: clonedDoc => {
+          clonedDoc.querySelectorAll('.review-kit').forEach(node => node.remove());
+        },
       });
-      setImage(canvas.toDataURL('image/jpeg', 0.8));
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
       setContext(snapshot);
-      setMode('note');
+      setImage(dataUrl);
+      return { dataUrl, snapshot };
     } catch {
-      setStatus('A captura falhou. Você pode tentar novamente ou salvar sem imagem.');
+      setStatus('A captura falhou. Use «Tentar captura novamente» ou cancele para voltar sem salvar.');
+      return null;
     } finally {
       setCapturing(false);
     }
+  }
+
+  async function capture({ openNote = true } = {}) {
+    const result = await captureScreenshot();
+    if (result && openNote) setMode('note');
+    return result;
   }
 
   function changeMode(next) {
@@ -129,6 +167,13 @@ export function ReviewKit({
     setHover(null);
     setStatus('');
     setMode(next);
+  }
+
+  function startCommentMode() {
+    resetDraft();
+    setDraftKind('comment');
+    setStatus('');
+    void capture({ openNote: true });
   }
 
   function elementAt(event) {
@@ -141,13 +186,34 @@ export function ReviewKit({
   async function save(event) {
     event.preventDefault();
     if (!comment.trim() || saving || capturing) return;
+
+    let imagePayload = image;
+    if (!editing && draftNeedsCapture && !imagePayload) {
+      setSaving(true);
+      setStatus('Gerando captura antes de salvar…');
+      const captured = await captureScreenshot();
+      if (!captured?.dataUrl) {
+        setStatus('Não foi possível salvar sem a captura da tela.');
+        setSaving(false);
+        return;
+      }
+      imagePayload = captured.dataUrl;
+    }
+
     setSaving(true);
     setStatus('');
     try {
+      const freshContext = screenContext(rootSelector);
       const result = await fetch(editing ? endpoint + '/' + editing : endpoint, {
         method: editing ? 'PATCH' : 'POST',
         headers: { ...authHeaders, 'Content-Type': 'application/json' },
-        body: JSON.stringify(editing ? { comment } : { ...(context || screenContext(rootSelector)), target, strokes, comment, image }),
+        body: JSON.stringify(editing ? { comment } : {
+          ...freshContext,
+          target,
+          strokes,
+          comment,
+          image: draftKind === 'point' ? (imagePayload || '') : imagePayload,
+        }),
       });
       if (!result.ok) throw new Error();
       const entry = await result.json();
@@ -162,6 +228,10 @@ export function ReviewKit({
     } finally {
       setSaving(false);
     }
+  }
+
+  async function retryCapture() {
+    await capture({ openNote: true });
   }
 
   const busy = loading || saving || capturing;
@@ -187,6 +257,7 @@ export function ReviewKit({
             const element = elementAt(event);
             if (!element) return;
             const label = element.getAttribute('aria-label') || element.labels?.[0]?.textContent || element.textContent || '';
+            setDraftKind('point');
             setTarget({ tag: element.tagName.toLowerCase(), label: label.trim().slice(0, 160), bounds: bounds(element), ...elementReference(element) });
             setContext(screenContext(rootSelector));
             changeMode('note');
@@ -202,8 +273,9 @@ export function ReviewKit({
           if (!stroke || stroke.pointerId !== event.pointerId) return;
           activeStroke.current = null;
           if (stroke.points.length < 2) { setStrokes(stroke.previous); return; }
+          setDraftKind('draw');
           setMode('note');
-          capture();
+          void capture({ openNote: true });
         }}
         onLostPointerCapture={() => { activeStroke.current = null; }}>
         {selection && <rect {...selection} />}
@@ -228,18 +300,20 @@ export function ReviewKit({
       <div className="review-actions">
         <button type="button" disabled={busy} aria-pressed={mode === 'pick'} onClick={() => { resetDraft(); changeMode('pick'); }}>Apontar</button>
         <button type="button" disabled={busy} aria-pressed={mode === 'draw'} onClick={() => { resetDraft(); changeMode('draw'); }}>Riscar</button>
-        <button type="button" disabled={busy} aria-pressed={mode === 'note' && !editing} onClick={() => { resetDraft(); setContext(screenContext(rootSelector)); changeMode('note'); }}>Comentar</button>
+        <button type="button" disabled={busy} aria-pressed={mode === 'note' && draftKind === 'comment' && !editing} onClick={startCommentMode}>Comentar</button>
         <button type="button" disabled={busy} onClick={() => { resetDraft(); setMode(''); }}>Fechar</button>
       </div>
       {mode === 'pick' && <p>Clique no elemento que deseja comentar.</p>}
       {mode === 'draw' && <p>Desenhe sobre a tela. Ao soltar, a captura será anexada ao comentário.</p>}
       {capturing && <p>Capturando a tela…</p>}
       {image && <img className="review-preview" src={image} alt="Prévia da captura anexada" />}
+      {mode === 'note' && !editing && draftNeedsCapture && !image && !capturing &&
+        <button type="button" disabled={busy} onClick={() => void retryCapture()}>Tentar captura novamente</button>}
       {mode === 'note' && <form onSubmit={save}>
         <label htmlFor="review-comment">{editing ? 'Editar comentário' : target?.label ? 'Comentário sobre ' + target.label : 'Comentário da tela'}</label>
         <textarea id="review-comment" required maxLength={3000} value={comment}
           onChange={event => setComment(event.target.value)} rows={3} />
-        <button disabled={busy}>{editing ? 'Salvar edição' : 'Salvar no backlog'}</button>
+        <button disabled={busy || (draftNeedsCapture && !image && capturing)}>{editing ? 'Salvar edição' : 'Salvar no backlog'}</button>
         <button type="button" disabled={busy} onClick={() => { resetDraft(); setMode('tools'); setStatus(''); }}>Cancelar</button>
       </form>}
       <p role="status">{status}</p>
