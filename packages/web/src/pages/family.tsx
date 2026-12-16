@@ -6,7 +6,7 @@ export function FamilyPage() {
   const { t } = useTranslation()
 
   return (
-    <div style={{ maxWidth: 720 }}>
+    <div className="family-page" style={{ maxWidth: 720, width: '100%', minWidth: 0 }}>
       <PageHeader title={t('nav.yourFamily')} subtitle={t('family.hub.subtitle')} />
       <FamilyHubContent />
     </div>

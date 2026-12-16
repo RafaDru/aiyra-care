@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Segmented, Space, Typography } from 'antd'
+import { Segmented, Typography } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { CareCirclesPanel } from './CareCirclesPanel.js'
@@ -7,6 +7,7 @@ import { FamilyGlossaryCard } from './FamilyGlossaryCard.js'
 import { FamilyInviteCard } from './FamilyInviteCard.js'
 import { ProfileShareCard } from './ProfileShareCard.js'
 import { useActiveCareCircle } from '../../contexts/ActiveCareCircleContext.js'
+import './family-hub.css'
 
 /** Conteúdo compartilhado do hub «Sua família». */
 export function FamilyHubContent() {
@@ -31,9 +32,9 @@ export function FamilyHubContent() {
   }, [circleFromUrl, circles, setActiveCircleId, setSearchParams])
 
   return (
-    <Space direction="vertical" size="large" style={{ width: '100%' }}>
+    <div className="family-hub-content" data-testid="family-hub-content">
       {hasMultipleCircles && (
-        <div>
+        <div className="family-hub-content__circle-switch">
           <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 8 }}>
             {t('family.hub.activeCircleLabel')}
           </Typography.Text>
@@ -49,6 +50,6 @@ export function FamilyHubContent() {
       <CareCirclesPanel />
       <ProfileShareCard />
       <FamilyInviteCard />
-    </Space>
+    </div>
   )
 }
