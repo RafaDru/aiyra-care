@@ -50,6 +50,24 @@ function authorized(request) {
   return queryToken === devToken;
 }
 
+/** Dev-only: some mobile browsers omit Sec-Fetch-Site on same-origin fetch. */
+function isSameOriginBrowserRequest(request) {
+  const site = request.headers['sec-fetch-site'];
+  if (site === 'same-origin') return true;
+  if (site === 'same-site') return true;
+  if (site && site !== 'none') return false;
+  const origin = request.headers.origin;
+  const host = request.headers.host;
+  if (origin && host) {
+    try {
+      return new URL(origin).host === host;
+    } catch {
+      return false;
+    }
+  }
+  return !site;
+}
+
 return {
     name: 'frontend-ai-review-kit',
     configureServer(server) {
@@ -73,9 +91,9 @@ return {
         if (!authorized(request)) {
           return reply(403, { error: 'Token de revisão inválido ou ausente.' });
         }
-        if (request.headers['sec-fetch-site'] !== 'same-origin' ||
+        if (!isSameOriginBrowserRequest(request) ||
             (['POST', 'PATCH'].includes(method) && request.headers['content-type'] !== 'application/json')) {
-          return reply(403, { error: 'Abra o catálogo para acessar as anotações.' });
+          return reply(403, { error: 'Requisição bloqueada (origem ou Content-Type). Recarregue com ?revisao=1 na mesma URL do vite.' });
         }
         const path = new URL(request.url, 'http://localhost').pathname;
         const entryId = path.match(/^\/([a-f0-9-]{36})$/)?.[1];
