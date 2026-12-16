@@ -963,22 +963,58 @@ html[data-theme='dark'] .app-mobile-bottom-nav__neri-inner::before {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 24px;
   padding: 10px 14px;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.25;
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
   cursor: pointer;
-  color: #fff;
+  color: var(--ant-color-text, rgba(15, 23, 42, 0.88));
+  background: var(--ant-color-bg-elevated, #fff);
+}
+
+.app-mobile-fab-stack__action .anticon {
+  font-size: 16px;
+  color: var(--ant-color-primary, #7e22ce);
 }
 
 .app-mobile-fab-stack__action--registro {
+  color: #fff;
+  border-color: transparent;
   background: linear-gradient(145deg, #9333ea 0%, #7e22ce 100%);
 }
 
+.app-mobile-fab-stack__action--registro .anticon {
+  color: #fff;
+}
+
 .app-mobile-fab-stack__action--pedido {
+  color: #fff;
+  border-color: transparent;
   background: linear-gradient(145deg, #6366f1 0%, #4f46e5 100%);
+}
+
+.app-mobile-fab-stack__action--pedido .anticon {
+  color: #fff;
+}
+
+/** Speed-dial secundário — texto escuro em pill claro (não herdar branco sem fill). */
+.app-mobile-fab-stack__action--hoje {
+  color: var(--ant-color-text, rgba(15, 23, 42, 0.88));
+  background: var(--ant-color-bg-elevated, #fff);
+  border-color: var(--ant-color-border-secondary, #e2e8f0);
+}
+
+.app-mobile-fab-stack__action--hoje .anticon {
+  color: var(--ant-color-primary, #7e22ce);
+}
+
+html[data-theme='dark'] .app-mobile-fab-stack__action--hoje {
+  background: var(--ant-color-bg-elevated);
+  color: var(--ant-color-text);
+  border-color: var(--ant-color-border);
 }
 
 .app-mobile-fab-stack__action:disabled {
