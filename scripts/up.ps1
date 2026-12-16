@@ -361,14 +361,19 @@ $webOpenUrl = if (Test-HttpReachable -Url "http://127.0.0.1:$webPort") {
 }
 
 $envLabel = if ($Preview) { "Preview (Ambiente 2)" } else { "Integração (Ambiente 1)" }
+$designGalleryUrl = "http://127.0.0.1:$webPort/design/home?revisao=1"
 Write-Host @"
 `nAiyraCare $envLabel running :
   Web  $webOpenUrl
+  Design (galeria + review kit)  $designGalleryUrl
   API  $apiDisplayUrl/health
   Ops  $opsDisplayUrl/?group=operacao&tab=defeitos
   Notifier http://127.0.0.1:$notifierPort/ops-alert
   PG   $env:DATABASE_URL
   Logs api$logSuffix.log / web$logSuffix.log / ops-console.log / ops-notifier.log
 "@
+if ($webPort -ne 5173) {
+  Write-Host "  [Web] Se localhost:5173 abrir vazio (Cursor IDE), use 127.0.0.1:$webPort — ver web.log." -ForegroundColor Yellow
+}
 
 Start-Process "$webOpenUrl/login"
