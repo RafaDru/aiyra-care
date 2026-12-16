@@ -440,6 +440,8 @@
       "you": "You",
       "familyCircle": "Family",
       "panelTitle": "How family access works",
+      "helpTeaser": "Account, family, profile, and caregiver — tap to see definitions.",
+      "openHelp": "Open glossary",
       "panelIntro": "We separate sign-in, family groups, and clinical records so you can invite others safely (LGPD).",
       "accountTitle": "Account",
       "accountBody": "Your sign-in and subscription. Each adult should have their own account — do not share passwords.",
@@ -665,6 +667,15 @@
       "nameDesc": "Name Z–A",
       "ageAsc": "Age ↑",
       "ageDesc": "Age ↓"
+    },
+    "organize": {
+      "toolbarAria": "Organize people list",
+      "chip": {
+        "group": "Group",
+        "view": "View",
+        "filter": "Filter",
+        "sort": "Sort"
+      }
     },
     "groupMode": {
       "family": "By family",

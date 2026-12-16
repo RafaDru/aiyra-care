@@ -174,3 +174,10 @@
   border: none !important;
   box-shadow: none !important;
 }
+
+/** FAB speed-dial na galeria — «Ver hoje» legível sobre wash claro do preview. */
+.design-preview-viewport .app-mobile-fab-stack__action--hoje {
+  background: var(--ant-color-bg-elevated, #fff);
+  color: var(--ant-color-text, rgba(15, 23, 42, 0.88));
+  border-color: var(--ant-color-border-secondary, #cbd5e1);
+}

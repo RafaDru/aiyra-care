@@ -1,11 +1,14 @@
-import { Card, Collapse, Typography } from 'antd'
-import { BookOutlined } from '@ant-design/icons'
+import { useState } from 'react'
+import { Button, Card, Collapse, Typography } from 'antd'
+import { QuestionCircleOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
+import './family-hub.css'
 
 const { Paragraph, Text } = Typography
 
 export function FamilyGlossaryCard() {
   const { t } = useTranslation()
+  const [expanded, setExpanded] = useState(false)
 
   const terms = [
     { key: 'account', title: t('family.glossary.accountTitle'), body: t('family.glossary.accountBody') },
@@ -16,26 +19,45 @@ export function FamilyGlossaryCard() {
 
   return (
     <Card
+      size="small"
+      className="family-glossary-card"
       data-testid="family-glossary-card"
-      title={
-        <span>
-          <BookOutlined aria-hidden style={{ marginRight: 8 }} />
-          {t('family.glossary.panelTitle')}
-        </span>
-      }
+      bordered
     >
-      <Paragraph type="secondary" style={{ marginBottom: 12 }}>
-        {t('family.glossary.panelIntro')}
-      </Paragraph>
-      <Collapse
-        bordered={false}
-        size="small"
-        items={terms.map((term) => ({
-          key: term.key,
-          label: <Text strong>{term.title}</Text>,
-          children: <Paragraph style={{ marginBottom: 0 }}>{term.body}</Paragraph>,
-        }))}
-      />
+      <div className="family-glossary-card__entry">
+        <QuestionCircleOutlined className="family-glossary-card__entry-icon" aria-hidden />
+        <div className="family-glossary-card__entry-text">
+          <Text strong>{t('family.glossary.panelTitle')}</Text>
+          <Text type="secondary">{t('family.glossary.helpTeaser')}</Text>
+        </div>
+        <Button
+          type="link"
+          size="small"
+          className="family-glossary-card__toggle"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((v) => !v)}
+        >
+          {expanded ? t('common.close') : t('family.glossary.openHelp')}
+        </Button>
+      </div>
+
+      {expanded && (
+        <div className="family-glossary-card__body">
+          <Paragraph type="secondary" style={{ marginBottom: 12, fontSize: 13 }}>
+            {t('family.glossary.panelIntro')}
+          </Paragraph>
+          <Collapse
+            bordered={false}
+            size="small"
+            defaultActiveKey={[]}
+            items={terms.map((term) => ({
+              key: term.key,
+              label: <Text strong>{term.title}</Text>,
+              children: <Paragraph style={{ marginBottom: 0, fontSize: 13 }}>{term.body}</Paragraph>,
+            }))}
+          />
+        </div>
+      )}
     </Card>
   )
 }

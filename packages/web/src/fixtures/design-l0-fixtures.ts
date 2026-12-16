@@ -24,6 +24,35 @@ export const DESIGN_CARE_CIRCLES: CareCircleOption[] = [
   { id: 'design-circle-avos', name: 'Avós BH', memberRole: 'member' },
 ]
 
+/** Linhas demo na galeria `/design/family` — validação de tabela compacta. */
+export const DESIGN_PROFILE_SHARE_SENT = [
+  {
+    id: 'design-ps-sent-1',
+    patientId: DESIGN_FIXTURE_PATIENT_ID,
+    patientName: 'Bruno',
+    ownerDisplayName: null,
+    targetAccountEmail: 'marina@exemplo.com',
+    targetCircleId: DESIGN_CARE_CIRCLE_DEMO.id,
+    targetCircleName: DESIGN_CARE_CIRCLE_DEMO.name,
+    status: 'pending',
+    expiresAt: '2026-12-31T12:00:00.000Z',
+  },
+] as const
+
+export const DESIGN_FAMILY_INVITES = [
+  {
+    id: 'design-invite-1',
+    inviteeEmail: 'cuidador@exemplo.com',
+    patientIds: [DESIGN_FIXTURE_PATIENT_ID],
+    careCircleId: DESIGN_CARE_CIRCLE_DEMO.id,
+    accessLevel: 'full',
+    status: 'pending',
+    expiresAt: '2026-12-31T12:00:00.000Z',
+  },
+] as const
+
+export const DESIGN_OWNED_PATIENTS = DESIGN_PATIENT_FAMILY.map((p) => ({ id: p.id, name: p.name }))
+
 export const DESIGN_DASHBOARD_CIRCLE_GROUPS = [
   {
     id: DESIGN_CARE_CIRCLE_DEMO.id,

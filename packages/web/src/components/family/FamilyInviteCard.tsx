@@ -20,6 +20,13 @@ import { api } from '../../lib/api.js'
 import { trackProductEvent } from '../../lib/product-events.js'
 import { reportApiClientError } from '../../lib/client-errors.js'
 import { useActiveCareCircle } from '../../contexts/ActiveCareCircleContext.js'
+import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
+import {
+  DESIGN_CARE_CIRCLE_DEMO,
+  DESIGN_FAMILY_INVITES,
+  DESIGN_OWNED_PATIENTS,
+} from '../../fixtures/design-l0-fixtures.js'
+import './family-hub.css'
 
 const { Text, Paragraph } = Typography
 
@@ -46,6 +53,7 @@ interface InviteCircle {
 
 export function FamilyInviteCard() {
   const { t } = useTranslation()
+  const designPreview = useDesignPreviewMode()
   const { activeCircleId, setActiveCircleId, hasMultipleCircles } = useActiveCareCircle()
   const [invites, setInvites] = useState<FamilyInvite[]>([])
   const [circles, setCircles] = useState<InviteCircle[]>([])
@@ -57,6 +65,19 @@ export function FamilyInviteCard() {
   const [form] = Form.useForm()
 
   const load = useCallback(async () => {
+    if (designPreview) {
+      setInvites(DESIGN_FAMILY_INVITES.map((row) => ({ ...row, patientIds: [...row.patientIds] })))
+      setCircles([
+        {
+          id: DESIGN_CARE_CIRCLE_DEMO.id,
+          name: DESIGN_CARE_CIRCLE_DEMO.name,
+          memberRole: 'owner',
+        },
+      ])
+      setOwnedPatients([...DESIGN_OWNED_PATIENTS])
+      setLoading(false)
+      return
+    }
     setLoading(true)
     try {
       const [inv, circleRows] = await Promise.all([
@@ -81,7 +102,7 @@ export function FamilyInviteCard() {
     } finally {
       setLoading(false)
     }
-  }, [t, activeCircleId])
+  }, [t, activeCircleId, designPreview])
 
   useEffect(() => {
     if (activeCircleId) {
@@ -147,10 +168,10 @@ export function FamilyInviteCard() {
   const patientName = (id: string) => ownedPatients.find((p) => p.id === id)?.name ?? id.slice(0, 8)
 
   return (
-    <Card>
+    <Card className="family-access-card family-invite-card" data-testid="family-invite-card">
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
-          <div>
+        <div className="family-access-card__header">
+          <div className="family-access-card__header-text">
             <Typography.Title level={5} style={{ marginTop: 0 }}>
               <UserAddOutlined /> {t('family.invite.title')}
             </Typography.Title>
@@ -158,14 +179,16 @@ export function FamilyInviteCard() {
               {t('family.invite.subtitle')}
             </Paragraph>
           </div>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => setModalOpen(true)}
-            disabled={ownedPatients.length === 0}
-          >
-            {t('family.invite.action')}
-          </Button>
+          <div className="family-access-card__header-actions">
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => setModalOpen(true)}
+              disabled={ownedPatients.length === 0}
+            >
+              {t('family.invite.action')}
+            </Button>
+          </div>
         </div>
 
         {ownedPatients.length === 0 && !loading && (
@@ -187,11 +210,13 @@ export function FamilyInviteCard() {
           />
         )}
 
+        <div className="family-access-card__table-wrap">
         <Table
           size="small"
           loading={loading}
           rowKey="id"
           pagination={false}
+          scroll={{ x: 'max-content' }}
           dataSource={invites}
           locale={{ emptyText: t('family.invite.empty') }}
           columns={[
@@ -218,6 +243,7 @@ export function FamilyInviteCard() {
             },
           ]}
         />
+        </div>
       </Space>
 
       <Modal

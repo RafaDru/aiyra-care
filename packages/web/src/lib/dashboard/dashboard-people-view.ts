@@ -1,5 +1,5 @@
 import type { Patient } from '../api.types.js'
-import type { CircleGroupInput } from './group-patients-for-dashboard.js'
+import type { CircleGroupInput, DashboardGroupMode } from './group-patients-for-dashboard.js'
 
 export type DashboardPeopleLayout = 'cards' | 'list'
 
@@ -23,6 +23,32 @@ export const DEFAULT_DASHBOARD_PEOPLE_VIEW: DashboardPeopleViewPrefs = {
   circleFilterId: null,
   sortField: 'name',
   sortDirection: 'asc',
+}
+
+/** Opções expostas na UI — ordenação por nome substitui agrupamento A–Z. */
+export const DASHBOARD_ORGANIZE_GROUP_MODES = ['family', 'age'] as const satisfies readonly DashboardGroupMode[]
+
+export type DashboardOrganizeChip = 'group' | 'view' | 'filter' | 'sort'
+
+export function isOrganizeGroupNonDefault(groupMode: DashboardGroupMode): boolean {
+  return normalizeDashboardGroupMode(groupMode) !== 'family'
+}
+
+export function isOrganizeViewNonDefault(prefs: DashboardPeopleViewPrefs): boolean {
+  return prefs.layout !== 'cards'
+}
+
+export function isOrganizeFilterNonDefault(prefs: DashboardPeopleViewPrefs): boolean {
+  return prefs.ageFilter !== 'all' || prefs.circleFilterId !== null
+}
+
+export function isOrganizeSortNonDefault(prefs: DashboardPeopleViewPrefs): boolean {
+  return prefs.sortField !== 'name' || prefs.sortDirection !== 'asc'
+}
+
+/** Modo legado `alpha` → família + nome A–Z. */
+export function normalizeDashboardGroupMode(mode: DashboardGroupMode): DashboardGroupMode {
+  return mode === 'alpha' ? 'family' : mode
 }
 
 export function patientAgeYears(birthDate: string): number {

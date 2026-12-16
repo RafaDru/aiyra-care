@@ -17,6 +17,13 @@ import {
 import { ShareAltOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api.js'
+import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
+import {
+  DESIGN_CARE_CIRCLE_DEMO,
+  DESIGN_OWNED_PATIENTS,
+  DESIGN_PROFILE_SHARE_SENT,
+} from '../../fixtures/design-l0-fixtures.js'
+import './family-hub.css'
 
 const { Text, Paragraph } = Typography
 
@@ -45,6 +52,7 @@ interface ManageableCircle {
 
 export function ProfileShareCard() {
   const { t } = useTranslation()
+  const designPreview = useDesignPreviewMode()
   const [sent, setSent] = useState<ProfileShare[]>([])
   const [incoming, setIncoming] = useState<ProfileShare[]>([])
   const [ownedPatients, setOwnedPatients] = useState<OwnedPatient[]>([])
@@ -57,6 +65,20 @@ export function ProfileShareCard() {
   const [acceptForm] = Form.useForm()
 
   const load = useCallback(async () => {
+    if (designPreview) {
+      setSent([...DESIGN_PROFILE_SHARE_SENT])
+      setIncoming([])
+      setOwnedPatients([...DESIGN_OWNED_PATIENTS])
+      setCircles([
+        {
+          id: DESIGN_CARE_CIRCLE_DEMO.id,
+          name: DESIGN_CARE_CIRCLE_DEMO.name,
+          memberRole: 'owner',
+        },
+      ])
+      setLoading(false)
+      return
+    }
     setLoading(true)
     try {
       const [sentRows, incomingRows, circleRows, owned] = await Promise.all([
@@ -74,7 +96,7 @@ export function ProfileShareCard() {
     } finally {
       setLoading(false)
     }
-  }, [t])
+  }, [t, designPreview])
 
   useEffect(() => {
     void load()
@@ -150,10 +172,10 @@ export function ProfileShareCard() {
   }
 
   return (
-    <Card loading={loading}>
+    <Card loading={loading} className="family-access-card profile-share-card" data-testid="profile-share-card">
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div>
+        <div className="family-access-card__header">
+          <div className="family-access-card__header-text">
             <Typography.Title level={5} style={{ marginTop: 0 }}>
               <ShareAltOutlined /> {t('family.profileShare.title')}
             </Typography.Title>
@@ -161,23 +183,27 @@ export function ProfileShareCard() {
               {t('family.profileShare.subtitle')}
             </Paragraph>
           </div>
-          <Button
-            type="default"
-            icon={<ShareAltOutlined />}
-            onClick={() => setModalOpen(true)}
-            disabled={ownedPatients.length === 0}
-          >
-            {t('family.profileShare.create')}
-          </Button>
+          <div className="family-access-card__header-actions">
+            <Button
+              type="default"
+              icon={<ShareAltOutlined />}
+              onClick={() => setModalOpen(true)}
+              disabled={ownedPatients.length === 0}
+            >
+              {t('family.profileShare.create')}
+            </Button>
+          </div>
         </div>
 
         {incoming.length > 0 && (
           <>
             <Alert type="info" showIcon message={t('family.profileShare.incomingHint')} />
+            <div className="family-access-card__table-wrap">
             <Table
               size="small"
               rowKey="id"
               pagination={false}
+              scroll={{ x: 'max-content' }}
               dataSource={incoming}
               columns={[
                 { title: t('family.profileShare.patient'), dataIndex: 'patientName' },
@@ -199,13 +225,16 @@ export function ProfileShareCard() {
                 },
               ]}
             />
+            </div>
           </>
         )}
 
+        <div className="family-access-card__table-wrap">
         <Table
           size="small"
           rowKey="id"
           pagination={false}
+          scroll={{ x: 'max-content' }}
           dataSource={sent}
           locale={{ emptyText: t('family.profileShare.emptySent') }}
           columns={[
@@ -229,6 +258,7 @@ export function ProfileShareCard() {
             },
           ]}
         />
+        </div>
       </Space>
 
       <Modal

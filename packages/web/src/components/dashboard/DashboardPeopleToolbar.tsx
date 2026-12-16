@@ -1,17 +1,22 @@
-import { Segmented, Select, Space, Typography } from 'antd'
-import { AppstoreOutlined, UnorderedListOutlined } from '@ant-design/icons'
+import { useMemo, useState } from 'react'
+import { Drawer, Dropdown } from 'antd'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import type { DashboardGroupMode } from '../../lib/dashboard/group-patients-for-dashboard.js'
 import type {
-  DashboardPeopleAgeFilter,
-  DashboardPeopleLayout,
-  DashboardPeopleSortDirection,
-  DashboardPeopleSortField,
+  DashboardOrganizeChip,
   DashboardPeopleViewPrefs,
 } from '../../lib/dashboard/dashboard-people-view.js'
-import { DESIGN_DASHBOARD_FILTER_PRESETS } from '../../fixtures/design-l0-fixtures.js'
-
-const { Text } = Typography
+import {
+  isOrganizeFilterNonDefault,
+  isOrganizeGroupNonDefault,
+  isOrganizeSortNonDefault,
+  isOrganizeViewNonDefault,
+  normalizeDashboardGroupMode,
+} from '../../lib/dashboard/dashboard-people-view.js'
+import { useCompactAppShell } from '../../hooks/useCompactAppShell.js'
+import { DashboardPeopleOrganizeCategoryPanel } from './DashboardPeopleOrganizeCategoryPanel.js'
+import './dashboard-people-toolbar.css'
 
 interface CircleFilterOption {
   value: string
@@ -28,6 +33,53 @@ interface DashboardPeopleToolbarProps {
   visible: boolean
 }
 
+function chipSummary(
+  category: DashboardOrganizeChip,
+  mode: DashboardGroupMode,
+  prefs: DashboardPeopleViewPrefs,
+  circleFilterOptions: CircleFilterOption[],
+  t: TFunction,
+): string | null {
+  switch (category) {
+    case 'group': {
+      if (!isOrganizeGroupNonDefault(mode)) return null
+      const g = normalizeDashboardGroupMode(mode)
+      return t(`dashboard.groupMode.${g}`)
+    }
+    case 'view':
+      if (!isOrganizeViewNonDefault(prefs)) return null
+      return t(`dashboard.peopleLayout.${prefs.layout}`)
+    case 'filter': {
+      if (!isOrganizeFilterNonDefault(prefs)) return null
+      const parts: string[] = []
+      if (prefs.ageFilter !== 'all') {
+        parts.push(t(`dashboard.peopleFilter.${prefs.ageFilter}`))
+      }
+      if (prefs.circleFilterId) {
+        const name = circleFilterOptions.find((c) => c.value === prefs.circleFilterId)?.label
+        if (name) parts.push(name)
+      }
+      return parts.join(' · ') || null
+    }
+    case 'sort': {
+      if (!isOrganizeSortNonDefault(prefs)) return null
+      const key =
+        prefs.sortField === 'name'
+          ? prefs.sortDirection === 'asc'
+            ? 'dashboard.peopleSort.nameAsc'
+            : 'dashboard.peopleSort.nameDesc'
+          : prefs.sortDirection === 'asc'
+            ? 'dashboard.peopleSort.ageAsc'
+            : 'dashboard.peopleSort.ageDesc'
+      return t(key)
+    }
+    default:
+      return null
+  }
+}
+
+const CHIP_ORDER: DashboardOrganizeChip[] = ['group', 'view', 'filter', 'sort']
+
 export function DashboardPeopleToolbar({
   mode,
   onModeChange,
@@ -38,110 +90,106 @@ export function DashboardPeopleToolbar({
   visible,
 }: DashboardPeopleToolbarProps) {
   const { t } = useTranslation()
+  const compactShell = useCompactAppShell()
+  const [openCategory, setOpenCategory] = useState<DashboardOrganizeChip | null>(null)
+
+  const chips = useMemo(
+    () =>
+      CHIP_ORDER.map((category) => ({
+        category,
+        label: t(`dashboard.organize.chip.${category}`),
+        summary: chipSummary(category, mode, viewPrefs, circleFilterOptions, t),
+        nonDefault:
+          category === 'group'
+            ? isOrganizeGroupNonDefault(mode)
+            : category === 'view'
+              ? isOrganizeViewNonDefault(viewPrefs)
+              : category === 'filter'
+                ? isOrganizeFilterNonDefault(viewPrefs)
+                : isOrganizeSortNonDefault(viewPrefs),
+      })),
+    [mode, viewPrefs, circleFilterOptions, t],
+  )
 
   if (!visible) return null
 
-  const ageFilterOptions: { value: DashboardPeopleAgeFilter; label: string }[] =
-    designPreview
-      ? DESIGN_DASHBOARD_FILTER_PRESETS.map((p) => ({
-          value: p.id,
-          label: t(p.labelKey),
-        }))
-      : [
-          { value: 'all', label: t('dashboard.peopleFilter.all') },
-          { value: 'children', label: t('dashboard.peopleFilter.children') },
-          { value: 'adolescents', label: t('dashboard.peopleFilter.adolescents') },
-          { value: 'adults', label: t('dashboard.peopleFilter.adults') },
-          { value: 'elderly', label: t('dashboard.peopleFilter.elderly') },
-        ]
+  const panelTitle = (category: DashboardOrganizeChip) =>
+    t(`dashboard.organize.chip.${category}`)
 
-  const sortValue = `${viewPrefs.sortField}:${viewPrefs.sortDirection}` as const
+  const renderPanel = (category: DashboardOrganizeChip) => (
+    <div className="dashboard-organize-panel-single">
+      <DashboardPeopleOrganizeCategoryPanel
+        category={category}
+        mode={mode}
+        onModeChange={onModeChange}
+        viewPrefs={viewPrefs}
+        onViewPrefsChange={onViewPrefsChange}
+        circleFilterOptions={circleFilterOptions}
+        designPreview={designPreview}
+      />
+    </div>
+  )
+
+  const renderChipButton = (chip: (typeof chips)[number]) => (
+    <button
+      type="button"
+      className={`dashboard-people-toolbar__chip${chip.nonDefault ? ' dashboard-people-toolbar__chip--active' : ''}${openCategory === chip.category ? ' dashboard-people-toolbar__chip--open' : ''}`}
+      data-testid={`dashboard-organize-chip-${chip.category}`}
+      aria-expanded={openCategory === chip.category}
+      onClick={
+        compactShell
+          ? () => setOpenCategory(chip.category)
+          : undefined
+      }
+    >
+      <span className="dashboard-people-toolbar__chip-label">{chip.label}</span>
+      {chip.summary ? (
+        <span className="dashboard-people-toolbar__chip-summary">{chip.summary}</span>
+      ) : null}
+    </button>
+  )
 
   return (
-    <div
-      className="dashboard-people-toolbar"
-      style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}
-      data-testid="dashboard-group-mode-toolbar"
-    >
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <Text type="secondary">{t('dashboard.peopleViewLabel')}</Text>
-        <Segmented
-          value={viewPrefs.layout}
-          onChange={(value) => onViewPrefsChange({ layout: value as DashboardPeopleLayout })}
-          options={[
-            {
-              label: t('dashboard.peopleLayout.cards'),
-              value: 'cards',
-              icon: <AppstoreOutlined />,
-            },
-            {
-              label: t('dashboard.peopleLayout.list'),
-              value: 'list',
-              icon: <UnorderedListOutlined />,
-            },
-          ]}
-        />
-      </div>
-
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-        <Text type="secondary">{t('dashboard.groupByLabel')}</Text>
-        <Segmented
-          value={mode}
-          onChange={(value) => onModeChange(value as DashboardGroupMode)}
-          options={[
-            { label: t('dashboard.groupMode.family'), value: 'family' },
-            { label: t('dashboard.groupMode.age'), value: 'age' },
-            { label: t('dashboard.groupMode.alpha'), value: 'alpha' },
-          ]}
-        />
-      </div>
-
-      <Space wrap size={[12, 8]}>
-        <Select
-          size="small"
-          style={{ minWidth: 132 }}
-          value={viewPrefs.ageFilter}
-          onChange={(ageFilter) => onViewPrefsChange({ ageFilter })}
-          options={ageFilterOptions}
-          aria-label={t('dashboard.peopleFilter.label')}
-          data-testid="dashboard-people-age-filter"
-        />
-        {circleFilterOptions.length > 1 && (
-          <Select
-            size="small"
-            allowClear
-            placeholder={t('dashboard.peopleFilter.allFamilies')}
-            style={{ minWidth: 140 }}
-            value={viewPrefs.circleFilterId ?? undefined}
-            onChange={(circleFilterId) =>
-              onViewPrefsChange({ circleFilterId: circleFilterId ?? null })
-            }
-            options={circleFilterOptions}
-            aria-label={t('dashboard.peopleFilter.familyLabel')}
-            data-testid="dashboard-people-circle-filter"
-          />
+    <div className="dashboard-people-toolbar" data-testid="dashboard-group-mode-toolbar">
+      <div
+        className="dashboard-people-toolbar__chips"
+        role="toolbar"
+        aria-label={t('dashboard.organize.toolbarAria')}
+      >
+        {chips.map((chip) =>
+          compactShell ? (
+            <span key={chip.category} className="dashboard-people-toolbar__chip-wrap">
+              {renderChipButton(chip)}
+            </span>
+          ) : (
+            <Dropdown
+              key={chip.category}
+              trigger={['click']}
+              open={openCategory === chip.category}
+              onOpenChange={(open) => setOpenCategory(open ? chip.category : null)}
+              dropdownRender={() => renderPanel(chip.category)}
+              overlayClassName="dashboard-organize-dropdown"
+            >
+              <span className="dashboard-people-toolbar__chip-wrap">{renderChipButton(chip)}</span>
+            </Dropdown>
+          ),
         )}
-        <Select
-          size="small"
-          style={{ minWidth: 148 }}
-          value={sortValue}
-          onChange={(raw) => {
-            const [field, direction] = String(raw).split(':') as [
-              DashboardPeopleSortField,
-              DashboardPeopleSortDirection,
-            ]
-            onViewPrefsChange({ sortField: field, sortDirection: direction })
-          }}
-          options={[
-            { value: 'name:asc', label: t('dashboard.peopleSort.nameAsc') },
-            { value: 'name:desc', label: t('dashboard.peopleSort.nameDesc') },
-            { value: 'age:asc', label: t('dashboard.peopleSort.ageAsc') },
-            { value: 'age:desc', label: t('dashboard.peopleSort.ageDesc') },
-          ]}
-          aria-label={t('dashboard.peopleSort.label')}
-          data-testid="dashboard-people-sort"
-        />
-      </Space>
+      </div>
+
+      {compactShell && (
+        <Drawer
+          className="dashboard-organize-sheet"
+          placement="bottom"
+          height="auto"
+          open={openCategory !== null}
+          onClose={() => setOpenCategory(null)}
+          title={openCategory ? panelTitle(openCategory) : undefined}
+          destroyOnClose
+          data-testid="dashboard-organize-sheet"
+        >
+          {openCategory ? renderPanel(openCategory) : null}
+        </Drawer>
+      )}
     </div>
   )
 }

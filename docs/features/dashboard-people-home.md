@@ -18,7 +18,7 @@ Proposta: [`dashboard-family-home-redesign-2026-10-08.md`](../product/dashboard-
 
 - Título `dashboard.peopleTitle` («Quem você cuida») + subtítulo curto.
 - Default de agrupamento: **por idade** com 1 círculo; **por família** com ≥2; persistência `localStorage` `aiyracare.dashboard_group_mode`.
-- **Ver como** cards ou lista; filtros por faixa etária (e por círculo quando ≥2); ordenação nome/idade — prefs `aiyracare.dashboard_people_view` (galeria: `sessionStorage` `aiyracare.design.dashboard_people_view`).
+- **Toolbar compacta:** linha de chips **Agrupar · Visualizar · Filtrar · Ordenar** — cada um abre só suas opções (sheet PWA / dropdown web). Prefs `aiyracare.dashboard_people_view` (galeria: `sessionStorage`).
 - Com perfis: atalhos dia a dia no **FAB** compact; bloco «Hoje» no corpo só quando há itens hoje (sem seletor de pessoa redundante).
 - Perfis sem círculo: grupo «Sem família definida» + link para `/family`.
 - CTA **Adicionar pessoa** (secundário); modal com select de família quando ≥2 círculos; validação de nascimento alinhada ao onboarding (`patientBirthDateFormRules`).
