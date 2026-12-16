@@ -13,6 +13,7 @@ import {
   DESIGN_PATIENT_CHROME_COMPARE_PATH,
   DESIGN_PATIENT_CHROME_PATH,
 } from '../../lib/design-preview-env.js'
+import { isDesignL0GalleryPath } from '../../lib/design-preview-nav.js'
 import { DESIGN_PATIENT_FAMILY } from '../../fixtures/design-patient-chrome.js'
 
 function routePatientIdFromLocation(
@@ -37,16 +38,18 @@ export function useAvaPatientLens() {
     designPreview &&
     (location.pathname.startsWith(DESIGN_PATIENT_CHROME_PATH) ||
       location.pathname.startsWith(DESIGN_PATIENT_CHROME_COMPARE_PATH))
-  const routePatientId = onDesignPatientChrome
-    ? DESIGN_FIXTURE_PATIENT_ID
-    : routePatientIdFromLocation(params as Record<string, string | undefined>, location.search)
+  const onDesignL0Gallery = designPreview && isDesignL0GalleryPath(location.pathname)
+  const routePatientId =
+    onDesignPatientChrome || onDesignL0Gallery
+      ? DESIGN_FIXTURE_PATIENT_ID
+      : routePatientIdFromLocation(params as Record<string, string | undefined>, location.search)
 
   const [patients, setPatients] = useState<Patient[]>([])
   const [overrideId, setOverrideId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   const refreshPatients = useCallback(() => {
-    if (onDesignPatientChrome) {
+    if (onDesignPatientChrome || onDesignL0Gallery) {
       setPatients(DESIGN_PATIENT_FAMILY)
       setLoading(false)
       return Promise.resolve()
@@ -57,7 +60,7 @@ export function useAvaPatientLens() {
       .then((list) => setPatients(list))
       .catch(() => setPatients([]))
       .finally(() => setLoading(false))
-  }, [onDesignPatientChrome])
+  }, [onDesignPatientChrome, onDesignL0Gallery])
 
   useEffect(() => {
     void refreshPatients()
