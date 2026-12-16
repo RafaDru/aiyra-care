@@ -1,3 +1,7 @@
+.dashboard-day-to-day-section--today-only {
+  display: block;
+}
+
 .dashboard-day-to-day-section {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));

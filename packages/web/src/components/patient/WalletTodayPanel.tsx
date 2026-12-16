@@ -38,6 +38,10 @@ interface Props {
   patients?: Patient[]
   routePatientId?: string | null
   onPatientChange?: (id: string) => void
+  /** Dashboard: chips de lente redundantes com a grade abaixo. */
+  showPatientPicker?: boolean
+  /** Não renderiza card vazio (só após load). */
+  hideWhenEmpty?: boolean
 }
 
 function isToday(iso: string): boolean {
@@ -61,10 +65,14 @@ export function WalletTodayPanel({
   patients,
   routePatientId,
   onPatientChange,
+  showPatientPicker: showPatientPickerProp,
+  hideWhenEmpty = false,
 }: Props) {
   const { t } = useTranslation()
   const lensPatients = patients ?? []
-  const showPatientPicker = lensPatients.length > 1 && Boolean(onPatientChange)
+  const showPatientPicker =
+    showPatientPickerProp ??
+    (lensPatients.length > 1 && Boolean(onPatientChange))
   const activePatient = lensPatients.find((p) => p.id === patientId) ?? null
   const viewingSelf = Boolean(activePatient?.isSelf)
   const followingName = activePatient?.name.trim().split(/\s+/)[0] ?? activePatient?.name
@@ -163,6 +171,10 @@ export function WalletTodayPanel({
     } finally {
       setActingId(null)
     }
+  }
+
+  if (hideWhenEmpty && (loading || items.length === 0)) {
+    return null
   }
 
   return (

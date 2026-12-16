@@ -25,8 +25,7 @@ test.describe('pwa-mobile-patient-ux', () => {
     })
 
     await expect(page.getByText(unique)).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByTestId('day-to-day-discovery-hub')).toBeVisible({ timeout: 15_000 })
-    await expect(page.locator('.wallet-today-panel')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByTestId('app-mobile-fab-stack')).toBeVisible({ timeout: 15_000 })
   })
 
   test('sub-abas compact em perfil (X4)', async ({ page }) => {

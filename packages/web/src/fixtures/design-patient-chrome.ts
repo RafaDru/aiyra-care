@@ -3,6 +3,15 @@ import { DESIGN_FIXTURE_PATIENT_ID } from '../lib/design-preview-env.js'
 
 const now = '2026-11-27T12:00:00.000Z'
 
+function ageCategoryFromBirthDate(birthDate: string): Patient['ageCategory'] {
+  const years = Math.floor(
+    (Date.now() - new Date(birthDate).getTime()) / (365.25 * 24 * 60 * 60 * 1000),
+  )
+  if (years < 12) return 'children'
+  if (years < 18) return 'adolescents'
+  return 'adults'
+}
+
 function fixturePatient(
   id: string,
   name: string,
@@ -21,7 +30,7 @@ function fixturePatient(
     parentIds: [],
     cpf: null,
     cns: null,
-    ageCategory: 'children',
+    ageCategory: ageCategoryFromBirthDate(birthDate),
     createdAt: now,
     updatedAt: now,
     isOwner: false,
