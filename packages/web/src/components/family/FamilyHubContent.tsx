@@ -7,12 +7,14 @@ import { FamilyGlossaryCard } from './FamilyGlossaryCard.js'
 import { FamilyInviteCard } from './FamilyInviteCard.js'
 import { ProfileShareCard } from './ProfileShareCard.js'
 import { useActiveCareCircle } from '../../contexts/ActiveCareCircleContext.js'
+import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
 import './family-hub.css'
 
 /** Conteúdo compartilhado do hub «Sua família». */
 export function FamilyHubContent() {
   const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
+  const designPreview = useDesignPreviewMode()
   const { hasMultipleCircles, circles, activeCircleId, setActiveCircleId } = useActiveCareCircle()
 
   const circleFromUrl = searchParams.get('circle')
@@ -33,7 +35,7 @@ export function FamilyHubContent() {
 
   return (
     <div className="family-hub-content" data-testid="family-hub-content">
-      {hasMultipleCircles && (
+      {hasMultipleCircles && !designPreview && (
         <div className="family-hub-content__circle-switch">
           <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 8 }}>
             {t('family.hub.activeCircleLabel')}

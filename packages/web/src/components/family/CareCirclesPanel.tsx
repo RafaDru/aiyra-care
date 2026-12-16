@@ -22,6 +22,8 @@ import { useActiveCareCircle } from '../../contexts/ActiveCareCircleContext.js'
 import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
 import { DESIGN_CARE_CIRCLE_DEMO } from '../../fixtures/design-l0-fixtures.js'
 import { DESIGN_PATIENT_FAMILY } from '../../fixtures/design-patient-chrome.js'
+import { formatDesignFixtureLabel } from '../../lib/design-display-label.js'
+import './family-hub.css'
 
 const { Text, Paragraph } = Typography
 
@@ -218,11 +220,16 @@ export function CareCirclesPanel() {
     }
   }, [hasMultipleCircles, activeCircleId])
 
+  const memberDisplayName = (raw: string | null | undefined, email?: string | null, accountId?: string) => {
+    const base = raw ?? email ?? accountId?.slice(0, 8) ?? ''
+    return formatDesignFixtureLabel(base, designPreview) || base
+  }
+
   return (
-    <Card loading={loading}>
+    <Card loading={loading} className="family-circles-card">
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div>
+        <div className="family-access-card__header family-circles-card__header">
+          <div className="family-access-card__header-text">
             <Typography.Title level={5} style={{ marginTop: 0 }}>
               <TeamOutlined /> {t('family.circles.title')}
             </Typography.Title>
@@ -230,9 +237,11 @@ export function CareCirclesPanel() {
               {t('family.circles.subtitle')}
             </Paragraph>
           </div>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
-            {t('family.circles.create')}
-          </Button>
+          <div className="family-access-card__header-actions">
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+              {t('family.circles.create')}
+            </Button>
+          </div>
         </div>
 
         {circles.length === 0 ? (
@@ -342,7 +351,7 @@ export function CareCirclesPanel() {
                       renderItem={(m) => (
                         <List.Item>
                           <Space>
-                            <Text>{m.displayName ?? m.email ?? m.accountId.slice(0, 8)}</Text>
+                            <Text>{memberDisplayName(m.displayName, m.email, m.accountId)}</Text>
                             <Tag>{roleLabel(m.role)}</Tag>
                           </Space>
                         </List.Item>

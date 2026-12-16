@@ -786,6 +786,7 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   pointer-events: none;
   overflow: visible;
   z-index: 3;
+  align-self: stretch;
 }
 
 .app-mobile-bottom-nav__neri {
@@ -798,14 +799,29 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   gap: 2px;
   width: 100%;
   max-width: 88px;
-  min-height: var(--compact-nav-h, 56px);
-  padding: 6px 2px var(--compact-bottom-nav-padding-bottom, 8px);
+  min-height: calc(var(--compact-nav-arch-rise, 69px) + var(--compact-nav-h, 56px));
+  padding: calc(var(--compact-nav-arch-rise, 69px) - var(--compact-neri-nav-r, 27px)) 2px
+    var(--compact-bottom-nav-padding-bottom, 8px);
   border: none;
   background: transparent;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   overflow: visible;
   box-sizing: border-box;
+}
+
+/** Área de toque cobre o círculo que ultrapassa o rail (metade superior do avatar). */
+.app-mobile-bottom-nav__neri::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(-1 * var(--compact-neri-nav-r, 27px) + 4px);
+  transform: translateX(-50%);
+  width: calc(var(--compact-neri-hull-size, 54px) + 14px);
+  height: calc(var(--compact-neri-hull-size, 54px) + 14px);
+  border-radius: 50%;
+  z-index: 8;
+  background: transparent;
 }
 
 .app-mobile-bottom-nav__neri-inner {

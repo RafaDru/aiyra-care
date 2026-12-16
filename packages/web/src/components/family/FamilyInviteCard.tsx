@@ -26,6 +26,9 @@ import {
   DESIGN_FAMILY_INVITES,
   DESIGN_OWNED_PATIENTS,
 } from '../../fixtures/design-l0-fixtures.js'
+import { useCompactAppShell } from '../../hooks/useCompactAppShell.js'
+import { FamilyAccessMobileList } from './FamilyAccessMobileList.js'
+import { FamilyHubHelpEntry } from './FamilyHubHelpEntry.js'
 import './family-hub.css'
 
 const { Text, Paragraph } = Typography
@@ -54,6 +57,7 @@ interface InviteCircle {
 export function FamilyInviteCard() {
   const { t } = useTranslation()
   const designPreview = useDesignPreviewMode()
+  const compactRows = useCompactAppShell()
   const { activeCircleId, setActiveCircleId, hasMultipleCircles } = useActiveCareCircle()
   const [invites, setInvites] = useState<FamilyInvite[]>([])
   const [circles, setCircles] = useState<InviteCircle[]>([])
@@ -170,6 +174,12 @@ export function FamilyInviteCard() {
   return (
     <Card className="family-access-card family-invite-card" data-testid="family-invite-card">
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+        <FamilyHubHelpEntry
+          testId="family-invite-help"
+          title={t('family.invite.helpTitle')}
+          teaser={t('family.invite.helpTeaser')}
+          body={t('family.invite.helpBody')}
+        />
         <div className="family-access-card__header">
           <div className="family-access-card__header-text">
             <Typography.Title level={5} style={{ marginTop: 0 }}>
@@ -210,40 +220,78 @@ export function FamilyInviteCard() {
           />
         )}
 
-        <div className="family-access-card__table-wrap">
-        <Table
-          size="small"
-          loading={loading}
-          rowKey="id"
-          pagination={false}
-          scroll={{ x: 'max-content' }}
-          dataSource={invites}
-          locale={{ emptyText: t('family.invite.empty') }}
-          columns={[
-            { title: t('family.invite.colEmail'), dataIndex: 'inviteeEmail' },
-            {
-              title: t('family.invite.colProfiles'),
-              render: (_, row) => row.patientIds.map((id) => (
-                <Tag key={id}>{patientName(id)}</Tag>
-              )),
-            },
-            {
-              title: t('family.invite.colStatus'),
-              dataIndex: 'status',
-              render: (s: string) => <Tag>{s}</Tag>,
-            },
-            {
-              title: '',
-              render: (_, row) =>
-                row.status === 'pending' ? (
-                  <Button type="link" danger size="small" onClick={() => void handleRevoke(row.id)}>
-                    {t('family.invite.revoke')}
-                  </Button>
-                ) : null,
-            },
-          ]}
-        />
-        </div>
+        {compactRows ? (
+          <FamilyAccessMobileList
+            rows={invites}
+            empty={loading ? null : <Text type="secondary">{t('family.invite.empty')}</Text>}
+            fields={[
+              { key: 'email', label: t('family.invite.colEmail'), render: (r) => r.inviteeEmail },
+              {
+                key: 'profiles',
+                label: t('family.invite.colProfiles'),
+                render: (r) => (
+                  <Space size={[4, 4]} wrap>
+                    {r.patientIds.map((id) => (
+                      <Tag key={id}>{patientName(id)}</Tag>
+                    ))}
+                  </Space>
+                ),
+              },
+              {
+                key: 'status',
+                label: t('family.invite.colStatus'),
+                render: (r) => <Tag>{r.status}</Tag>,
+              },
+              {
+                key: 'actions',
+                label: t('common.actions'),
+                render: (r) =>
+                  r.status === 'pending' ? (
+                    <Button type="link" danger size="small" onClick={() => void handleRevoke(r.id)}>
+                      {t('family.invite.revoke')}
+                    </Button>
+                  ) : (
+                    '—'
+                  ),
+              },
+            ]}
+          />
+        ) : (
+          <div className="family-access-card__table-wrap">
+            <Table
+              size="small"
+              loading={loading}
+              rowKey="id"
+              pagination={false}
+              scroll={{ x: 'max-content' }}
+              dataSource={invites}
+              locale={{ emptyText: t('family.invite.empty') }}
+              columns={[
+                { title: t('family.invite.colEmail'), dataIndex: 'inviteeEmail' },
+                {
+                  title: t('family.invite.colProfiles'),
+                  render: (_, row) => row.patientIds.map((id) => (
+                    <Tag key={id}>{patientName(id)}</Tag>
+                  )),
+                },
+                {
+                  title: t('family.invite.colStatus'),
+                  dataIndex: 'status',
+                  render: (s: string) => <Tag>{s}</Tag>,
+                },
+                {
+                  title: '',
+                  render: (_, row) =>
+                    row.status === 'pending' ? (
+                      <Button type="link" danger size="small" onClick={() => void handleRevoke(row.id)}>
+                        {t('family.invite.revoke')}
+                      </Button>
+                    ) : null,
+                },
+              ]}
+            />
+          </div>
+        )}
       </Space>
 
       <Modal
