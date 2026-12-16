@@ -827,8 +827,9 @@
       "conferindo": "Cross-checking data…"
     },
     "send": "Send",
-    "allowDataSharing": "Use free model (Zen) with data sharing",
-    "allowDataSharingHint": "When unchecked, we use OpenCode Go or other providers with zero retention for health data. When checked, free DeepSeek on Zen may use your messages to improve the model (OpenCode).",
+    "ecoModeLabel": "Eco mode",
+    "ecoModeHelpAria": "Learn more about eco mode",
+    "ecoModeHelpBody": "Turning this on lowers AI token usage. Health-related messages may be used to train or improve language models. When off, we prioritize providers that do not retain your health data for training.",
     "report": "Report",
     "conversationLabel": "Conversation",
     "newConversation": "New conversation",
@@ -891,6 +892,25 @@
       "warm": "Warm",
       "reflective": "Reflective",
       "researching": "Researching"
+    },
+    "sessionActive": "active session",
+    "sessionNew": "new chat",
+    "mobileMenu": "Chat menu",
+    "mobileCarousel": "Chat shortcuts",
+    "mobileMenuSheetTitle": "Neri chat",
+    "mobileChipStubVacinas": "Vaccines shortcut in chat — coming soon.",
+    "mobileChipStubFalarScroll": "Scroll to see «Speak about» suggestions.",
+    "mobileFalarSheetTitle": "Speak about or attach",
+    "mobileFalarSuggestions": "See suggestions in chat",
+    "designFixturePinAdded": "{{label}} — pinned to context (preview)",
+    "designLensMultiHint": "Preview: multi-select people (local state, no API).",
+    "designPatLiteModelHint": "Same control as the Neri composer — PAT preview only.",
+    "mobileChip": {
+      "pessoa": "Person",
+      "falar": "Speak about",
+      "conversas": "Chats",
+      "anexar": "Attach",
+      "vacinas": "Vaccines"
     }
   },
   "hygiene": {

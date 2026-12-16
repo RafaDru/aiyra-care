@@ -40,6 +40,7 @@ import { AppMobileServicesSheet } from './AppMobileServicesSheet.js'
 import { AppMobileCaptureFabStack } from './AppMobileCaptureFabStack.js'
 import { useAvaPatientLens } from '../ava/useAvaPatientLens.js'
 import { requestAvaOpen } from '../../lib/ava-dock-bus.js'
+import { subscribeAvaDrawerOpen } from '../../lib/ava-drawer-bus.js'
 import {
   CompactPatientChromeProvider,
   useCompactPatientChrome,
@@ -74,6 +75,7 @@ function AppLayoutFrame() {
   const [collapsed, setCollapsed] = useState(false)
   const [servicesSheetOpen, setServicesSheetOpen] = useState(false)
   const [supportOpen, setSupportOpen] = useState(false)
+  const [neriChatMode, setNeriChatMode] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
   const designPreview = useDesignPreviewMode()
   const compactShell = useCompactAppShell()
@@ -88,6 +90,8 @@ function AppLayoutFrame() {
   const { darkMode } = useTheme()
   const familyPendingCount = useFamilyPendingCount(configured && Boolean(user))
   useScreenTelemetry()
+
+  useEffect(() => subscribeAvaDrawerOpen(setNeriChatMode), [])
 
   const userMenuItems: MenuProps['items'] = [
     {
@@ -167,9 +171,10 @@ function AppLayoutFrame() {
     <Layout
       className={
         compactShell
-          ? `app-layout app-layout--compact app-layout--neri-fab-refinement ${chromeLevel} ${chromeExpanded} ${navDense}${designPreview ? ' design-preview-viewport' : ''}`.trim()
+          ? `app-layout app-layout--compact app-layout--neri-fab-refinement ${chromeLevel} ${chromeExpanded} ${navDense}${designPreview ? ' design-preview-viewport' : ''}${neriChatMode ? ' app-layout--neri-chat-mode' : ''}`.trim()
           : 'app-layout'
       }
+      data-chat-mode={neriChatMode ? 'true' : undefined}
       style={
         compactShell
           ? ({
@@ -359,6 +364,7 @@ function AppLayoutFrame() {
       )}
       {compactShell &&
         shellActive &&
+        !neriChatMode &&
         !(designPreview && location.pathname === DESIGN_NERI_CHAT_PATH) && (
           <AppMobileCaptureFabStack />
         )}

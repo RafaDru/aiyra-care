@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Avatar, Button, Checkbox, Input, Modal, Select, Typography, App } from 'antd'
-import { FileTextOutlined, PictureOutlined, SendOutlined } from '@ant-design/icons'
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { Avatar, Button, Checkbox, Drawer, Input, Modal, Popover, Select, Switch, Typography, App } from 'antd'
+import { FileTextOutlined, PictureOutlined, QuestionCircleOutlined, SendOutlined } from '@ant-design/icons'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api.js'
@@ -36,6 +36,10 @@ import { AvaReportModal } from './AvaReportModal.js'
 import { AvaContextChips } from './AvaContextChips.js'
 import { AvaContextAccelerators } from './AvaContextAccelerators.js'
 import { AvaProposedActions } from './AvaProposedActions.js'
+import {
+  DESIGN_FIXTURE_CONVERSATIONS,
+  DESIGN_FIXTURE_CONVERSATION_MESSAGES,
+} from '../../fixtures/design-neri-chat.js'
 import './ava-chat.css'
 import './ava-report.css'
 
@@ -45,6 +49,14 @@ interface ChatMessage {
   revised?: boolean
   proposedActions?: AvaProposedAction[]
   streaming?: boolean
+}
+
+export interface AvaChatPanelHandle {
+  startNewConversation: () => void
+  requestAttachImage: () => void
+  scrollToAccelerators: () => void
+  selectConversation: (id: string) => void
+  addFixtureContextPin: (label: string, entityType?: AvaSessionPin['entityType']) => void
 }
 
 interface Props {
@@ -58,6 +70,12 @@ interface Props {
   conversationId?: string | null
   onConversationIdChange?: (id: string | null) => void
   onAcceleratorConsumed?: () => void
+  /** Drawer compacto: header Neri no shell — esconde avatar lateral e barra de conversa. */
+  mobileHeroHeader?: boolean
+  onConversationCatalogChange?: (items: AvaConversation[]) => void
+  /** Galeria `/design/patient-chrome` sem API — thread mock local. */
+  designFixtureChat?: boolean
+  onThinkingChange?: (thinking: boolean) => void
 }
 
 interface PendingAttachment {
@@ -77,18 +95,26 @@ function initialsOf(name: string | null | undefined): string {
     .join('')
 }
 
-export function AvaChatPanel({
-  patientId,
-  healthThreadId,
-  variant = 'card',
-  showTitle = true,
-  initialMessage,
-  entityPin,
-  autoSend = false,
-  conversationId = null,
-  onConversationIdChange,
-  onAcceleratorConsumed,
-}: Props) {
+export const AvaChatPanel = forwardRef<AvaChatPanelHandle, Props>(function AvaChatPanel(
+  {
+    patientId,
+    healthThreadId,
+    variant = 'card',
+    showTitle = true,
+    initialMessage,
+    entityPin,
+    autoSend = false,
+    conversationId = null,
+    onConversationIdChange,
+    onAcceleratorConsumed,
+    mobileHeroHeader = false,
+    onConversationCatalogChange,
+    designFixtureChat = false,
+    onThinkingChange,
+  },
+  ref,
+) {
+  const designFixture = designFixtureChat
   const { t } = useTranslation()
   const { message } = App.useApp()
   const { account } = useAuth()
@@ -105,6 +131,7 @@ export function AvaChatPanel({
   const [contextPins, setContextPins] = useState<AvaSessionPin[]>([])
   const [attachment, setAttachment] = useState<PendingAttachment | null>(null)
   const [imageWarningOpen, setImageWarningOpen] = useState(false)
+  const [ecoHelpOpen, setEcoHelpOpen] = useState(false)
   const [imageWarningDismiss, setImageWarningDismiss] = useState(false)
   const [uploadingAttachment, setUploadingAttachment] = useState(false)
   const [showInactivityHint, setShowInactivityHint] = useState(false)
@@ -126,6 +153,10 @@ export function AvaChatPanel({
     return thinkingPhrase
   }, [activityTrace, thinkingPhrase])
   const avaExpression = useAvaExpression(loading, statusLabel, { context: 'chat' })
+
+  useEffect(() => {
+    onThinkingChange?.(loading)
+  }, [loading, onThinkingChange])
   const freshness = useAccountFreshnessSnapshot()
   const caregiverName = caregiverFirstName(account?.displayName, account?.email)
   const quotaBlocked = isLlmQuotaExhausted(quota)
@@ -137,16 +168,34 @@ export function AvaChatPanel({
   }, [initialMessage])
 
   const loadQuota = useCallback(() => {
+    if (designFixture) {
+      setQuota(null)
+      return
+    }
     api.llm.quota().then(setQuota).catch(() => setQuota(null))
-  }, [])
+  }, [designFixture])
 
   useEffect(() => { loadQuota() }, [loadQuota])
 
   const loadConversationList = useCallback(() => {
+    if (designFixture) {
+      const items = DESIGN_FIXTURE_CONVERSATIONS.map((c) =>
+        c.patientId === patientId ? c : { ...c, patientId },
+      )
+      setConversationOptions(items)
+      onConversationCatalogChange?.(items)
+      return
+    }
     api.ava.listConversations(patientId)
-      .then((r) => setConversationOptions(r.items))
-      .catch(() => setConversationOptions([]))
-  }, [patientId])
+      .then((r) => {
+        setConversationOptions(r.items)
+        onConversationCatalogChange?.(r.items)
+      })
+      .catch(() => {
+        setConversationOptions([])
+        onConversationCatalogChange?.([])
+      })
+  }, [patientId, onConversationCatalogChange, designFixture])
 
   const loadConversationMessages = useCallback((id: string, opts?: { force?: boolean }) => {
     api.ava.getMessages(id)
@@ -167,6 +216,11 @@ export function AvaChatPanel({
   }, [])
 
   const loadContextPins = useCallback(() => {
+    if (designFixture) {
+      setContextPins([])
+      setShowInactivityHint(false)
+      return
+    }
     if (!conversationId) {
       setContextPins([])
       setShowInactivityHint(false)
@@ -186,7 +240,7 @@ export function AvaChatPanel({
         setContextPins([])
         setShowInactivityHint(false)
       })
-  }, [conversationId])
+  }, [conversationId, designFixture])
 
   useEffect(() => {
     loadContextPins()
@@ -203,6 +257,16 @@ export function AvaChatPanel({
   }, [patientId, loadConversationList])
 
   useEffect(() => {
+    if (designFixture) {
+      if (!conversationId && !userClearedConversationRef.current) {
+        onConversationIdChange?.('design-conversation-febre')
+      }
+      if (conversationId && !userClearedConversationRef.current) {
+        const mock = DESIGN_FIXTURE_CONVERSATION_MESSAGES[conversationId]
+        if (mock && messages.length === 0 && !loading) setMessages(mock)
+      }
+      return
+    }
     if (conversationId) {
       if (!loading && messages.length === 0) loadConversationMessages(conversationId)
       return
@@ -225,6 +289,19 @@ export function AvaChatPanel({
   const send = async (overrideText?: string, pinForTurn?: AvaEntityPin) => {
     const text = (overrideText ?? input).trim()
     if (!text || loading) return
+    if (designFixture) {
+      if (!overrideText) setInput('')
+      setMessages((prev) => [...prev, { role: 'user', text }])
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          text: 'No preview PAT, a Neri usa o header integrado — com login, a resposta viria da API ao vivo.',
+        },
+      ])
+      if (!conversationId) onConversationIdChange?.('design-conversation-febre')
+      return
+    }
     if (isLlmQuotaExhausted(quota)) {
       message.warning(t('ava.quotaExhausted'))
       return
@@ -348,6 +425,14 @@ export function AvaChatPanel({
   }
 
   const handleFileSelected = async (file: File) => {
+    if (designFixture) {
+      setAttachment({
+        documentId: `design-doc-${Date.now()}`,
+        filename: file.name || 'documento-preview.jpg',
+      })
+      message.success(t('ava.attachmentReady', { name: file.name || 'documento' }))
+      return
+    }
     if (!file.type.startsWith('image/')) {
       message.warning(t('ava.imageAttachFailed'))
       return
@@ -372,6 +457,12 @@ export function AvaChatPanel({
     setAttachment(null)
     setContextPins([])
     resumeAttemptedRef.current = true
+  }
+
+  const scrollToAccelerators = () => {
+    messagesEndRef.current?.parentElement
+      ?.querySelector('.ava-context-accelerators')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
   const archiveCurrentConversation = async () => {
@@ -407,9 +498,46 @@ export function AvaChatPanel({
 
   const handleConversationSelect = (id: string) => {
     suppressMessageHydrationRef.current = false
+    userClearedConversationRef.current = false
     onConversationIdChange?.(id)
+    if (designFixture) {
+      setMessages(DESIGN_FIXTURE_CONVERSATION_MESSAGES[id] ?? [])
+      return
+    }
     loadConversationMessages(id, { force: true })
   }
+
+  const addFixtureContextPin = (label: string, entityType: AvaSessionPin['entityType'] = 'exam') => {
+    const cid = conversationId ?? 'design-conversation-febre'
+    if (!conversationId) onConversationIdChange?.(cid)
+    const pin: AvaSessionPin = {
+      id: `design-pin-${Date.now()}`,
+      conversationId: cid,
+      entityType,
+      entityId: `design-entity-${Date.now()}`,
+      patientId,
+      label,
+      source: 'user',
+      active: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }
+    setContextPins((prev) => [...prev, pin])
+  }
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      startNewConversation,
+      requestAttachImage,
+      scrollToAccelerators,
+      selectConversation: handleConversationSelect,
+      addFixtureContextPin,
+    }),
+    // requestAttachImage / scroll tied to stable closures in render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [patientId, conversationId],
+  )
 
   useEffect(() => {
     if (!autoSend || autoSendDoneRef.current) return
@@ -455,7 +583,49 @@ export function AvaChatPanel({
   const panelClass = [
     'ava-chat-panel',
     variant === 'embedded' && 'ava-chat-panel--embedded',
+    mobileHeroHeader && 'ava-chat-panel--mobile-hero',
   ].filter(Boolean).join(' ')
+
+  const ecoHelpBody = (
+    <Typography.Paragraph type="secondary" style={{ marginBottom: 0, maxWidth: 360 }}>
+      {t('ava.ecoModeHelpBody')}
+    </Typography.Paragraph>
+  )
+
+  const ecoHelpTrigger = (
+    <Button
+      type="text"
+      size="small"
+      icon={<QuestionCircleOutlined />}
+      className="ava-chat-panel__eco-mode-help"
+      aria-label={t('ava.ecoModeHelpAria')}
+      data-testid="ava-eco-mode-help"
+      onClick={mobileHeroHeader ? () => setEcoHelpOpen(true) : undefined}
+    />
+  )
+
+  const ecoModeRow = (
+    <div className="ava-chat-panel__eco-mode" data-testid="ava-eco-mode">
+      <Switch
+        size="small"
+        checked={allowLlmDataSharing}
+        onChange={(next) => {
+          setAllowLlmDataSharing(next)
+          writeAvaAllowLlmDataSharing(next)
+        }}
+        data-testid="ava-eco-mode-switch"
+        aria-label={t('ava.ecoModeLabel')}
+      />
+      <span className="ava-chat-panel__eco-mode-label">{t('ava.ecoModeLabel')}</span>
+      {mobileHeroHeader ? (
+        ecoHelpTrigger
+      ) : (
+        <Popover title={t('ava.ecoModeLabel')} trigger="click" placement="topLeft" content={ecoHelpBody}>
+          {ecoHelpTrigger}
+        </Popover>
+      )}
+    </div>
+  )
 
   const userAvatarUrl = account?.avatarUrl ?? null
   const userDisplayName = account?.displayName ?? account?.email ?? null
@@ -516,7 +686,7 @@ export function AvaChatPanel({
       )}
 
       {quotaAlert}
-      {avaLiteBanner}
+      {avaLiteBanner && !mobileHeroHeader ? avaLiteBanner : null}
 
       {showInactivityHint && conversationId && (
         <DismissibleHint
@@ -528,7 +698,7 @@ export function AvaChatPanel({
         />
       )}
 
-      {variant === 'embedded' && (
+      {variant === 'embedded' && !mobileHeroHeader && (
         <div className="ava-chat-panel__conversation-bar">
           <Typography.Text type="secondary" className="ava-chat-panel__conversation-label">
             {t('ava.conversationLabel')}
@@ -562,11 +732,13 @@ export function AvaChatPanel({
         </div>
       )}
 
-      {conversationId && contextPins.length > 0 && (
+      {(conversationId || designFixture) && contextPins.length > 0 && (
         <AvaContextChips
-          conversationId={conversationId}
+          conversationId={conversationId ?? 'design-conversation-febre'}
           pins={contextPins}
           onPinsChange={loadContextPins}
+          designFixture={designFixture}
+          onDesignUnpin={(pin) => setContextPins((prev) => prev.filter((p) => p.id !== pin.id))}
         />
       )}
 
@@ -609,6 +781,7 @@ export function AvaChatPanel({
                 <AvaContextAccelerators
                   patientId={patientId}
                   disabled={loading || quotaBlocked}
+                  designFixture={designFixture}
                   onSelect={(msg) => void send(msg)}
                 />
               </>
@@ -640,26 +813,27 @@ export function AvaChatPanel({
           </div>
         </div>
 
-        <div className="ava-chat-stage__user">
-          {userAvatar}
-        </div>
+        {!mobileHeroHeader ? (
+          <div className="ava-chat-stage__user">
+            {userAvatar}
+          </div>
+        ) : null}
       </div>
 
       <div className="ava-chat-panel__composer">
-        <Checkbox
-          className="ava-chat-panel__sharing-opt"
-          checked={allowLlmDataSharing}
-          onChange={(e) => {
-            const next = e.target.checked
-            setAllowLlmDataSharing(next)
-            writeAvaAllowLlmDataSharing(next)
-          }}
-        >
-          <span className="ava-chat-panel__sharing-label">{t('ava.allowDataSharing')}</span>
-        </Checkbox>
-        <Typography.Paragraph type="secondary" className="ava-chat-panel__sharing-hint">
-          {t('ava.allowDataSharingHint')}
-        </Typography.Paragraph>
+        {ecoModeRow}
+        {mobileHeroHeader && (
+          <Drawer
+            title={t('ava.ecoModeLabel')}
+            placement="bottom"
+            open={ecoHelpOpen}
+            onClose={() => setEcoHelpOpen(false)}
+            height="auto"
+            styles={{ body: { paddingBottom: 24 } }}
+          >
+            {ecoHelpBody}
+          </Drawer>
+        )}
         {attachment && (
           <div className="ava-chat-panel__attachment">
             <PictureOutlined />
@@ -679,19 +853,38 @@ export function AvaChatPanel({
             if (file) void handleFileSelected(file)
           }}
         />
-        <Input.TextArea
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder={t('ava.placeholder')}
-          autoSize={{ minRows: 2, maxRows: 4 }}
-          disabled={loading || quotaBlocked}
-          onPressEnter={(e) => {
-            if (!e.shiftKey) {
-              e.preventDefault()
-              send()
-            }
-          }}
-        />
+        {mobileHeroHeader ? (
+          <div className="ava-chat-panel__composer-input-row">
+            <Input.TextArea
+              className="ava-chat-panel__composer-input"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={t('ava.placeholder')}
+              autoSize={{ minRows: 2, maxRows: 4 }}
+              disabled={loading || quotaBlocked}
+              onPressEnter={(e) => {
+                if (!e.shiftKey) {
+                  e.preventDefault()
+                  send()
+                }
+              }}
+            />
+          </div>
+        ) : (
+          <Input.TextArea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={t('ava.placeholder')}
+            autoSize={{ minRows: 2, maxRows: 4 }}
+            disabled={loading || quotaBlocked}
+            onPressEnter={(e) => {
+              if (!e.shiftKey) {
+                e.preventDefault()
+                send()
+              }
+            }}
+          />
+        )}
         <div className="ava-chat-panel__composer-actions">
           <Button
             icon={<PictureOutlined />}
@@ -737,4 +930,4 @@ export function AvaChatPanel({
       />
     </div>
   )
-}
+})
