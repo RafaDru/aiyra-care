@@ -23,6 +23,8 @@ import {
   DESIGN_OWNED_PATIENTS,
   DESIGN_PROFILE_SHARE_SENT,
 } from '../../fixtures/design-l0-fixtures.js'
+import { useCompactAppShell } from '../../hooks/useCompactAppShell.js'
+import { FamilyAccessMobileList } from './FamilyAccessMobileList.js'
 import './family-hub.css'
 
 const { Text, Paragraph } = Typography
@@ -53,6 +55,7 @@ interface ManageableCircle {
 export function ProfileShareCard() {
   const { t } = useTranslation()
   const designPreview = useDesignPreviewMode()
+  const compactRows = useCompactAppShell()
   const [sent, setSent] = useState<ProfileShare[]>([])
   const [incoming, setIncoming] = useState<ProfileShare[]>([])
   const [ownedPatients, setOwnedPatients] = useState<OwnedPatient[]>([])
@@ -198,67 +201,125 @@ export function ProfileShareCard() {
         {incoming.length > 0 && (
           <>
             <Alert type="info" showIcon message={t('family.profileShare.incomingHint')} />
-            <div className="family-access-card__table-wrap">
+            {compactRows ? (
+              <FamilyAccessMobileList
+                rows={incoming}
+                fields={[
+                  { key: 'patient', label: t('family.profileShare.patient'), render: (r) => r.patientName },
+                  {
+                    key: 'from',
+                    label: t('family.profileShare.from'),
+                    render: (r) => r.ownerDisplayName ?? '—',
+                  },
+                  { key: 'status', label: t('family.profileShare.status'), render: (r) => statusTag(r.status) },
+                  {
+                    key: 'actions',
+                    label: t('common.actions'),
+                    render: (r) => (
+                      <Space>
+                        <Button size="small" type="primary" onClick={() => setAcceptOpen(r)}>
+                          {t('family.profileShare.accept')}
+                        </Button>
+                        <Button size="small" onClick={() => void handleDecline(r.id)}>
+                          {t('family.profileShare.decline')}
+                        </Button>
+                      </Space>
+                    ),
+                  },
+                ]}
+              />
+            ) : (
+              <div className="family-access-card__table-wrap">
+                <Table
+                  size="small"
+                  rowKey="id"
+                  pagination={false}
+                  scroll={{ x: 'max-content' }}
+                  dataSource={incoming}
+                  columns={[
+                    { title: t('family.profileShare.patient'), dataIndex: 'patientName' },
+                    { title: t('family.profileShare.from'), key: 'from', render: (_, r) => r.ownerDisplayName ?? '—' },
+                    { title: t('family.profileShare.status'), key: 'status', render: (_, r) => statusTag(r.status) },
+                    {
+                      title: t('common.actions'),
+                      key: 'actions',
+                      render: (_, r) => (
+                        <Space>
+                          <Button size="small" type="primary" onClick={() => setAcceptOpen(r)}>
+                            {t('family.profileShare.accept')}
+                          </Button>
+                          <Button size="small" onClick={() => void handleDecline(r.id)}>
+                            {t('family.profileShare.decline')}
+                          </Button>
+                        </Space>
+                      ),
+                    },
+                  ]}
+                />
+              </div>
+            )}
+          </>
+        )}
+
+        {compactRows ? (
+          <FamilyAccessMobileList
+            rows={sent}
+            empty={<Text type="secondary">{t('family.profileShare.emptySent')}</Text>}
+            fields={[
+              { key: 'patient', label: t('family.profileShare.patient'), render: (r) => r.patientName },
+              { key: 'to', label: t('family.profileShare.to'), render: (r) => r.targetAccountEmail },
+              {
+                key: 'circle',
+                label: t('family.profileShare.circle'),
+                render: (r) => r.targetCircleName ?? '—',
+              },
+              { key: 'status', label: t('family.profileShare.status'), render: (r) => statusTag(r.status) },
+              {
+                key: 'actions',
+                label: t('common.actions'),
+                render: (r) =>
+                  r.status === 'pending' || r.status === 'accepted' ? (
+                    <Button type="link" danger size="small" onClick={() => void handleRevoke(r.id)}>
+                      {t('family.profileShare.revoke')}
+                    </Button>
+                  ) : (
+                    '—'
+                  ),
+              },
+            ]}
+          />
+        ) : (
+          <div className="family-access-card__table-wrap">
             <Table
               size="small"
               rowKey="id"
               pagination={false}
               scroll={{ x: 'max-content' }}
-              dataSource={incoming}
+              dataSource={sent}
+              locale={{ emptyText: t('family.profileShare.emptySent') }}
               columns={[
                 { title: t('family.profileShare.patient'), dataIndex: 'patientName' },
-                { title: t('family.profileShare.from'), key: 'from', render: (_, r) => r.ownerDisplayName ?? '—' },
+                { title: t('family.profileShare.to'), dataIndex: 'targetAccountEmail' },
+                {
+                  title: t('family.profileShare.circle'),
+                  key: 'circle',
+                  render: (_, r) => r.targetCircleName ?? '—',
+                },
                 { title: t('family.profileShare.status'), key: 'status', render: (_, r) => statusTag(r.status) },
                 {
                   title: t('common.actions'),
                   key: 'actions',
-                  render: (_, r) => (
-                    <Space>
-                      <Button size="small" type="primary" onClick={() => setAcceptOpen(r)}>
-                        {t('family.profileShare.accept')}
+                  render: (_, r) =>
+                    r.status === 'pending' || r.status === 'accepted' ? (
+                      <Button type="link" danger size="small" onClick={() => void handleRevoke(r.id)}>
+                        {t('family.profileShare.revoke')}
                       </Button>
-                      <Button size="small" onClick={() => void handleDecline(r.id)}>
-                        {t('family.profileShare.decline')}
-                      </Button>
-                    </Space>
-                  ),
+                    ) : null,
                 },
               ]}
             />
-            </div>
-          </>
+          </div>
         )}
-
-        <div className="family-access-card__table-wrap">
-        <Table
-          size="small"
-          rowKey="id"
-          pagination={false}
-          scroll={{ x: 'max-content' }}
-          dataSource={sent}
-          locale={{ emptyText: t('family.profileShare.emptySent') }}
-          columns={[
-            { title: t('family.profileShare.patient'), dataIndex: 'patientName' },
-            { title: t('family.profileShare.to'), dataIndex: 'targetAccountEmail' },
-            {
-              title: t('family.profileShare.circle'),
-              key: 'circle',
-              render: (_, r) => r.targetCircleName ?? '—',
-            },
-            { title: t('family.profileShare.status'), key: 'status', render: (_, r) => statusTag(r.status) },
-            {
-              title: t('common.actions'),
-              key: 'actions',
-              render: (_, r) =>
-                r.status === 'pending' || r.status === 'accepted' ? (
-                  <Button type="link" danger size="small" onClick={() => void handleRevoke(r.id)}>
-                    {t('family.profileShare.revoke')}
-                  </Button>
-                ) : null,
-            },
-          ]}
-        />
-        </div>
       </Space>
 
       <Modal

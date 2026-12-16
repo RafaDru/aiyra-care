@@ -454,6 +454,9 @@
     },
     "invite": {
       "title": "Invite caregiver",
+      "helpTitle": "Invite caregiver",
+      "helpTeaser": "Own account, chosen profiles, access level — tap to learn more.",
+      "helpBody": "They get an email link, sign in with their own account, and only see profiles you allow. You can revoke anytime.",
       "subtitle": "Share health profiles with another account — each person signs in with their own login.",
       "action": "New invite",
       "modalTitle": "Caregiver invite",

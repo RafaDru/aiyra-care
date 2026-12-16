@@ -126,3 +126,52 @@
 .design-preview-viewport .family-access-card__header-text .ant-typography-secondary {
   line-height: 1.45;
 }
+
+.family-circles-card__header {
+  width: 100%;
+}
+
+.family-hub-help-entry {
+  margin-bottom: 4px;
+}
+
+.family-access-mobile-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.family-access-mobile-list__item {
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--ant-color-bg-container);
+}
+
+.family-access-mobile-list__field {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+
+.family-access-mobile-list__field:not(:last-child) {
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+}
+
+.family-access-mobile-list__label {
+  flex-shrink: 0;
+  color: var(--ant-color-text-secondary);
+  font-weight: 500;
+}
+
+.family-access-mobile-list__value {
+  text-align: right;
+  min-width: 0;
+  word-break: break-word;
+}

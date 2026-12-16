@@ -454,6 +454,9 @@
     },
     "invite": {
       "title": "Convidar cuidador",
+      "helpTitle": "Convidar cuidador",
+      "helpTeaser": "Conta própria, perfis escolhidos e nível de acesso — toque para entender.",
+      "helpBody": "O convidado recebe um link por e-mail, cria ou usa a própria conta e passa a ver só os perfis que você autorizar. Você pode revogar a qualquer momento.",
       "subtitle": "Convide um cuidador para perfis de saúde escolhidos — cada pessoa usa a própria conta.",
       "action": "Novo convite",
       "modalTitle": "Convite de cuidador",
