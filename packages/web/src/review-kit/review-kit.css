@@ -7,6 +7,10 @@
 .review-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .review-kit button { border: 1px solid #c4c4c4; border-radius: 7px; padding: 7px 10px; background: white; color: #242629; cursor: pointer; }
 .review-kit button[aria-pressed="true"], .review-kit .review-launch, .review-kit button[type="submit"] { background: #242629; color: white; }
+.review-context { margin: 6px 0 4px; padding: 8px 10px; border-radius: 8px; background: #f4f5f7; font-size: 12px; line-height: 1.35; }
+.review-context p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-context p + p { margin-top: 4px; padding-top: 4px; border-top: 1px solid #e2e4e8; }
+.review-context__path { color: #5c6570; font-family: ui-monospace, monospace; font-size: 11px; }
 .review-panel label, .review-panel textarea { display: block; margin: 8px 0; }
 .review-panel textarea { width: 100%; resize: vertical; }
 .review-panel p:empty { display: none; }
