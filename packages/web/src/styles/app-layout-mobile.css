@@ -572,7 +572,8 @@ html[data-theme='dark'] .app-layout--compact .app-header--compact-brand {
   z-index: 500;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-template-rows: 1fr;
+  /** Rail row = `--compact-nav-h` no content box (abaixo do `padding-top` arch-rise); `1fr` estourava ~arch-rise. */
+  grid-template-rows: var(--compact-nav-h, 56px);
   align-items: end;
   box-sizing: border-box;
   height: calc(
