@@ -103,7 +103,7 @@ Respostas `402 LLM_QUOTA_EXCEEDED` quando franquia esgotada.
 
 Ordem de fallback:
 
-1. **OpenCode Zen — DeepSeek Free** — só se `allowLlmDataSharing=true` na requisição (checkbox na UI; default off). Período gratuito pode usar dados para melhorar o modelo ([Zen privacy](https://opencode.ai/docs/zen/privacy)).
+1. **OpenCode Zen — DeepSeek Free** — só se `allowLlmDataSharing=true` na requisição (**Modo econômico** na UI Ava; default off). Período gratuito pode usar dados para melhorar o modelo ([Zen privacy](https://opencode.ai/docs/zen/privacy)).
 2. **OpenCode Go — DeepSeek** — plano Go; **0 dias de retenção, não usado para treino** ([Go privacy](https://opencode.ai/docs/go/privacy)).
 3. **Gemini Flash** — `GEMINI_API_KEY`
 4. **Groq** — `GROQ_API_KEY` (não xAI Grok)

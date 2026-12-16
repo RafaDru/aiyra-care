@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Avatar, Button, Checkbox, Input, Modal, Select, Typography, App } from 'antd'
-import { FileTextOutlined, PictureOutlined, SendOutlined } from '@ant-design/icons'
+import {
+  Avatar,
+  Button,
+  Checkbox,
+  Drawer,
+  Input,
+  Modal,
+  Popover,
+  Select,
+  Switch,
+  Typography,
+  App,
+} from 'antd'
+import { FileTextOutlined, PictureOutlined, QuestionCircleOutlined, SendOutlined } from '@ant-design/icons'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api.js'
@@ -36,6 +48,7 @@ import { AvaReportModal } from './AvaReportModal.js'
 import { AvaContextChips } from './AvaContextChips.js'
 import { AvaContextAccelerators } from './AvaContextAccelerators.js'
 import { AvaProposedActions } from './AvaProposedActions.js'
+import { useCompactAppShell } from '../../hooks/useCompactAppShell.js'
 import './ava-chat.css'
 import './ava-report.css'
 
@@ -99,6 +112,8 @@ export function AvaChatPanel({
   const [loading, setLoading] = useState(false)
   const [lastModel, setLastModel] = useState<string | null>(null)
   const [allowLlmDataSharing, setAllowLlmDataSharing] = useState(() => readAvaAllowLlmDataSharing())
+  const [ecoHelpOpen, setEcoHelpOpen] = useState(false)
+  const compactShell = useCompactAppShell()
   const [reportOpen, setReportOpen] = useState(false)
   const [activityTrace, setActivityTrace] = useState<AvaActivityEvent[]>([])
   const [conversationOptions, setConversationOptions] = useState<AvaConversation[]>([])
@@ -455,7 +470,27 @@ export function AvaChatPanel({
   const panelClass = [
     'ava-chat-panel',
     variant === 'embedded' && 'ava-chat-panel--embedded',
+    compactShell && 'ava-chat-panel--compact-thread',
+    compactShell && 'ava-chat-panel--mobile-hero',
   ].filter(Boolean).join(' ')
+
+  const ecoHelpBody = (
+    <Typography.Paragraph type="secondary" style={{ marginBottom: 0, maxWidth: 360 }}>
+      {t('ava.ecoModeHelpBody')}
+    </Typography.Paragraph>
+  )
+
+  const ecoHelpTrigger = (
+    <Button
+      type="text"
+      size="small"
+      icon={<QuestionCircleOutlined />}
+      className="ava-chat-panel__eco-mode-help"
+      aria-label={t('ava.ecoModeHelpAria')}
+      data-testid="ava-eco-mode-help"
+      onClick={compactShell ? () => setEcoHelpOpen(true) : undefined}
+    />
+  )
 
   const userAvatarUrl = account?.avatarUrl ?? null
   const userDisplayName = account?.displayName ?? account?.email ?? null
@@ -646,20 +681,43 @@ export function AvaChatPanel({
       </div>
 
       <div className="ava-chat-panel__composer">
-        <Checkbox
-          className="ava-chat-panel__sharing-opt"
-          checked={allowLlmDataSharing}
-          onChange={(e) => {
-            const next = e.target.checked
-            setAllowLlmDataSharing(next)
-            writeAvaAllowLlmDataSharing(next)
-          }}
-        >
-          <span className="ava-chat-panel__sharing-label">{t('ava.allowDataSharing')}</span>
-        </Checkbox>
-        <Typography.Paragraph type="secondary" className="ava-chat-panel__sharing-hint">
-          {t('ava.allowDataSharingHint')}
-        </Typography.Paragraph>
+        <div className="ava-chat-panel__eco-mode" data-testid="ava-eco-mode">
+          <Switch
+            size="small"
+            checked={allowLlmDataSharing}
+            onChange={(next) => {
+              setAllowLlmDataSharing(next)
+              writeAvaAllowLlmDataSharing(next)
+            }}
+            data-testid="ava-eco-mode-switch"
+            aria-label={t('ava.ecoModeLabel')}
+          />
+          <span className="ava-chat-panel__eco-mode-label">{t('ava.ecoModeLabel')}</span>
+          {compactShell ? (
+            ecoHelpTrigger
+          ) : (
+            <Popover
+              title={t('ava.ecoModeLabel')}
+              trigger="click"
+              placement="topLeft"
+              content={ecoHelpBody}
+            >
+              {ecoHelpTrigger}
+            </Popover>
+          )}
+        </div>
+        {compactShell && (
+          <Drawer
+            title={t('ava.ecoModeLabel')}
+            placement="bottom"
+            open={ecoHelpOpen}
+            onClose={() => setEcoHelpOpen(false)}
+            height="auto"
+            styles={{ body: { paddingBottom: 24 } }}
+          >
+            {ecoHelpBody}
+          </Drawer>
+        )}
         {attachment && (
           <div className="ava-chat-panel__attachment">
             <PictureOutlined />

@@ -827,8 +827,9 @@
       "conferindo": "Conferindo os dados…"
     },
     "send": "Enviar",
-    "allowDataSharing": "Usar modelo gratuito (Zen) com compartilhamento de dados",
-    "allowDataSharingHint": "Sem marcar, usamos OpenCode Go ou outros provedores com retenção zero para dados de saúde. Com marcar, o DeepSeek gratuito no Zen pode usar suas mensagens para melhorar o modelo (OpenCode).",
+    "ecoModeLabel": "Modo econômico",
+    "ecoModeHelpAria": "Saiba mais sobre o modo econômico",
+    "ecoModeHelpBody": "Ativar reduz o consumo de tokens de IA. Mensagens sobre saúde podem ser usadas para treinar ou melhorar modelos de linguagem. Com o modo desativado, priorizamos provedores que não retêm seus dados de saúde para treino.",
     "report": "Relatório",
     "conversationLabel": "Conversa",
     "newConversation": "Nova conversa",
