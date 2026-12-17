@@ -88,25 +88,7 @@ export function AppMobileBottomNav({
       <AppMobileBottomNavRail />
       {renderRouteItem(ROUTE_KEYS[0])}
       {renderRouteItem(ROUTE_KEYS[1])}
-      <div className="app-mobile-bottom-nav__col app-mobile-bottom-nav__neri-slot">
-        <button
-          type="button"
-          className="app-mobile-bottom-nav__neri"
-          aria-label={t('ava.openChat')}
-          onClick={onOpenNeriChat}
-        >
-          <span className="app-mobile-bottom-nav__neri-inner">
-            <AvaAvatar
-              size={48}
-              className="app-mobile-bottom-nav__neri-avatar"
-              expression="present"
-              softCrossfade
-              crossfadeVariant="lite"
-            />
-          </span>
-          <span className="app-mobile-bottom-nav__neri-caption">{t('nav.neriChat')}</span>
-        </button>
-      </div>
+      <div className="app-mobile-bottom-nav__col app-mobile-bottom-nav__center-spacer" aria-hidden />
       {renderRouteItem(ROUTE_KEYS[2])}
       <div className="app-mobile-bottom-nav__col">
         <button
@@ -129,6 +111,24 @@ export function AppMobileBottomNav({
           <span className="app-mobile-bottom-nav__label">{labels.services}</span>
         </button>
       </div>
+      <button
+        type="button"
+        className="app-mobile-bottom-nav__neri-overlay"
+        data-testid="app-mobile-bottom-nav-neri"
+        aria-label={t('ava.openChat')}
+        onClick={onOpenNeriChat}
+      >
+        <span className="app-mobile-bottom-nav__neri-inner">
+          <AvaAvatar
+            size={48}
+            className="app-mobile-bottom-nav__neri-avatar"
+            expression="present"
+            softCrossfade
+            crossfadeVariant="lite"
+          />
+        </span>
+        <span className="app-mobile-bottom-nav__neri-caption">{t('nav.neriChat')}</span>
+      </button>
     </nav>
   )
 }

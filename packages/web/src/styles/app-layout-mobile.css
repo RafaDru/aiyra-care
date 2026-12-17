@@ -781,42 +781,46 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   margin-top: 4px;
 }
 
-/* ── Center Neri — chat (transparente nas laterais da faixa) ─────────── */
+/* ── Center Neri — overlay sobre o arco (grade mantém slot vazio + 4 itens) ─ */
 
-.app-mobile-bottom-nav__neri-slot {
+.app-mobile-bottom-nav__center-spacer {
   pointer-events: none;
-  overflow: visible;
-  z-index: 3;
-  align-self: stretch;
 }
 
-.app-mobile-bottom-nav__neri {
-  pointer-events: auto;
-  position: relative;
+/** Orb PAT: fora da linha `--compact-nav-h` da grade (fix rótulos nov/2026). */
+.app-mobile-bottom-nav__neri-overlay {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 5;
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
   gap: 2px;
-  width: 100%;
+  width: max-content;
   max-width: 88px;
-  min-height: calc(var(--compact-nav-arch-rise, 69px) + var(--compact-nav-h, 56px));
-  padding: calc(var(--compact-nav-arch-rise, 69px) - var(--compact-neri-nav-r, 27px)) 2px
-    var(--compact-bottom-nav-padding-bottom, 8px);
+  height: calc(var(--compact-nav-arch-rise, 69px) + var(--compact-nav-h, 56px));
+  padding: 0 2px calc(env(safe-area-inset-bottom, 0px) + var(--compact-bottom-nav-padding-bottom, 8px));
   border: none;
   background: transparent;
   cursor: pointer;
+  pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
   overflow: visible;
   box-sizing: border-box;
 }
 
 /** Área de toque cobre o círculo que ultrapassa o rail (metade superior do avatar). */
-.app-mobile-bottom-nav__neri::before {
+.app-mobile-bottom-nav__neri-overlay::before {
   content: '';
   position: absolute;
   left: 50%;
-  top: calc(-1 * var(--compact-neri-nav-r, 27px) + 4px);
+  top: calc(
+    var(--compact-nav-arch-rise, 69px) - var(--compact-neri-nav-r, 27px) -
+      (var(--compact-neri-hull-size, 54px) + 14px) / 2
+  );
   transform: translateX(-50%);
   width: calc(var(--compact-neri-hull-size, 54px) + 14px);
   height: calc(var(--compact-neri-hull-size, 54px) + 14px);
@@ -825,10 +829,10 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   background: transparent;
 }
 
-.app-mobile-bottom-nav__neri-inner {
+.app-mobile-bottom-nav__neri-overlay .app-mobile-bottom-nav__neri-inner {
   position: absolute;
   left: 50%;
-  top: 0;
+  top: calc(var(--compact-nav-arch-rise, 69px) - var(--compact-neri-nav-r, 27px));
   transform: translate(-50%, -50%);
   width: var(--compact-neri-hull-size, 54px);
   height: var(--compact-neri-hull-size, 54px);
