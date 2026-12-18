@@ -145,6 +145,23 @@ export function isValidJpegDataUrl(dataUrl: string | null | undefined) {
   }
 }
 
+/** html2canvas 1.4.x cannot parse modern color functions used in compact PAT CSS. */
+const UNSUPPORTED_COLOR_FN =
+  /(?:color-mix|lab|oklch|lch)\((?:[^()"]|\([^()]*\))*\)/gi
+
+export function sanitizeCssTextForHtml2canvas(cssText: string) {
+  return cssText.replace(UNSUPPORTED_COLOR_FN, 'rgb(250, 245, 255)')
+}
+
+export function prepareClonedDocumentForHtml2canvas(doc: Document) {
+  doc.querySelectorAll('style').forEach((el) => {
+    if (el.textContent) {
+      el.textContent = sanitizeCssTextForHtml2canvas(el.textContent)
+    }
+  })
+  doc.querySelectorAll('.review-kit').forEach((node) => node.remove())
+}
+
 export async function shrinkJpegDataUrl(dataUrl: string, maxBytes = 2_400_000) {
   if (!dataUrl || dataUrl.length <= maxBytes) return dataUrl
   return new Promise<string>((resolve) => {

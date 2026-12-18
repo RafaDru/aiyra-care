@@ -49,6 +49,8 @@ Sem `revisao`/`review` na URL, a navegação é idêntica ao fluxo normal.
 4. Escrever comentário → **Salvar** → status verde com id; `GET /__frontend-ai-review` lista entrada com `hasCapture: true` quando JPEG ok.
 5. Se falhar: mensagem cita motivo (`Captura inválida`, token, 413, etc.).
 
+**Captura em galeria `/design/*` ou PWA compacto:** o `html2canvas` 1.4.x não entende `color-mix()` / `lab()` do CSS PAT — o kit usa `foreignObjectRendering` + sanitização de `<style>` no `onclone`. Falha nesse cenário **não** depende de LAN vs `127.0.0.1` (mesma origem).
+
 ## Ritual no notebook (Rafael)
 
 1. Pull + `scripts/up.ps1` (ou `packages/web` `npm run dev`).

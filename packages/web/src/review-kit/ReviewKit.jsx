@@ -6,6 +6,7 @@ import {
   formatContextLines,
   isValidJpegDataUrl,
   shrinkJpegDataUrl,
+  prepareClonedDocumentForHtml2canvas,
 } from './review-context';
 import {
   REVIEW_LAUNCH_DRAG_THRESHOLD_PX,
@@ -270,10 +271,11 @@ export function ReviewKit({
         scale: Math.min(1, 1920 / Math.max(width, height)),
         logging: false,
         useCORS: true,
+        foreignObjectRendering: true,
         backgroundColor: '#ffffff',
         ignoreElements: element => isReviewKitNode(element),
         onclone: clonedDoc => {
-          clonedDoc.querySelectorAll('.review-kit').forEach(node => node.remove());
+          prepareClonedDocumentForHtml2canvas(clonedDoc);
         },
       });
       if (canvas.width < 1 || canvas.height < 1) {
@@ -289,7 +291,8 @@ export function ReviewKit({
       setContext(snapshot);
       setImage(dataUrl);
       return { dataUrl, snapshot };
-    } catch {
+    } catch (error) {
+      if (import.meta.env.DEV) console.error('[review-kit] captureScreenshot failed', error);
       setStatus('A captura falhou. Use «Tentar captura novamente» ou cancele para voltar sem salvar.');
       return null;
     } finally {
