@@ -11,6 +11,7 @@
   "nav": {
     "dashboard": "Home",
     "yourFamily": "Your family",
+    "familyCompact": "Family",
     "emergency": "Emergency",
     "integrations": "Integrations",
     "roadmap": "Roadmap",
@@ -439,6 +440,8 @@
       "you": "You",
       "familyCircle": "Family",
       "panelTitle": "How family access works",
+      "helpTeaser": "Account, family, profile, and caregiver — tap to see definitions.",
+      "openHelp": "Open glossary",
       "panelIntro": "We separate sign-in, family groups, and clinical records so you can invite others safely (LGPD).",
       "accountTitle": "Account",
       "accountBody": "Your sign-in and subscription. Each adult should have their own account — do not share passwords.",
@@ -451,6 +454,9 @@
     },
     "invite": {
       "title": "Invite caregiver",
+      "helpTitle": "Invite caregiver",
+      "helpTeaser": "Own account, chosen profiles, access level — tap to learn more.",
+      "helpBody": "They get an email link, sign in with their own account, and only see profiles you allow. You can revoke anytime.",
       "subtitle": "Share health profiles with another account — each person signs in with their own login.",
       "action": "New invite",
       "modalTitle": "Caregiver invite",
@@ -643,6 +649,37 @@
     "peopleTitle": "Who you care for",
     "peopleSubtitle": "Health profiles in your day-to-day",
     "groupByLabel": "Group by:",
+    "peopleViewLabel": "View as:",
+    "peopleLayout": {
+      "cards": "Cards",
+      "list": "List"
+    },
+    "peopleFilter": {
+      "label": "Filter profiles",
+      "all": "All",
+      "children": "Children",
+      "adolescents": "Teens",
+      "adults": "Adults",
+      "elderly": "Seniors",
+      "allFamilies": "All families",
+      "familyLabel": "Family"
+    },
+    "peopleSort": {
+      "label": "Sort",
+      "nameAsc": "Name A–Z",
+      "nameDesc": "Name Z–A",
+      "ageAsc": "Age ↑",
+      "ageDesc": "Age ↓"
+    },
+    "organize": {
+      "toolbarAria": "Organize people list",
+      "chip": {
+        "group": "Group",
+        "view": "View",
+        "filter": "Filter",
+        "sort": "Sort"
+      }
+    },
     "groupMode": {
       "family": "By family",
       "age": "By age",
@@ -790,8 +827,9 @@
       "conferindo": "Cross-checking data…"
     },
     "send": "Send",
-    "allowDataSharing": "Use free model (Zen) with data sharing",
-    "allowDataSharingHint": "When unchecked, we use OpenCode Go or other providers with zero retention for health data. When checked, free DeepSeek on Zen may use your messages to improve the model (OpenCode).",
+    "ecoModeLabel": "Eco mode",
+    "ecoModeHelpAria": "Learn more about eco mode",
+    "ecoModeHelpBody": "Turning this on lowers AI token usage. Health-related messages may be used to train or improve language models. When off, we prioritize providers that do not retain your health data for training.",
     "report": "Report",
     "conversationLabel": "Conversation",
     "newConversation": "New conversation",
@@ -854,6 +892,25 @@
       "warm": "Warm",
       "reflective": "Reflective",
       "researching": "Researching"
+    },
+    "sessionActive": "active session",
+    "sessionNew": "new chat",
+    "mobileMenu": "Chat menu",
+    "mobileCarousel": "Chat shortcuts",
+    "mobileMenuSheetTitle": "Neri chat",
+    "mobileChipStubVacinas": "Vaccines shortcut in chat — coming soon.",
+    "mobileChipStubFalarScroll": "Scroll to see «Speak about» suggestions.",
+    "mobileFalarSheetTitle": "Speak about or attach",
+    "mobileFalarSuggestions": "See suggestions in chat",
+    "designFixturePinAdded": "{{label}} — pinned to context (preview)",
+    "designLensMultiHint": "Preview: multi-select people (local state, no API).",
+    "designPatLiteModelHint": "Same control as the Neri composer — PAT preview only.",
+    "mobileChip": {
+      "pessoa": "Person",
+      "falar": "Speak about",
+      "conversas": "Chats",
+      "anexar": "Attach",
+      "vacinas": "Vaccines"
     }
   },
   "hygiene": {
@@ -1710,7 +1767,17 @@
     }
   },
   "mobileFab": {
-    "expand": "More actions"
+    "expand": "More actions",
+    "menu": {
+      "registerNow": "Log now",
+      "viewToday": "View today",
+      "prepareConsult": "Prepare for visit"
+    },
+    "designPreview": {
+      "register": "Gallery: would open quick capture (Bruno in lens).",
+      "today": "Gallery: would scroll to Today when items exist.",
+      "consult": "Gallery: would open prepare for visit."
+    }
   },
   "headerOrderRequests": {
     "trigger": "Make a request",

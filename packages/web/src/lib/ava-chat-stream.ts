@@ -1,5 +1,6 @@
 import type { AvaEntityPin } from './ava-dock-bus.js'
 import type { AvaActivityEvent, AvaChatResponse } from './api.types.js'
+import { throwIfDesignGalleryMutationBlocked } from './design-preview-guard.js'
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? '' : 'http://127.0.0.1:3010')
 
@@ -32,8 +33,10 @@ export async function avaChatWithActivityStream(
   onActivity: (event: AvaActivityEvent) => void,
   onReplyDelta?: (chunk: string) => void,
 ): Promise<AvaChatResponse> {
+  const apiPath = `/patients/${patientId}/ava/chat`
+  throwIfDesignGalleryMutationBlocked('POST', apiPath)
   const headers = await authHeaders()
-  const res = await fetch(`${BASE_URL}/patients/${patientId}/ava/chat`, {
+  const res = await fetch(`${BASE_URL}${apiPath}`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ ...body, streamActivity: true }),

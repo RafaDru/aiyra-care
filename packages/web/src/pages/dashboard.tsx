@@ -16,6 +16,7 @@ import {
   App,
   Alert,
   Checkbox,
+  List,
 } from 'antd'
 import { MaskedDatePicker } from '../components/ui/MaskedDatePicker.js'
 import { MinorGuardianConsentFormItem } from '../components/legal/MinorGuardianConsentField.js'
@@ -38,10 +39,21 @@ import { PostOnboardingWelcomeBanner } from '../components/onboarding/PostOnboar
 import { ProgressiveProfileDashboardHint } from '../components/onboarding/ProgressiveProfileDashboardHint.js'
 import { DashboardPeopleToolbar } from '../components/dashboard/DashboardPeopleToolbar.js'
 import { DashboardPatientCard } from '../components/dashboard/DashboardPatientCard.js'
+import { DashboardPatientListRow } from '../components/dashboard/DashboardPatientListRow.js'
 import { useAuth } from '../contexts/AuthContext.js'
+import { useDesignPreviewMode } from '../contexts/DesignPreviewModeContext.js'
+import { DESIGN_PATIENT_FAMILY } from '../fixtures/design-patient-chrome.js'
+import {
+  DESIGN_DASHBOARD_CIRCLE_GROUPS,
+} from '../fixtures/design-l0-fixtures.js'
 import { useActiveCareCircle } from '../contexts/ActiveCareCircleContext.js'
 import { reportApiClientError } from '../lib/client-errors.js'
 import { useDashboardGroupMode } from '../hooks/useDashboardGroupMode.js'
+import { useDashboardPeopleViewPrefs } from '../hooks/useDashboardPeopleViewPrefs.js'
+import {
+  applyDashboardPeopleViewFilters,
+  sortPatientsForDashboardView,
+} from '../lib/dashboard/dashboard-people-view.js'
 import {
   groupPatientsForDashboard,
   groupByAge,
@@ -62,6 +74,7 @@ const AGE_HEADER: Record<string, { icon: React.ReactNode; color: string; i18nKey
 export function Dashboard() {
   const { t } = useTranslation()
   const { message } = App.useApp()
+  const designPreview = useDesignPreviewMode()
   const { loading: authLoading, authUserId, configured: authConfigured } = useAuth()
   const { hasMultipleCircles, activeCircleId } = useActiveCareCircle()
   const [patients, setPatients] = useState<Patient[]>([])
@@ -81,6 +94,7 @@ export function Dashboard() {
 
   const circleCount = circleGroups.length
   const { mode: groupMode, setMode: setGroupMode } = useDashboardGroupMode(circleCount)
+  const { prefs: peopleViewPrefs, setPrefs: setPeopleViewPrefs } = useDashboardPeopleViewPrefs(designPreview)
   const showCareCircleField = circleGroups.length >= 2
 
   const load = () => {
@@ -104,9 +118,15 @@ export function Dashboard() {
       })
   }
   useEffect(() => {
+    if (designPreview) {
+      setPatients(DESIGN_PATIENT_FAMILY)
+      setCircleGroups(DESIGN_DASHBOARD_CIRCLE_GROUPS)
+      setLoading(false)
+      return
+    }
     if (authConfigured && (authLoading || !authUserId)) return
     load().finally(() => setLoading(false))
-  }, [authConfigured, authLoading, authUserId])
+  }, [authConfigured, authLoading, authUserId, designPreview])
 
   useEffect(() => subscribePatientCreateOpen(() => setModalOpen(true)), [])
 
@@ -168,34 +188,82 @@ export function Dashboard() {
     return map
   }, [circleGroups])
 
+  /** Galeria 390px em viewport largo: breakpoints Ant são viewport, não o frame — 1 coluna. */
+  const patientGridCol = designPreview
+    ? ({ xs: 24 } as const)
+    : ({ xs: 24, sm: 12, lg: 8, xl: 6 } as const)
+
+  const filteredPatients = useMemo(() => {
+    const filtered = applyDashboardPeopleViewFilters(patients, peopleViewPrefs, circleGroups)
+    return sortPatientsForDashboardView(filtered, peopleViewPrefs)
+  }, [patients, peopleViewPrefs, circleGroups])
+
+  const sortPatients = useMemo(
+    () => (list: Patient[]) => sortPatientsForDashboardView(list, peopleViewPrefs),
+    [peopleViewPrefs],
+  )
+
   const layoutSections = useMemo(
     () =>
       groupPatientsForDashboard({
         mode: groupMode,
-        patients,
+        patients: filteredPatients,
         circleGroups,
         hasMultipleCircles,
         activeCircleId: activeCircleId ?? null,
         unassignedTitle: t('family.circles.unassigned'),
         alphaSectionTitle: t('dashboard.alphaSectionTitle'),
+        sortPatients,
       }),
-    [groupMode, patients, circleGroups, hasMultipleCircles, activeCircleId, t],
+    [
+      groupMode,
+      filteredPatients,
+      circleGroups,
+      hasMultipleCircles,
+      activeCircleId,
+      t,
+      sortPatients,
+    ],
   )
 
-  const renderPatientGrid = (list: Patient[], showCircleTag: boolean) => (
-    <Row gutter={[20, 20]}>
-      {list.map((p) => (
-        <Col xs={24} sm={12} lg={8} xl={6} key={p.id}>
-          <DashboardPatientCard
-            patient={p}
-            onClick={() => navigate(`/patients/${p.id}`)}
-            showCircleTag={showCircleTag}
-            circleMeta={patientCircleMeta(p.id, circleMap)}
-          />
-        </Col>
-      ))}
-    </Row>
+  const circleFilterOptions = useMemo(
+    () => circleGroups.map((g) => ({ value: g.id, label: g.name })),
+    [circleGroups],
   )
+
+  const renderPatientGrid = (list: Patient[], showCircleTag: boolean) => {
+    if (peopleViewPrefs.layout === 'list') {
+      return (
+        <List
+          bordered
+          dataSource={list}
+          renderItem={(p) => (
+            <DashboardPatientListRow
+              key={p.id}
+              patient={p}
+              onClick={() => navigate(`/patients/${p.id}`)}
+              showCircleTag={showCircleTag}
+              circleMeta={patientCircleMeta(p.id, circleMap)}
+            />
+          )}
+        />
+      )
+    }
+    return (
+      <Row gutter={[20, 20]}>
+        {list.map((p) => (
+          <Col {...patientGridCol} key={p.id}>
+            <DashboardPatientCard
+              patient={p}
+              onClick={() => navigate(`/patients/${p.id}`)}
+              showCircleTag={showCircleTag}
+              circleMeta={patientCircleMeta(p.id, circleMap)}
+            />
+          </Col>
+        ))}
+      </Row>
+    )
+  }
 
   const renderAgeSubsections = (list: Patient[], showCircleTag: boolean) => {
     const byAge = groupByAge(list)
@@ -311,6 +379,10 @@ export function Dashboard() {
       <DashboardPeopleToolbar
         mode={groupMode}
         onModeChange={setGroupMode}
+        viewPrefs={peopleViewPrefs}
+        onViewPrefsChange={setPeopleViewPrefs}
+        circleFilterOptions={circleFilterOptions}
+        designPreview={designPreview}
         visible={patients.length > 0 && !loadError}
       />
 

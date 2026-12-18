@@ -101,6 +101,8 @@ export interface GroupPatientsOptions {
   activeCircleId: string | null
   unassignedTitle: string
   alphaSectionTitle: string
+  /** Quando omitido, ordena A–Z por nome (comportamento legado). */
+  sortPatients?: (list: Patient[]) => Patient[]
 }
 
 export function groupPatientsForDashboard(options: GroupPatientsOptions): DashboardLayoutSection[] {
@@ -112,6 +114,7 @@ export function groupPatientsForDashboard(options: GroupPatientsOptions): Dashbo
     activeCircleId,
     unassignedTitle,
     alphaSectionTitle,
+    sortPatients = sortByName,
   } = options
 
   const scopedPatients = filterPatientsForLens(
@@ -129,7 +132,7 @@ export function groupPatientsForDashboard(options: GroupPatientsOptions): Dashbo
         kind: 'alpha',
         key: 'all',
         title: alphaSectionTitle,
-        patients: sortByName(scopedPatients),
+        patients: sortPatients(scopedPatients),
       },
     ]
   }
@@ -142,7 +145,7 @@ export function groupPatientsForDashboard(options: GroupPatientsOptions): Dashbo
         kind: 'age' as const,
         key: cat,
         category: cat,
-        patients: sortByName(byAge[cat]),
+        patients: sortPatients(byAge[cat]),
       }))
   }
 
@@ -165,7 +168,7 @@ export function groupPatientsForDashboard(options: GroupPatientsOptions): Dashbo
         key: g.id,
         title: g.name,
         circleId: g.id,
-        patients: sortByName(list),
+        patients: sortPatients(list),
       })
     }
   }
@@ -177,7 +180,7 @@ export function groupPatientsForDashboard(options: GroupPatientsOptions): Dashbo
       key: 'unassigned',
       title: unassignedTitle,
       circleId: null,
-      patients: sortByName(unassigned),
+      patients: sortPatients(unassigned),
     })
   }
 

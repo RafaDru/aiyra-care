@@ -1,5 +1,8 @@
 .day-to-day-discovery-hub.ant-card {
-  margin-bottom: 16px;
+  margin-bottom: var(--compact-section-gap-y, 16px);
+  margin-inline: 0;
+  min-width: 0;
+  overflow: hidden;
   border-color: color-mix(in srgb, var(--status-success-fg) 35%, var(--border));
   background: linear-gradient(
     135deg,

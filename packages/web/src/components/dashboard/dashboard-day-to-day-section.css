@@ -1,8 +1,21 @@
+.dashboard-day-to-day-section--today-only {
+  display: block;
+}
+
 .dashboard-day-to-day-section {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-bottom: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--compact-section-gap-y, 16px);
+  margin-bottom: var(--compact-page-block-gap-y, 24px);
+  margin-inline: 0;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  align-items: stretch;
+}
+
+.app-layout--compact .dashboard-day-to-day-section {
+  margin-bottom: var(--compact-section-gap-y, 16px);
 }
 
 .dashboard-day-to-day-section__cell {
@@ -18,13 +31,7 @@
   height: 100%;
 }
 
-@media (min-width: 992px) {
-  .dashboard-day-to-day-section {
-    flex-direction: row;
-    align-items: stretch;
-  }
-
-  .dashboard-day-to-day-section__cell {
-    flex: 1 1 0;
-  }
+.dashboard-day-to-day-section__cell--today .wallet-today-panel {
+  min-width: 0;
+  height: 100%;
 }

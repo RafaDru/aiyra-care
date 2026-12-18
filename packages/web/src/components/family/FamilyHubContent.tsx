@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Segmented, Space, Typography } from 'antd'
+import { Segmented, Typography } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { CareCirclesPanel } from './CareCirclesPanel.js'
@@ -7,11 +7,14 @@ import { FamilyGlossaryCard } from './FamilyGlossaryCard.js'
 import { FamilyInviteCard } from './FamilyInviteCard.js'
 import { ProfileShareCard } from './ProfileShareCard.js'
 import { useActiveCareCircle } from '../../contexts/ActiveCareCircleContext.js'
+import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
+import './family-hub.css'
 
 /** Conteúdo compartilhado do hub «Sua família». */
 export function FamilyHubContent() {
   const { t } = useTranslation()
   const [searchParams, setSearchParams] = useSearchParams()
+  const designPreview = useDesignPreviewMode()
   const { hasMultipleCircles, circles, activeCircleId, setActiveCircleId } = useActiveCareCircle()
 
   const circleFromUrl = searchParams.get('circle')
@@ -31,9 +34,9 @@ export function FamilyHubContent() {
   }, [circleFromUrl, circles, setActiveCircleId, setSearchParams])
 
   return (
-    <Space direction="vertical" size="large" style={{ width: '100%' }}>
-      {hasMultipleCircles && (
-        <div>
+    <div className="family-hub-content" data-testid="family-hub-content">
+      {hasMultipleCircles && !designPreview && (
+        <div className="family-hub-content__circle-switch">
           <Typography.Text type="secondary" style={{ display: 'block', marginBottom: 8 }}>
             {t('family.hub.activeCircleLabel')}
           </Typography.Text>
@@ -49,6 +52,6 @@ export function FamilyHubContent() {
       <CareCirclesPanel />
       <ProfileShareCard />
       <FamilyInviteCard />
-    </Space>
+    </div>
   )
 }

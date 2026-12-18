@@ -12,16 +12,15 @@
 ## Pré-requisitos
 
 - [ ] API e web em execução
-- [ ] Conta QA E2E com compliance aceito
-- [ ] Hint `day-to-day-discovery-hub` **não** dismissado (sessão limpa ou `localStorage` sem entrada em `aiyracare.dismissedHints`)
+- [ ] Conta QA E2E com compliance aceito; **≥1 perfil** (FAB no dashboard)
+- [ ] Shell PWA compact (E2E `emulateCompactAppShell`)
 
 ## Passos
 
 | # | Ação | Resultado esperado | ✅/❌ |
 |---|------|-------------------|-------|
-| 1 | Login → dashboard `/` | Card «Dia a dia da família» visível (`data-testid=day-to-day-discovery-hub`) | |
-| 2 | Clicar **Registrar agora** | Drawer «Registro rápido» abre (conta com perfil) | |
-| 3 | Fechar drawer; clicar **Preparar consulta** | Modal «Levar na consulta» abre | |
-| 4 | Fechar modal; dismiss (×) no card | Card some | |
-| 5 | Recarregar página | Card não reaparece | |
-| 6 | Dark mode (`aiyracare-dark-mode=1`) | Título legível; fundo não branco puro (P0-8, E2E) | |
+| 1 | Login → dashboard `/` (compact) | FAB `app-mobile-fab-stack` visível; hub **não** visível com perfis | |
+| 2 | Abrir FAB → **Registrar agora** | Drawer «Registro rápido» abre | |
+| 3 | Fechar; FAB → **Preparar consulta** | Modal «Levar na consulta» abre | |
+| 4 | Conta sem perfis (opcional) | Hub `day-to-day-discovery-hub` no corpo; dismiss (×) persiste | |
+| 5 | Dark mode (`aiyracare-dark-mode=1`) | Hub vazio legível **ou** FAB visível em home com perfis (P0-8) | |

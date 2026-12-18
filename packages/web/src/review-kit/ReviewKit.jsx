@@ -6,6 +6,8 @@ import {
   formatContextLines,
   isValidJpegDataUrl,
   shrinkJpegDataUrl,
+  captureReviewRoot,
+  formatReviewCaptureError,
 } from './review-context';
 import {
   REVIEW_LAUNCH_DRAG_THRESHOLD_PX,
@@ -255,31 +257,11 @@ export function ReviewKit({
         setStatus('Área da aplicação não encontrada (#root). Não foi possível capturar.');
         return null;
       }
-      const snapshot = screenContext(rootSelector);
-      const { width, height, scrollX, scrollY, offsetTop, offsetLeft } = snapshot.viewport;
-      const rootRect = rootEl.getBoundingClientRect();
-      const canvas = await html2canvas(rootEl, {
-        x: Math.max(0, offsetLeft + scrollX - rootRect.left),
-        y: Math.max(0, offsetTop + scrollY - rootRect.top),
-        scrollX,
-        scrollY,
-        width,
-        height,
-        windowWidth: width,
-        windowHeight: height,
-        scale: Math.min(1, 1920 / Math.max(width, height)),
-        logging: false,
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        ignoreElements: element => isReviewKitNode(element),
-        onclone: clonedDoc => {
-          clonedDoc.querySelectorAll('.review-kit').forEach(node => node.remove());
-        },
+      const { canvas, viewport } = await captureReviewRoot(rootEl, html2canvas, {
+        ignoreElement: element => isReviewKitNode(element),
       });
-      if (canvas.width < 1 || canvas.height < 1) {
-        setStatus('Captura vazia (viewport 0×0). Feche o teclado ou gire a tela e tente de novo.');
-        return null;
-      }
+      const snapshot = screenContext(rootSelector);
+      snapshot.viewport = viewport;
       let dataUrl = canvas.toDataURL('image/jpeg', 0.8);
       if (!isValidJpegDataUrl(dataUrl)) {
         setStatus('A captura gerou imagem inválida. Tente novamente.');
@@ -289,8 +271,9 @@ export function ReviewKit({
       setContext(snapshot);
       setImage(dataUrl);
       return { dataUrl, snapshot };
-    } catch {
-      setStatus('A captura falhou. Use «Tentar captura novamente» ou cancele para voltar sem salvar.');
+    } catch (error) {
+      if (import.meta.env.DEV) console.error('[review-kit] captureScreenshot failed', error);
+      setStatus(formatReviewCaptureError(error));
       return null;
     } finally {
       setCapturing(false);

@@ -11,6 +11,7 @@
   "nav": {
     "dashboard": "Início",
     "yourFamily": "Sua família",
+    "familyCompact": "Família",
     "emergency": "Emergência",
     "integrations": "Integrações",
     "roadmap": "Roadmap",
@@ -439,6 +440,8 @@
       "you": "Você",
       "familyCircle": "Família",
       "panelTitle": "Como funciona família e acesso",
+      "helpTeaser": "Conta, família, perfil e cuidador — toque para ver as definições.",
+      "openHelp": "Ver glossário",
       "panelIntro": "Separamos login, agrupamento familiar e histórico clínico para você convidar outras pessoas com segurança (LGPD).",
       "accountTitle": "Conta",
       "accountBody": "Seu login e assinatura. Cada adulto deve ter a própria conta — não compartilhe senha.",
@@ -451,6 +454,9 @@
     },
     "invite": {
       "title": "Convidar cuidador",
+      "helpTitle": "Convidar cuidador",
+      "helpTeaser": "Conta própria, perfis escolhidos e nível de acesso — toque para entender.",
+      "helpBody": "O convidado recebe um link por e-mail, cria ou usa a própria conta e passa a ver só os perfis que você autorizar. Você pode revogar a qualquer momento.",
       "subtitle": "Convide um cuidador para perfis de saúde escolhidos — cada pessoa usa a própria conta.",
       "action": "Novo convite",
       "modalTitle": "Convite de cuidador",
@@ -643,6 +649,37 @@
     "peopleTitle": "Quem você cuida",
     "peopleSubtitle": "Perfis de saúde no seu dia a dia",
     "groupByLabel": "Agrupar:",
+    "peopleViewLabel": "Ver como:",
+    "peopleLayout": {
+      "cards": "Cards",
+      "list": "Lista"
+    },
+    "peopleFilter": {
+      "label": "Filtrar perfis",
+      "all": "Todos",
+      "children": "Crianças",
+      "adolescents": "Adolescentes",
+      "adults": "Adultos",
+      "elderly": "Idosos",
+      "allFamilies": "Todas as famílias",
+      "familyLabel": "Família"
+    },
+    "peopleSort": {
+      "label": "Ordenar",
+      "nameAsc": "Nome A–Z",
+      "nameDesc": "Nome Z–A",
+      "ageAsc": "Idade ↑",
+      "ageDesc": "Idade ↓"
+    },
+    "organize": {
+      "toolbarAria": "Organizar lista de pessoas",
+      "chip": {
+        "group": "Agrupar",
+        "view": "Visualizar",
+        "filter": "Filtrar",
+        "sort": "Ordenar"
+      }
+    },
     "groupMode": {
       "family": "Por família",
       "age": "Por idade",
@@ -790,8 +827,9 @@
       "conferindo": "Conferindo os dados…"
     },
     "send": "Enviar",
-    "allowDataSharing": "Usar modelo gratuito (Zen) com compartilhamento de dados",
-    "allowDataSharingHint": "Sem marcar, usamos OpenCode Go ou outros provedores com retenção zero para dados de saúde. Com marcar, o DeepSeek gratuito no Zen pode usar suas mensagens para melhorar o modelo (OpenCode).",
+    "ecoModeLabel": "Modo econômico",
+    "ecoModeHelpAria": "Saiba mais sobre o modo econômico",
+    "ecoModeHelpBody": "Ativar reduz o consumo de tokens de IA. Mensagens sobre saúde podem ser usadas para treinar ou melhorar modelos de linguagem. Com o modo desativado, priorizamos provedores que não retêm seus dados de saúde para treino.",
     "report": "Relatório",
     "conversationLabel": "Conversa",
     "newConversation": "Nova conversa",
@@ -854,6 +892,25 @@
       "warm": "Acolhedora",
       "reflective": "Pensativa",
       "researching": "Pesquisando"
+    },
+    "sessionActive": "sessão ativa",
+    "sessionNew": "conversa nova",
+    "mobileMenu": "Menu do chat",
+    "mobileCarousel": "Atalhos do chat",
+    "mobileMenuSheetTitle": "Chat Neri",
+    "mobileChipStubVacinas": "Atalho Vacinas no chat — em breve.",
+    "mobileChipStubFalarScroll": "Role para ver sugestões de «Falar sobre».",
+    "mobileFalarSheetTitle": "Falar sobre ou anexar",
+    "mobileFalarSuggestions": "Ver sugestões no chat",
+    "designFixturePinAdded": "{{label}} — fixado no contexto (preview)",
+    "designLensMultiHint": "Preview: multi-seleção de pessoas (estado local, sem API).",
+    "designPatLiteModelHint": "Mesmo controle do composer Neri — só visualização no PAT.",
+    "mobileChip": {
+      "pessoa": "Pessoa",
+      "falar": "Falar sobre",
+      "conversas": "Conversas",
+      "anexar": "Anexar",
+      "vacinas": "Vacinas"
     }
   },
   "hygiene": {
@@ -1710,7 +1767,17 @@
     }
   },
   "mobileFab": {
-    "expand": "Mais ações"
+    "expand": "Mais ações",
+    "menu": {
+      "registerNow": "Registrar agora",
+      "viewToday": "Ver hoje",
+      "prepareConsult": "Preparar consulta"
+    },
+    "designPreview": {
+      "register": "Galeria: abriria o registro rápido (Bruno na lente).",
+      "today": "Galeria: rolaria até «Hoje» quando houver itens.",
+      "consult": "Galeria: abriria preparar consulta."
+    }
   },
   "headerOrderRequests": {
     "trigger": "Fazer um pedido",

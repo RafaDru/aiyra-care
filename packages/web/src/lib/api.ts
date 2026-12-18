@@ -1,4 +1,5 @@
 import { ApiResponseError } from './api-response-error.js'
+import { throwIfDesignGalleryMutationBlocked } from './design-preview-guard.js'
 import { isPublicCompliancePath } from './public-compliance-path.js'
 
 /** Em dev o Vite faz proxy à API (porta 3010). Não usar localhost:3000 — conflita com outros apps. */
@@ -68,6 +69,8 @@ async function request<T>(
   path: string,
   options?: RequestInit & { skipErrorReport?: boolean; declaredFallback?: boolean },
 ): Promise<T> {
+  const method = (options?.method ?? 'GET').toUpperCase()
+  throwIfDesignGalleryMutationBlocked(method, path)
   const isFormData = options?.body instanceof FormData
   const headers: Record<string, string> = options?.body && !isFormData ? { 'Content-Type': 'application/json' } : {}
   const { ensureAccessToken, supabaseConfigured } = await import('./supabase.js')

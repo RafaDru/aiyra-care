@@ -10,6 +10,9 @@ import { PublicHealthIntegrationModal } from '../components/integrations/PublicH
 import { api } from '../lib/api.js'
 import type { Patient } from '../lib/api.types.js'
 import { useAuth } from '../contexts/AuthContext.js'
+import { useDesignPreviewMode } from '../contexts/DesignPreviewModeContext.js'
+import { DESIGN_PATIENT_FAMILY } from '../fixtures/design-patient-chrome.js'
+import { DESIGN_FIXTURE_PATIENT_ID } from '../lib/design-preview-env.js'
 
 const { Text } = Typography
 
@@ -54,6 +57,7 @@ const integrations = [
 export function IntegrationsPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const designPreview = useDesignPreviewMode()
   const { loading: authLoading, authUserId, configured: authConfigured } = useAuth()
   const [patients, setPatients] = useState<Patient[]>([])
   const [patientId, setPatientId] = useState<string>()
@@ -61,9 +65,14 @@ export function IntegrationsPage() {
   const [insuranceOpen, setInsuranceOpen] = useState<{ portal: 'unimed' | 'amil' | 'bradesco_saude'; label: string } | null>(null)
 
   useEffect(() => {
+    if (designPreview) {
+      setPatients(DESIGN_PATIENT_FAMILY)
+      setPatientId(DESIGN_FIXTURE_PATIENT_ID)
+      return
+    }
     if (authConfigured && (authLoading || !authUserId)) return
     api.patients.list().then(setPatients).catch(() => {})
-  }, [authConfigured, authLoading, authUserId])
+  }, [authConfigured, authLoading, authUserId, designPreview])
 
   const handleCardClick = (int: typeof integrations[number]) => {
     if (!int.available) return

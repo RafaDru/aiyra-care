@@ -19,6 +19,11 @@ import { DeleteOutlined, EditOutlined, LinkOutlined, PlusOutlined, TeamOutlined 
 import { useTranslation } from 'react-i18next'
 import { api } from '../../lib/api.js'
 import { useActiveCareCircle } from '../../contexts/ActiveCareCircleContext.js'
+import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
+import { DESIGN_CARE_CIRCLE_DEMO } from '../../fixtures/design-l0-fixtures.js'
+import { DESIGN_PATIENT_FAMILY } from '../../fixtures/design-patient-chrome.js'
+import { formatDesignFixtureLabel } from '../../lib/design-display-label.js'
+import './family-hub.css'
 
 const { Text, Paragraph } = Typography
 
@@ -36,6 +41,7 @@ interface CircleDetail extends CircleSummary {
 
 export function CareCirclesPanel() {
   const { t } = useTranslation()
+  const designPreview = useDesignPreviewMode()
   const { activeCircleId, setActiveCircleId, hasMultipleCircles, refreshCircles, circles: contextCircles } =
     useActiveCareCircle()
   const [circles, setCircles] = useState<CircleSummary[]>([])
@@ -62,8 +68,34 @@ export function CareCirclesPanel() {
   }, [t])
 
   useEffect(() => {
+    if (designPreview) {
+      setCircles([DESIGN_CARE_CIRCLE_DEMO])
+      setDetails({
+        [DESIGN_CARE_CIRCLE_DEMO.id]: {
+          id: DESIGN_CARE_CIRCLE_DEMO.id,
+          name: DESIGN_CARE_CIRCLE_DEMO.name,
+          memberRole: 'owner',
+          members: [
+            {
+              id: 'design-member-1',
+              accountId: 'design-account',
+              role: 'owner',
+              email: 'rafael@demo.local',
+              displayName: 'Rafael (fixture)',
+            },
+          ],
+          patients: DESIGN_PATIENT_FAMILY.map((p) => ({
+            patientId: p.id,
+            patientName: p.name,
+            linkKind: 'primary',
+          })),
+        },
+      })
+      setLoading(false)
+      return
+    }
     void load()
-  }, [load])
+  }, [load, designPreview])
 
   const refreshDetail = async (id: string) => {
     const detail = await api.careCircles.get(id)
@@ -188,11 +220,16 @@ export function CareCirclesPanel() {
     }
   }, [hasMultipleCircles, activeCircleId])
 
+  const memberDisplayName = (raw: string | null | undefined, email?: string | null, accountId?: string) => {
+    const base = raw ?? email ?? accountId?.slice(0, 8) ?? ''
+    return formatDesignFixtureLabel(base, designPreview) || base
+  }
+
   return (
-    <Card loading={loading}>
+    <Card loading={loading} className="family-circles-card">
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div>
+        <div className="family-access-card__header family-circles-card__header">
+          <div className="family-access-card__header-text">
             <Typography.Title level={5} style={{ marginTop: 0 }}>
               <TeamOutlined /> {t('family.circles.title')}
             </Typography.Title>
@@ -200,9 +237,11 @@ export function CareCirclesPanel() {
               {t('family.circles.subtitle')}
             </Paragraph>
           </div>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
-            {t('family.circles.create')}
-          </Button>
+          <div className="family-access-card__header-actions">
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+              {t('family.circles.create')}
+            </Button>
+          </div>
         </div>
 
         {circles.length === 0 ? (
@@ -312,7 +351,7 @@ export function CareCirclesPanel() {
                       renderItem={(m) => (
                         <List.Item>
                           <Space>
-                            <Text>{m.displayName ?? m.email ?? m.accountId.slice(0, 8)}</Text>
+                            <Text>{memberDisplayName(m.displayName, m.email, m.accountId)}</Text>
                             <Tag>{roleLabel(m.role)}</Tag>
                           </Space>
                         </List.Item>
