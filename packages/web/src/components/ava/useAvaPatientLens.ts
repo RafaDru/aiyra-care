@@ -8,12 +8,7 @@ import {
 } from '../../lib/ava-patient-lens.js'
 import { subscribePatientsListChanged } from '../../lib/patient-list-bus.js'
 import { useDesignPreviewMode } from '../../contexts/DesignPreviewModeContext.js'
-import {
-  DESIGN_FIXTURE_PATIENT_ID,
-  DESIGN_PATIENT_CHROME_COMPARE_PATH,
-  DESIGN_PATIENT_CHROME_PATH,
-} from '../../lib/design-preview-env.js'
-import { isDesignL0GalleryPath } from '../../lib/design-preview-nav.js'
+import { DESIGN_FIXTURE_PATIENT_ID } from '../../lib/design-preview-env.js'
 import { DESIGN_PATIENT_FAMILY } from '../../fixtures/design-patient-chrome.js'
 
 function routePatientIdFromLocation(
@@ -34,22 +29,16 @@ export function useAvaPatientLens() {
   const designPreview = useDesignPreviewMode()
   const location = useLocation()
   const params = useParams()
-  const onDesignPatientChrome =
-    designPreview &&
-    (location.pathname.startsWith(DESIGN_PATIENT_CHROME_PATH) ||
-      location.pathname.startsWith(DESIGN_PATIENT_CHROME_COMPARE_PATH))
-  const onDesignL0Gallery = designPreview && isDesignL0GalleryPath(location.pathname)
-  const routePatientId =
-    onDesignPatientChrome || onDesignL0Gallery
-      ? DESIGN_FIXTURE_PATIENT_ID
-      : routePatientIdFromLocation(params as Record<string, string | undefined>, location.search)
+  const routePatientId = designPreview
+    ? DESIGN_FIXTURE_PATIENT_ID
+    : routePatientIdFromLocation(params as Record<string, string | undefined>, location.search)
 
   const [patients, setPatients] = useState<Patient[]>([])
   const [overrideId, setOverrideId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   const refreshPatients = useCallback(() => {
-    if (onDesignPatientChrome || onDesignL0Gallery) {
+    if (designPreview) {
       setPatients(DESIGN_PATIENT_FAMILY)
       setLoading(false)
       return Promise.resolve()
@@ -60,7 +49,7 @@ export function useAvaPatientLens() {
       .then((list) => setPatients(list))
       .catch(() => setPatients([]))
       .finally(() => setLoading(false))
-  }, [onDesignPatientChrome, onDesignL0Gallery])
+  }, [designPreview])
 
   useEffect(() => {
     void refreshPatients()

@@ -63,8 +63,8 @@ export function AvaDockWidget({
   const { t } = useTranslation()
   const { message: antMessage } = App.useApp()
   const designPreview = useDesignPreviewMode()
-  const { user } = useAuth()
-  const designFixtureChat = designPreview && !user
+  /** Galeria: thread local/fixture mesmo com sessão (evita LLM/persistência real). */
+  const designFixtureChat = designPreview
   const compactShell = useCompactAppShell()
   const [open, setOpen] = useState(false)
   const panelRef = useRef<AvaChatPanelHandle>(null)
