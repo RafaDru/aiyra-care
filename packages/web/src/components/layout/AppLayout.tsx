@@ -35,7 +35,7 @@ import { CareCircleGlobalSelector } from '../family/CareCircleGlobalSelector.js'
 import { useFamilyPendingCount } from '../../hooks/useFamilyPendingCount.js'
 import { useCompactAppShell } from '../../hooks/useCompactAppShell.js'
 import { buildMainNavItems, type MainNavKey } from './app-main-nav-items.js'
-import { AppMobileBottomNav, type MobileBottomNavKey } from './AppMobileBottomNav.js'
+import { MobileMenuShell, type MobileBottomNavKey } from './MobileMenuShell.js'
 import { AppMobileServicesSheet } from './AppMobileServicesSheet.js'
 import { AppMobileCaptureFabStack } from './AppMobileCaptureFabStack.js'
 import { useAvaPatientLens } from '../ava/useAvaPatientLens.js'
@@ -352,7 +352,7 @@ function AppLayoutFrame() {
         </Content>
       </Layout>
       {showMobileBottomNav && (
-        <AppMobileBottomNav
+        <MobileMenuShell
           selectedKey={mobileBottomSelectedKey}
           servicesActive={servicesNavActive}
           onNavigate={(path) => navigate(designPreview ? designRouteForMainNav(path) : path)}

@@ -19,7 +19,7 @@ test.describe('design home Neri orb', () => {
     test.skip(!!process.env.CI, 'vite dev / design shell — notebook smoke')
 
     await page.goto('/design/home')
-    await expect(page.getByTestId('app-mobile-bottom-nav')).toBeVisible()
+    await expect(page.getByTestId('mobile-menu-shell')).toBeVisible()
 
     const beforeScroll = await page.evaluate(() => {
       const inner = document.querySelector('.app-mobile-bottom-nav__neri-inner')

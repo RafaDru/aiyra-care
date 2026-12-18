@@ -31,7 +31,8 @@ Canal PWA no preview GCP: ícone instalável **light** (kit §04) e navegação 
 | `packages/web/public/manifest.webmanifest` | Cores + ícones |
 | `packages/web/src/hooks/useCompactAppShell.ts` | Detecção viewport / standalone |
 | `packages/web/src/components/layout/AppLayout.tsx` | Branch desktop vs compact |
-| `packages/web/src/components/layout/AppMobileBottomNav.tsx` | 5 abas + Neri (rosto → chat) |
+| `packages/web/src/components/layout/MobileMenuShell.tsx` | Shell compacto: `BottomNavBar` + `NeriOrbLayer` (fase 1 — paridade visual R6) |
+| `packages/web/src/components/layout/AppMobileBottomNav.tsx` | Re-export legado de `MobileMenuShell` |
 | `packages/web/src/components/layout/AppMobileCaptureFabStack.tsx` | FAB Registro + Pedido |
 | `packages/web/src/components/layout/AppMobileServicesSheet.tsx` | Folha Serviços (compact) |
 | `packages/web/src/styles/app-layout-mobile.css` | Contraste, header, bottom nav, oculta Ava |
