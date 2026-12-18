@@ -159,7 +159,95 @@ export function prepareClonedDocumentForHtml2canvas(doc: Document) {
       el.textContent = sanitizeCssTextForHtml2canvas(el.textContent)
     }
   })
+  doc.querySelectorAll('[style]').forEach((el) => {
+    const attr = el.getAttribute('style')
+    if (attr && UNSUPPORTED_COLOR_FN.test(attr)) {
+      el.setAttribute('style', sanitizeCssTextForHtml2canvas(attr))
+    }
+  })
   doc.querySelectorAll('.review-kit').forEach((node) => node.remove())
+  /** `background-attachment: fixed` quebra html2canvas em shells PAT / silk watermark. */
+  doc.querySelectorAll('.app-layout--neri-fab-refinement, html, body').forEach((node) => {
+    const el = node as HTMLElement
+    el.style.backgroundAttachment = 'scroll'
+  })
+}
+
+export function reviewCaptureScale(width: number, height: number) {
+  return Math.min(1, 1920 / Math.max(width, height))
+}
+
+export function buildReviewCaptureRect(
+  rootEl: HTMLElement,
+  viewport: ReturnType<typeof readViewportMetrics>,
+) {
+  const rootRect = rootEl.getBoundingClientRect()
+  return {
+    x: Math.max(0, viewport.offsetLeft + viewport.scrollX - rootRect.left),
+    y: Math.max(0, viewport.offsetTop + viewport.scrollY - rootRect.top),
+    scrollX: viewport.scrollX,
+    scrollY: viewport.scrollY,
+    width: viewport.width,
+    height: viewport.height,
+    windowWidth: viewport.width,
+    windowHeight: viewport.height,
+    scale: reviewCaptureScale(viewport.width, viewport.height),
+  }
+}
+
+export function formatReviewCaptureError(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error ?? '')
+  if (/unsupported color function/i.test(message)) {
+    return (
+      'A captura falhou (CSS color-mix/oklch no shell compacto). Recarregue a página após pull — o kit usa modo alternativo automaticamente.'
+    )
+  }
+  if (/security|taint|cross.?origin/i.test(message)) {
+    return 'A captura falhou (canvas bloqueado por imagem externa). Tente em outra tela ou sem fotos de terceiros.'
+  }
+  return 'A captura falhou. Use «Tentar captura novamente» ou cancele para voltar sem salvar.'
+}
+
+type Html2CanvasLike = (
+  element: HTMLElement,
+  options?: Record<string, unknown>,
+) => Promise<HTMLCanvasElement>
+
+/** Tenta foreignObjectRendering e fallback clássico (com CSS sanitizado no clone). */
+export async function captureReviewRoot(
+  rootEl: HTMLElement,
+  html2canvas: Html2CanvasLike,
+  {
+    ignoreElement,
+  }: {
+    ignoreElement?: (element: Element) => boolean
+  } = {},
+) {
+  const viewport = readViewportMetrics()
+  const base = {
+    ...buildReviewCaptureRect(rootEl, viewport),
+    logging: false,
+    useCORS: true,
+    backgroundColor: '#ffffff',
+    ignoreElements: ignoreElement,
+    onclone: (clonedDoc: Document) => {
+      prepareClonedDocumentForHtml2canvas(clonedDoc)
+    },
+  }
+
+  let lastError: unknown
+  for (const foreignObjectRendering of [true, false]) {
+    try {
+      const canvas = await html2canvas(rootEl, { ...base, foreignObjectRendering })
+      if (canvas.width < 1 || canvas.height < 1) {
+        throw new Error('empty canvas')
+      }
+      return { canvas, viewport }
+    } catch (error) {
+      lastError = error
+    }
+  }
+  throw lastError ?? new Error('capture failed')
 }
 
 export async function shrinkJpegDataUrl(dataUrl: string, maxBytes = 2_400_000) {

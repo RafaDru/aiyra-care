@@ -817,10 +817,8 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   content: '';
   position: absolute;
   left: 50%;
-  top: calc(
-    var(--compact-nav-arch-rise, 69px) - var(--compact-neri-nav-r, 27px) -
-      (var(--compact-neri-hull-size, 54px) + 14px) / 2
-  );
+  /** Paridade slot in-grid: círculo de toque ancorado no topo do overlay (cúpula do arco). */
+  top: calc(-1 * var(--compact-neri-nav-r, 27px) + 4px);
   transform: translateX(-50%);
   width: calc(var(--compact-neri-hull-size, 54px) + 14px);
   height: calc(var(--compact-neri-hull-size, 54px) + 14px);
@@ -832,7 +830,7 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
 .app-mobile-bottom-nav__neri-overlay .app-mobile-bottom-nav__neri-inner {
   position: absolute;
   left: 50%;
-  top: calc(var(--compact-nav-arch-rise, 69px) - var(--compact-neri-nav-r, 27px));
+  top: 0;
   transform: translate(-50%, -50%);
   width: var(--compact-neri-hull-size, 54px);
   height: var(--compact-neri-hull-size, 54px);
