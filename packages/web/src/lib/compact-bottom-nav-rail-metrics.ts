@@ -1,4 +1,4 @@
-/** Métricas compartilhadas — rail bottom nav (web CSS + AppMobileBottomNavRail + Canvas). */
+/** Métricas compartilhadas — rail bottom nav (web CSS + BottomNavRail + Canvas). */
 
 export const COMPACT_NAV_H = 56
 
@@ -12,7 +12,7 @@ export const NERI_RAIL_R = NERI_NAV_R * 1.3
 
 /**
  * Distância do topo reto do rail (y=0 no SVG) até o ápice do arco convexo.
- * Paridade `AppMobileBottomNavRail`: `cy = -NERI_VISUAL_LIFT`, ápice em `cy - NERI_RAIL_R`.
+ * Paridade `BottomNavRail`: `cy = -NERI_VISUAL_LIFT`, ápice em `cy - NERI_RAIL_R`.
  */
 export const NERI_ARCH_APEX_ABOVE_RAIL = NERI_RAIL_R + NERI_VISUAL_LIFT
 

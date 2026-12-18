@@ -1,5 +1,5 @@
 import type { MainNavKey } from '../components/layout/app-main-nav-items.js'
-import type { MobileBottomNavKey } from '../components/layout/AppMobileBottomNav.js'
+import type { MobileBottomNavKey } from '../components/layout/mobile-menu-shell-types.js'
 
 export const DESIGN_INDEX_PATH = '/design'
 export const DESIGN_HOME_PATH = '/design/home'
