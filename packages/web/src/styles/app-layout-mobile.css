@@ -787,10 +787,14 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   pointer-events: none;
 }
 
-/** Orb PAT: fora da linha `--compact-nav-h` da grade (fix rótulos nov/2026). */
+/**
+ * Orb PAT: absolute **dentro** do nav `position:fixed` — nunca rola com `#root`.
+ * Centro do disco ≈ metade do diâmetro acima do topo do rail (paridade `compact-bottom-nav-rail-metrics`).
+ */
 .app-mobile-bottom-nav__neri-overlay {
   position: absolute;
   left: 50%;
+  right: auto;
   bottom: 0;
   z-index: 5;
   transform: translateX(-50%);
@@ -801,7 +805,7 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   gap: 2px;
   width: max-content;
   max-width: 88px;
-  height: calc(var(--compact-nav-arch-rise, 69px) + var(--compact-nav-h, 56px));
+  height: calc(var(--compact-nav-arch-rise, 40px) + var(--compact-nav-h, 56px));
   padding: 0 2px calc(env(safe-area-inset-bottom, 0px) + var(--compact-bottom-nav-padding-bottom, 8px));
   border: none;
   background: transparent;
@@ -812,14 +816,16 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
   box-sizing: border-box;
 }
 
-/** Área de toque cobre o círculo que ultrapassa o rail (metade superior do avatar). */
 .app-mobile-bottom-nav__neri-overlay::before {
   content: '';
   position: absolute;
   left: 50%;
-  /** Paridade slot in-grid: círculo de toque ancorado no topo do overlay (cúpula do arco). */
-  top: calc(-1 * var(--compact-neri-nav-r, 27px) + 4px);
-  transform: translateX(-50%);
+  top: auto;
+  bottom: calc(
+    var(--compact-nav-h, 56px) + env(safe-area-inset-bottom, 0px) + var(--compact-neri-nav-r, 27px) -
+      4px
+  );
+  transform: translate(-50%, 50%);
   width: calc(var(--compact-neri-hull-size, 54px) + 14px);
   height: calc(var(--compact-neri-hull-size, 54px) + 14px);
   border-radius: 50%;
@@ -830,8 +836,11 @@ html[data-theme='dark'] .app-mobile-bottom-nav__item--active {
 .app-mobile-bottom-nav__neri-overlay .app-mobile-bottom-nav__neri-inner {
   position: absolute;
   left: 50%;
-  top: 0;
-  transform: translate(-50%, -50%);
+  top: auto;
+  bottom: calc(
+    var(--compact-nav-h, 56px) + env(safe-area-inset-bottom, 0px) + var(--compact-neri-nav-r, 27px)
+  );
+  transform: translate(-50%, 50%);
   width: var(--compact-neri-hull-size, 54px);
   height: var(--compact-neri-hull-size, 54px);
   border-radius: 50%;
@@ -912,6 +921,11 @@ html[data-theme='dark'] .app-mobile-bottom-nav__neri-inner::before {
 /* ── Ava dock — orb oculto; drawer via requestAvaOpen (chat Neri no centro) ─ */
 
 .app-layout--compact.app-layout--neri-fab-refinement .ava-global-dock .ava-dock-trigger {
+  display: none !important;
+}
+
+/** Galeria — só o orb da bottom nav (dock global fica fora do frame 390). */
+.design-preview-viewport > .ava-global-dock {
   display: none !important;
 }
 
