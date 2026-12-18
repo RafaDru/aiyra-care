@@ -109,11 +109,12 @@ export function FamilyInviteCard() {
   }, [t, activeCircleId, designPreview])
 
   useEffect(() => {
+    if (designPreview) return
     if (activeCircleId) {
       void loadPatientsForCircle(activeCircleId)
       form.setFieldValue('careCircleId', activeCircleId)
     }
-  }, [activeCircleId])
+  }, [activeCircleId, designPreview, form])
 
   const loadPatientsForCircle = async (circleId?: string) => {
     try {
