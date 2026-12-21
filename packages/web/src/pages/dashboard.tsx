@@ -62,6 +62,7 @@ import {
 } from '../lib/dashboard/group-patients-for-dashboard.js'
 import { FAMILY_HUB_PATH } from '../lib/family-paths.js'
 import { patientBirthDateFormRules } from '../lib/patient-birth-date-form-rules.js'
+import { DesignPreviewBottomScrollPad } from '../components/design/DesignPreviewBottomScrollPad.js'
 
 const { Title } = Typography
 
@@ -407,6 +408,8 @@ export function Dashboard() {
       ) : (
         layoutSections.map((section) => renderSection(section))
       )}
+
+      {designPreview ? <DesignPreviewBottomScrollPad /> : null}
 
       <Modal
         title={t('patient.addPerson')}

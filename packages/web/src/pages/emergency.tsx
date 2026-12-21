@@ -18,6 +18,7 @@ import {
 } from '../fixtures/design-l0-fixtures.js'
 import { DESIGN_FIXTURE_PATIENT_ID } from '../lib/design-preview-env.js'
 import { DESIGN_PATIENT_FAMILY } from '../fixtures/design-patient-chrome.js'
+import { DesignPreviewBottomScrollPad } from '../components/design/DesignPreviewBottomScrollPad.js'
 
 const QUICK_IDS = ['samu_192', 'bombeiros_193', 'pm_190', 'cvv_188'] as const
 
@@ -312,6 +313,8 @@ export function EmergencyPage() {
           </Card>
         </Col>
       </Row>
+
+      {designPreview ? <DesignPreviewBottomScrollPad /> : null}
 
       <Modal
         open={contactModal}

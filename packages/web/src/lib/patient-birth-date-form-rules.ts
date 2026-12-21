@@ -10,7 +10,7 @@ export function patientBirthDateFormRules(t: (key: string) => string): Rule[] {
     { required: true, message: t('patient.form.birthDateRequired') },
     {
       validator: (_, value) => {
-        if (!value) return Promise.reject(new Error(t('patient.form.birthDateRequired')))
+        if (value == null || value === '') return Promise.resolve()
         return validateBirthDateField(value, t, PATIENT_FORM_BIRTH_DATE_MESSAGE_KEYS)
       },
     },

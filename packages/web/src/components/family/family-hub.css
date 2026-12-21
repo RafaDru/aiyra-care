@@ -102,6 +102,23 @@
   }
 }
 
+/* PWA / galeria 390px: layout segue largura do frame, não do viewport largo (evita subtítulo espremido). */
+.app-layout--compact .family-access-card__header,
+.design-preview-viewport .family-access-card__header {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.app-layout--compact .family-access-card__header-actions .ant-btn,
+.design-preview-viewport .family-access-card__header-actions .ant-btn {
+  width: 100%;
+}
+
+.profile-share-card .family-access-card__header-text .ant-typography-secondary {
+  max-width: none;
+  text-wrap: pretty;
+}
+
 .family-access-card__table-wrap {
   width: 100%;
   min-width: 0;

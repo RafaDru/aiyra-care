@@ -127,3 +127,12 @@
 .ava-chat-shell--neri-mobile .ava-chat-panel--mobile-hero .ava-chat-stage__user {
   display: none;
 }
+
+/** Sub-sheets (Pessoa, Conversas, …) acima do drawer de chat compact (z-index 1050). */
+.neri-chat-mh__subsheet {
+  z-index: 1110;
+}
+
+.neri-chat-mh__subsheet .ant-drawer-mask {
+  z-index: 1110;
+}
