@@ -55,7 +55,10 @@ import {
   DESIGN_SERVICES_PATH,
   designNavSelectedKey,
   designRouteForMainNav,
+  isDesignL0GalleryPath,
 } from '../../lib/design-preview-nav.js'
+import { useCompactMainRouteScrollReset } from '../../hooks/useCompactMainRouteScrollReset.js'
+import { DesignPreviewScopeNotice } from '../design/DesignPreviewScopeNotice.js'
 
 const { Sider, Content, Header } = Layout
 
@@ -138,10 +141,15 @@ function AppLayoutFrame() {
     (designPreview && location.pathname.startsWith(DESIGN_SERVICES_PATH))
 
   useEffect(() => {
-    if (designPreview && location.pathname === DESIGN_SERVICES_PATH) {
+    if (!designPreview) return
+    if (location.pathname === DESIGN_SERVICES_PATH) {
       setServicesSheetOpen(true)
+      return
     }
+    setServicesSheetOpen(false)
   }, [designPreview, location.pathname])
+
+  useCompactMainRouteScrollReset(designPreview)
 
   const patientFocusRoute =
     PATIENT_FOCUS_PATH.test(location.pathname) ||
@@ -348,6 +356,9 @@ function AppLayoutFrame() {
         >
           {configured && user && <RuntimeDegradedBanner />}
           {configured && user && <HygieneLoginPrompt />}
+          {designPreview && isDesignL0GalleryPath(location.pathname) ? (
+            <DesignPreviewScopeNotice />
+          ) : null}
           <Outlet />
         </Content>
       </Layout>

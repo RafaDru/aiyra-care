@@ -103,8 +103,13 @@
 
 /** Espaço final para rolar conteúdo sob a bottom nav (só fixtures design). */
 .design-preview-bottom-nav-scroll-pad {
-  height: calc(var(--compact-nav-arch-rise, 69px) + var(--compact-nav-h, 56px) + 96px);
+  height: calc(var(--compact-bottom-scroll-pad, 140px) + var(--compact-content-gutter, 12px));
   flex-shrink: 0;
+  pointer-events: none;
+}
+
+.design-preview-scope-notice .ant-alert-message {
+  font-weight: 600;
 }
 
 .design-patient-chrome-preview__hero-sentinel {

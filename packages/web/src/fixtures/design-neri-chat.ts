@@ -52,7 +52,7 @@ export const DESIGN_FIXTURE_CONVERSATION_MESSAGES: Record<string, DesignFixtureC
     },
     {
       role: 'assistant',
-      text: 'Com febre isolada e criança ativa, costuma valer observar 24–48 h. Anotei o pico; quer registrar medicação dada ou só acompanhar?',
+      text: '[Resposta ilustrativa — galeria] Com febre isolada, muitas famílias observam 24–48 h e registram o pico no app. Aqui não há gravação real: com login, você poderia anotar medicação ou só acompanhar no episódio.',
     },
   ],
   'design-conversation-vacinas': [
@@ -62,7 +62,7 @@ export const DESIGN_FIXTURE_CONVERSATION_MESSAGES: Record<string, DesignFixtureC
     },
     {
       role: 'assistant',
-      text: 'Está em dia até os 6 anos. Falta agendar o reforço da tríplice viral previsto para dezembro — posso montar um lembrete.',
+      text: '[Fixture] No calendário de exemplo o Bruno está em dia até os 6 anos. Em produção, lembretes de reforço dependem de conta e fuso horário.',
     },
   ],
   'design-conversation-hemograma': [
@@ -72,7 +72,7 @@ export const DESIGN_FIXTURE_CONVERSATION_MESSAGES: Record<string, DesignFixtureC
     },
     {
       role: 'assistant',
-      text: 'Hemoglobina e leucócitos dentro do esperado para a idade. Destaque leve em eosinófilos — comum em alergia sazonal; vale conversar na próxima consulta.',
+      text: '[Fixture] Valores ilustrativos do hemograma de outubro — não substituem laudo nem orientação médica. Com login, a Neri usa documentos reais do perfil.',
     },
   ],
 }

@@ -8,6 +8,12 @@
     "staging": "Staging",
     "production": "Production"
   },
+  "designPreview": {
+    "scope": {
+      "title": "Visual gallery (no login or API)",
+      "body": "Fixed fixtures (e.g. Bruno). Save actions, invites, and Neri chat do not persist or call the backend. With a real account: episode per child, dated events, edits, exports, and timezone-aware reminders still need validation when authenticated (D1/D2/D3, notifications)."
+    }
+  },
   "nav": {
     "dashboard": "Home",
     "yourFamily": "Your family",

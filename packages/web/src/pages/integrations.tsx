@@ -13,6 +13,7 @@ import { useAuth } from '../contexts/AuthContext.js'
 import { useDesignPreviewMode } from '../contexts/DesignPreviewModeContext.js'
 import { DESIGN_PATIENT_FAMILY } from '../fixtures/design-patient-chrome.js'
 import { DESIGN_FIXTURE_PATIENT_ID } from '../lib/design-preview-env.js'
+import { DesignPreviewBottomScrollPad } from '../components/design/DesignPreviewBottomScrollPad.js'
 
 const { Text } = Typography
 
@@ -163,6 +164,8 @@ export function IntegrationsPage() {
           usesEmail={insuranceOpen.portal === 'unimed'}
         />
       )}
+
+      {designPreview ? <DesignPreviewBottomScrollPad /> : null}
     </div>
   )
 }

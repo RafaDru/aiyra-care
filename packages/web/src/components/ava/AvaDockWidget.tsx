@@ -30,6 +30,9 @@ import {
   DESIGN_FALAR_ENTITY_STUBS,
   type DesignFalarEntityKind,
 } from '../../fixtures/design-neri-chat.js'
+import { useNeriCompactDrawerA11y } from '../../hooks/useNeriCompactDrawerA11y.js'
+
+const NERI_DRAWER_FOCUSABLE = { trap: true, focusTriggerAfterClose: true } as const
 
 /** Ava no header: círculo grande, balão à esquerda, CTA após intro. */
 const AVA_SIZE_RATIO = 1
@@ -150,10 +153,43 @@ export function AvaDockWidget({
     })
   }, [patientId])
 
-  const handleCloseDrawer = () => setOpen(false)
+  const NERI_CHAT_SUBSHEET_Z = 1110
+
+  const closeMobileSubSheets = () => {
+    setMenuSheetOpen(false)
+    setPessoaSheetOpen(false)
+    setConversasSheetOpen(false)
+    setFalarSheetOpen(false)
+  }
+
+  const mobileSubSheetOpen =
+    menuSheetOpen || pessoaSheetOpen || conversasSheetOpen || falarSheetOpen
+
+  const restoreOrbFocusRef = useRef<() => void>(() => {})
+
+  const handleCloseDrawer = () => {
+    closeMobileSubSheets()
+    setOpen(false)
+    requestAnimationFrame(() => restoreOrbFocusRef.current())
+  }
+
+  const { restoreOrbFocus } = useNeriCompactDrawerA11y({
+    enabled: compactShell,
+    chatOpen: open,
+    mobileSubSheetOpen,
+    onCloseSubSheet: closeMobileSubSheets,
+    onCloseChat: handleCloseDrawer,
+  })
+
+  restoreOrbFocusRef.current = restoreOrbFocus
+
+  useEffect(() => {
+    if (!open) closeMobileSubSheets()
+  }, [open])
 
   const handleMobileChip = (chipId: NeriChatMobileChipId) => {
     setActiveChip(chipId)
+    closeMobileSubSheets()
     switch (chipId) {
       case 'pessoa':
         setPessoaSheetOpen(true)
@@ -238,8 +274,9 @@ export function AvaDockWidget({
         }}
         placement="right"
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={handleCloseDrawer}
         destroyOnClose={false}
+        focusable={compactShell ? NERI_DRAWER_FOCUSABLE : undefined}
       >
         <div
           className={[
@@ -314,7 +351,9 @@ export function AvaDockWidget({
             open={menuSheetOpen}
             onClose={() => setMenuSheetOpen(false)}
             height="auto"
-            className="neri-chat-mh__menu-sheet"
+            zIndex={NERI_CHAT_SUBSHEET_Z}
+            rootClassName="neri-chat-mh__subsheet neri-chat-mh__menu-sheet"
+            focusable={NERI_DRAWER_FOCUSABLE}
             styles={{ body: { padding: '8px 0 16px', maxHeight: 'min(70vh, 420px)' } }}
           >
             <List
@@ -339,6 +378,9 @@ export function AvaDockWidget({
             open={pessoaSheetOpen}
             onClose={() => setPessoaSheetOpen(false)}
             height="auto"
+            zIndex={NERI_CHAT_SUBSHEET_Z}
+            rootClassName="neri-chat-mh__subsheet"
+            focusable={NERI_DRAWER_FOCUSABLE}
             styles={{ body: { padding: '12px 16px 20px' } }}
           >
             {designFixtureChat ? (
@@ -390,6 +432,9 @@ export function AvaDockWidget({
             open={conversasSheetOpen}
             onClose={() => setConversasSheetOpen(false)}
             height="auto"
+            zIndex={NERI_CHAT_SUBSHEET_Z}
+            rootClassName="neri-chat-mh__subsheet"
+            focusable={NERI_DRAWER_FOCUSABLE}
             styles={{ body: { padding: '8px 0 16px', maxHeight: 'min(70vh, 420px)' } }}
           >
             <List
@@ -428,6 +473,9 @@ export function AvaDockWidget({
             open={falarSheetOpen}
             onClose={() => setFalarSheetOpen(false)}
             height="auto"
+            zIndex={NERI_CHAT_SUBSHEET_Z}
+            rootClassName="neri-chat-mh__subsheet"
+            focusable={NERI_DRAWER_FOCUSABLE}
             styles={{ body: { padding: '8px 0 16px', maxHeight: 'min(70vh, 420px)' } }}
           >
             <List<DesignFalarEntityKind>

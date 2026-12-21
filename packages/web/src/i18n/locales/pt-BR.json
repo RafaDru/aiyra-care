@@ -8,6 +8,12 @@
     "staging": "Staging",
     "production": "Produção"
   },
+  "designPreview": {
+    "scope": {
+      "title": "Galeria visual (sem login nem API)",
+      "body": "Dados fixos (ex.: Bruno). Ações de salvar, convites e chat Neri não persistem nem chamam o backend. Com conta real: episódio por criança, eventos datados, edições, exportações e lembretes com fuso horário ainda exigem validação em ambiente autenticado (D1/D2/D3, notificações)."
+    }
+  },
   "nav": {
     "dashboard": "Início",
     "yourFamily": "Sua família",

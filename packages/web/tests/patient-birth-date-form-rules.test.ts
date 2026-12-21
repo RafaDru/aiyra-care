@@ -11,8 +11,10 @@ async function runValidator(value: unknown) {
 }
 
 describe('patientBirthDateFormRules', () => {
-  it('rejects missing value', async () => {
-    await expect(runValidator(null)).rejects.toThrow('patient.form.birthDateRequired')
+  it('skips validator when empty so required rule shows message once', async () => {
+    await expect(runValidator(null)).resolves.toBeUndefined()
+    await expect(runValidator(undefined)).resolves.toBeUndefined()
+    await expect(runValidator('')).resolves.toBeUndefined()
   })
 
   it('rejects future birth date', async () => {
