@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-23",
   "description": "Índice de capacidades de produto — ver docs/DOCUMENTATION_SYSTEM.md",
   "features": [
     {
@@ -509,6 +509,20 @@
       "api": ["/__frontend-ai-review (Vite dev only)"],
       "helpTopics": [],
       "tags": ["design", "dev-tools", "pwa"]
+    },
+    {
+      "id": "neri-care-coordination",
+      "epicId": "agentes",
+      "title": "Neri — coordenação de cuidado e agenda",
+      "status": "planned",
+      "category": "negocio",
+      "priority": "P2",
+      "doc": "docs/features/neri-care-coordination.md",
+      "domainDoc": "docs/AVA_VISION.md",
+      "routes": [],
+      "api": [],
+      "helpTopics": [],
+      "tags": ["neri", "ava", "agenda", "rede-credenciada", "produto"]
     }
   ]
 }
