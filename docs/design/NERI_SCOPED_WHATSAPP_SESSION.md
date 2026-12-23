@@ -202,7 +202,7 @@ sequenceDiagram
 
 ### 6.1 Tabelas propostas (sketch)
 
-Arquivo de referência (não aplicar em migração até P1): [`database/relational/090_whatsapp_scoped_communications.sketch.sql`](../../database/relational/090_whatsapp_scoped_communications.sketch.sql).
+Arquivo de referência (não aplicar em migração até P1): [`whatsapp_scoped_communications_migration.sketch.sql`](./whatsapp_scoped_communications_migration.sketch.sql) (futuro `database/relational/090_whatsapp_scoped_communications.sql`).
 
 | Tabela | Função |
 |--------|--------|

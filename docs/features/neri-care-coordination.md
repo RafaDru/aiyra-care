@@ -40,7 +40,7 @@ Durante um **ciclo de acompanhamento** (check-up, encaminhamento, pós-alta, tri
 | **Pesquisa de dor (rascunho)** | Project store: `docs/neri-care-pain-survey-2026-12-23.md` |
 | **Decisão canal / escopo** | Project store: `internal/neri-whatsapp-device-scope-2026-12-23.md` |
 | **Análise reuse Operina** | Project store: `internal/operina-whatsapp-connector-for-neri-2026-12-23.md` |
-| **Sketch SQL** | [`database/relational/090_whatsapp_scoped_communications.sketch.sql`](../../database/relational/090_whatsapp_scoped_communications.sketch.sql) |
+| **Sketch SQL** | [`docs/design/whatsapp_scoped_communications_migration.sketch.sql`](../design/whatsapp_scoped_communications_migration.sketch.sql) |
 | **Ports (domínio)** | [`packages/api/src/domain/communications/`](../../packages/api/src/domain/communications/) |
 
 ## Superfície técnica (horizonte)

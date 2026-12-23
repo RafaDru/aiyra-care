@@ -1,5 +1,6 @@
 -- SKETCH ONLY — não executar em deploy até revisão legal/segurança (P1).
 -- Neri scoped WhatsApp: sessão, binding, drafts, auditoria.
+-- Futuro número de migration sugerido: 090_whatsapp_scoped_communications.sql
 -- Ver docs/design/NERI_SCOPED_WHATSAPP_SESSION.md
 
 -- CREATE TABLE whatsapp_sessions (
