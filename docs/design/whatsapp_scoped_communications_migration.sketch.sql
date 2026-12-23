@@ -1,0 +1,59 @@
+-- SKETCH ONLY — não executar em deploy até revisão legal/segurança (P1).
+-- Neri scoped WhatsApp: sessão, binding, drafts, auditoria.
+-- Futuro número de migration sugerido: 090_whatsapp_scoped_communications.sql
+-- Ver docs/design/NERI_SCOPED_WHATSAPP_SESSION.md
+
+-- CREATE TABLE whatsapp_sessions (
+--   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+--   account_id uuid NOT NULL REFERENCES app_accounts(id),
+--   patient_id uuid REFERENCES patients(id),
+--   provider text NOT NULL DEFAULT 'baileys' CHECK (provider IN ('baileys')),
+--   status text NOT NULL DEFAULT 'unpaired',
+--   worker_instance_id text,
+--   consent_version text,
+--   sharing_consent_at timestamptz,
+--   last_heartbeat_at timestamptz,
+--   revoked_at timestamptz,
+--   created_at timestamptz NOT NULL DEFAULT now(),
+--   updated_at timestamptz NOT NULL DEFAULT now()
+-- );
+
+-- CREATE TABLE whatsapp_scoped_bindings (
+--   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+--   session_id uuid NOT NULL REFERENCES whatsapp_sessions(id) ON DELETE CASCADE,
+--   patient_id uuid NOT NULL REFERENCES patients(id),
+--   episode_id uuid NOT NULL,
+--   allowed_e164 text[] NOT NULL DEFAULT '{}',
+--   template_categories text[] NOT NULL DEFAULT ARRAY['scheduling_request'],
+--   read_only boolean NOT NULL DEFAULT true,
+--   expires_at timestamptz,
+--   created_at timestamptz NOT NULL DEFAULT now()
+-- );
+
+-- CREATE TABLE care_coordination_message_drafts (
+--   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+--   episode_id uuid NOT NULL,
+--   binding_id uuid NOT NULL REFERENCES whatsapp_scoped_bindings(id),
+--   template_category text NOT NULL,
+--   body_rendered text NOT NULL,
+--   slot_payload jsonb NOT NULL DEFAULT '{}',
+--   status text NOT NULL DEFAULT 'pending',
+--   created_by_account_id uuid NOT NULL,
+--   approved_by_account_id uuid,
+--   approved_at timestamptz,
+--   external_message_id text,
+--   created_at timestamptz NOT NULL DEFAULT now()
+-- );
+
+-- CREATE TABLE communication_events (
+--   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+--   patient_id uuid REFERENCES patients(id),
+--   session_id uuid REFERENCES whatsapp_sessions(id),
+--   episode_id uuid,
+--   draft_id uuid,
+--   event_type text NOT NULL,
+--   metadata jsonb NOT NULL DEFAULT '{}',
+--   occurred_at timestamptz NOT NULL DEFAULT now()
+-- );
+
+-- CREATE INDEX communication_events_episode_idx ON communication_events (episode_id, occurred_at DESC);
