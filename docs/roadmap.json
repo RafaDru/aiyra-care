@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-10-01",
+  "updatedAt": "2026-12-23",
   "title": "Roadmap Ananeri",
   "intro": "O Ananeri existe para centralizar o histórico dos meninos com o mínimo de trabalho manual para a família. Entregamos sync, sequência clínica, export, agenda, billing de manuscrito e OCR. **Fase atual (pré-CNPJ):** estruturar ambientes dev/staging/prod, massas e esteiras enquanto a regularização fiscal permite cobrança live; paralelo: discovery B2B (médicos, planos, labs, farmácias). **Go-live B2C:** código pronto no essencial; pendências com badge 🧑‍⚖️ dependem de revisão humana (advogado, contador, consultor, médico).",
   "reviewBadges": [
@@ -929,6 +929,13 @@
           "status": "planned",
           "detail": "BLE oxímetro/termômetro; wearables; integração com hard stops Ava",
           "reviewBadge": ["medical", "regulatory"]
+        },
+        {
+          "id": "neri-care-coordination",
+          "title": "Neri secretária — ciclos de acompanhamento e agenda",
+          "status": "planned",
+          "detail": "Lista de tarefas autônoma por ciclo (check-up, encaminhamento): diretrizes oficiais + entrevista + histórico; busca profissionais/rede credenciada (plano, local); sugestão proativa de contatos e marcação consultas/exames; desejável: rascunho/disparo e follow-up em canais digitais (e-mail, chat, WhatsApp; voz futuro) com opt-in. Card docs/features/neri-care-coordination.md.",
+          "reviewBadge": ["medical", "legal", "regulatory"]
         },
         {
           "id": "agent-graph",
